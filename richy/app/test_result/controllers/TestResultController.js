@@ -514,9 +514,16 @@
                 item.questionAnswer.question.parent ? item.questionAnswer.question.parent.type : null;
         }
 
+        vm.isAnswerReviewLocked = function () {
+            var result = vm.testResult || {};
+            if (result.answerReviewLocked !== undefined) { return result.answerReviewLocked === true; }
+            return !!result.assignmentTaskId && [2, 4, 6].indexOf(Number(result.testType)) >= 0
+                && !(vm.canManageResults && vm.canManageResults());
+        };
+
         function addMissingResultRows(testResult) {
             var sourceRows = testResult && testResult.questionAnswerTestResult;
-            if (!sourceRows || sourceRows.length < 2) {
+            if (!sourceRows || sourceRows.length < 2 || testResult.answerReviewLocked === true) {
                 return testResult;
             }
 
