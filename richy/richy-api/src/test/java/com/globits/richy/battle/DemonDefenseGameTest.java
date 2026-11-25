@@ -354,7 +354,7 @@ public class DemonDefenseGameTest {
         return game;
     }
 
-    @Test public void fromLevelTwoEachWaveEndsWithABossThatGainsTwoHealthEachTime() throws Exception {
+    @Test public void fromLevelTwoEachWaveEndsWithABossThatGainsTwoHealthPerLevel() throws Exception {
         DemonDefenseGame level1 = game(1);
         setLane(level1, 1, "waveSpawned", 5); level1.advance(START + 3000L);
         assertTrue(team(level1, 1, 3000L, true).demons.isEmpty()); // level 1 waves have no boss
@@ -363,7 +363,8 @@ public class DemonDefenseGameTest {
         DemonDefenseGame.Team lane = team(game, 1, 3000L, true);
         DemonDefenseGame.Demon boss = lane.demons.get(0);
         assertTrue(boss.boss); assertEquals(10, boss.health); assertEquals(10, boss.points);
-        assertEquals(1, lane.bossCount); assertTrue(lane.bossActive); assertEquals(12, lane.nextBossHealth);
+        assertEquals(1, lane.bossCount); assertTrue(lane.bossActive);
+        assertEquals(10, lane.nextBossHealth); // same level: no increase until the room levels up
         assertTrue(team(game, 2, 3000L, true).demons.stream().noneMatch(demon -> demon.boss)); // lane 2 is mid-wave
         for (int hit = 0; hit < 10; hit++) { game.shoot(1, "alice", 1, START + 3000L); }
         lane = team(game, 1, 3000L, false);
@@ -375,9 +376,55 @@ public class DemonDefenseGameTest {
         setLane(game, 1, "waveSpawned", 5); game.advance(START + 6000L); // breather over: next boss enters
         lane = team(game, 1, 6000L, true);
         assertEquals(12, lane.demons.stream().filter(demon -> demon.boss).findFirst().get().health);
-        assertEquals(2, lane.bossCount); assertEquals(14, lane.nextBossHealth);
+        assertEquals(2, lane.bossCount); assertEquals(12, lane.nextBossHealth);
     }
 
+    @Test public void fromLevelTenEachBossGainsFiveHealthPerLevelInsteadOfTwo() throws Exception {
+        DemonDefenseGame game = game(1);
+        setLane(game, 1, "lastBossBase", 24); // the level-9 boss had 24 health
+        setAllLevels(game, 9);
+        assertEquals(26, team(game, 1, 0L, false).nextBossHealth); // still +2 below level 10
+        setAllLevels(game, 10);
+        assertEquals(29, team(game, 1, 0L, false).nextBossHealth); // +5 from level 10
+        setLane(game, 1, "waveSpawned", 5); game.advance(START + 3000L);
+        assertEquals(29, team(game, 1, 3000L, true).demons.get(0).health);
+        assertEquals(29, team(game, 1, 3000L, false).nextBossHealth); // still level 10: same health
+        setAllLevels(game, 11);
+        assertEquals(34, team(game, 1, 3000L, false).nextBossHealth); // level 11: another +5
+        // A lane that never met a boss still starts at 10.
+        assertEquals(10, team(game, 2, 3000L, false).nextBossHealth);
+    }
+
+    @Test public void fromLevelTenASecondBossJoinsOncePastHalfTheWaveWithTheSameHealth() throws Exception {
+        // Level 9: one boss per wave, no mid-wave boss however many demons die.
+        DemonDefenseGame nine = game(1); setAllLevels(nine, 9);
+        assertEquals(1, team(nine, 1, 0L, false).waveBosses); assertEquals(6, team(nine, 1, 0L, false).waveTotal);
+        setLane(nine, 1, "waveKills", 4); nine.advance(START + 3000L);
+        assertEquals(1, nine.shoot(1, "alice", 1100, START + 3000L).kills); // 5th kill of 6 (>50%)
+        assertTrue(team(nine, 1, 3000L, true).demons.stream().noneMatch(demon -> demon.boss));
+
+        // Level 10: the wave holds 5 demons + 2 bosses = 7; the 4th kill (4/7 > 50%) brings the mid-wave boss.
+        DemonDefenseGame game = game(1); setAllLevels(game, 10);
+        setLane(game, 1, "lastBossBase", 24);
+        DemonDefenseGame.Team start = team(game, 1, 0L, false);
+        assertEquals(2, start.waveBosses); assertEquals(7, start.waveTotal); assertEquals(29, start.nextBossHealth);
+        setLane(game, 1, "waveKills", 3);
+        game.advance(START + 3000L);
+        int health = team(game, 1, 3000L, true).demons.get(0).health; // first level-10 demon (kind 2: 2 + 9)
+        assertEquals(1, game.shoot(1, "alice", health * 10, START + 3000L).kills);
+        DemonDefenseGame.Team lane = team(game, 1, 3000L, true);
+        DemonDefenseGame.Demon boss = lane.demons.stream().filter(demon -> demon.boss).findFirst().get();
+        assertEquals(29, boss.health); assertEquals(1, lane.bossCount); assertEquals(4, lane.waveKills);
+        assertEquals(29, lane.nextBossHealth); // the closing boss of this level has the same health
+        // Only once per level: more kills do not bring a third boss.
+        for (int hit = 0; hit < 29; hit++) { game.shoot(1, "alice", 1, START + 3000L); }
+        assertEquals(5, team(game, 1, 3000L, false).waveKills); assertFalse(team(game, 1, 3000L, true).bossActive);
+        // The closing boss arrives after the normal demons, also with 29 health.
+        setLane(game, 1, "waveSpawned", 5); game.advance(START + 30000L);
+        lane = team(game, 1, 30000L, true);
+        assertEquals(29, lane.demons.stream().filter(demon -> demon.boss).findFirst().get().health);
+        assertEquals(2, lane.bossCount);
+    }
     @Test public void unequalTeamsGetWavesAndBossesSizedToTheirTeam() throws Exception {
         Map<Integer, Integer> members = new LinkedHashMap<Integer, Integer>(); members.put(1, 1); members.put(2, 3);
         DemonDefenseGame game = new DemonDefenseGame(START, members); // average 2 members: scales 0.5 and 1.5

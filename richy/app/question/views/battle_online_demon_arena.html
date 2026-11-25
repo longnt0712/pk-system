@@ -25,7 +25,7 @@
         NGU {{vm.getDemonKindHealth(1)}} • RẤT NGU {{vm.getDemonKindHealth(2)}} • SIÊU NGU {{vm.getDemonKindHealth(3)}} máu; điểm = máu
         <span ng-if="vm.getDemonHealthMultiplier() > 1"> (đã nhân ×{{vm.getDemonHealthMultiplier()}})</span>
         • Mỗi đội bị loại: máu quỷ mới của các đội còn lại ×2 để kết thúc nhanh
-        • Mỗi level mỗi đội nhận 1 đợt quỷ (5 con / người); từ level 2 đợt kết thúc bằng 👑 NGU SIÊU BÁ KHÍ (10 máu, lần sau +2)
+        • Mỗi level mỗi đội nhận 1 đợt quỷ (5 con / người); từ level 2 đợt kết thúc bằng 👑 NGU SIÊU BÁ KHÍ (10 máu, mỗi level +2, từ level 10 +5); từ level 10 thêm 1 Bá khí khi diệt quá 50% đợt (cùng máu)
         • Mọi đội còn sống diệt hết đợt thì cả phòng lên level; đội xong trước chờ và vẫn có thể mở túi mù • Người mất kết nối quá 15 giây không bị tính
     </div>
     <div class="demon-arena-grid">
@@ -41,11 +41,11 @@
                      aria-valuenow="{{vm.getDemonLevelPercent(team)}}" aria-label="Tiến độ diệt đợt quỷ của đội {{team.number}}">
                     <i ng-style="{'width': vm.getDemonLevelPercent(team) + '%'}"></i>
                 </div>
-                <small ng-if="!team.waveCleared">Còn {{vm.getDemonWaveRemaining(team)}} quỷ<span ng-if="team.memberCount"> ({{team.memberCount}} người × 5<span ng-if="team.waveHasBoss"> + Bá khí</span>)</span></small>
+                <small ng-if="!team.waveCleared">Còn {{vm.getDemonWaveRemaining(team)}} quỷ<span ng-if="team.memberCount"> ({{team.memberCount}} người × 5<span ng-if="team.waveBosses"> + {{team.waveBosses}} Bá khí</span>)</span></small>
                 <small ng-if="team.waveCleared && !team.eliminatedAt">✅ Đã diệt hết — chờ các đội khác, vẫn mở được túi mù</small>
                 <div class="demon-boss-countdown" ng-class="{'is-active': team.bossActive}" ng-if="team.waveHasBoss">
                     <span ng-if="team.bossActive">👑 BÁ KHÍ ĐANG TẤN CÔNG!</span>
-                    <span ng-if="!team.bossActive">👑 Bá khí cuối đợt • ♥ {{team.nextBossHealth || 10}}</span>
+                    <span ng-if="!team.bossActive">👑 {{team.waveBosses > 1 ? 'Bá khí khi diệt quá 50% và cuối đợt' : 'Bá khí cuối đợt'}} • ♥ {{team.nextBossHealth || 10}}</span>
                 </div>
             </div>
             <div class="demon-arena-stage">

@@ -31,7 +31,10 @@ public final class DemonDefenseGame {
     /** Breather between clearing a level and the first demon of the next wave. */
     public static final long LEVEL_START_DELAY_MS = 3000L;
     private static final int BOSS_INITIAL_POINTS = 10;
+    /** Each boss has more health than the team's previous one: +2, or +5 from level 10. */
     private static final int BOSS_POINTS_INCREMENT = 2;
+    public static final int BOSS_LATE_LEVEL = 10;
+    private static final int BOSS_LATE_POINTS_INCREMENT = 5;
     /** Demons no longer speed up with level; they get tougher instead. */
     public static final long DEMON_TRAVEL_MS = 26000L;
     // One demon every 8.572 s per member (2/3 of the 5.715 s rate, 4/3 of the original 11.43 s).
@@ -201,15 +204,32 @@ public final class DemonDefenseGame {
 
     // ===== Waves: a fixed number of demons per team per level =====
     private boolean waveHasBoss() { return level >= 2; }
-    private int waveTotal(TeamState team) { return team.waveQuota + (waveHasBoss() ? 1 : 0); }
-    /** Still has demons (or this level's boss) left to send in. */
+    /** From level 10 a second boss joins the wave once the team has killed more than half of it. */
+    private boolean waveHasMidBoss() { return level >= BOSS_LATE_LEVEL; }
+    private int waveBosses() { return (waveHasBoss() ? 1 : 0) + (waveHasMidBoss() ? 1 : 0); }
+    private int waveTotal(TeamState team) { return team.waveQuota + waveBosses(); }
+    /** Still has timed arrivals left: normal demons, then this level's closing boss. */
     private boolean waveSpawning(TeamState team) {
         return team.waveSpawned < team.waveQuota || (waveHasBoss() && !team.waveBossSpawned);
     }
-    private boolean waveCleared(TeamState team) { return !waveSpawning(team) && team.demons.isEmpty(); }
+    private boolean midBossPending(TeamState team) { return waveHasMidBoss() && !team.waveMidBossSpawned; }
+    private boolean waveCleared(TeamState team) {
+        return !waveSpawning(team) && !midBossPending(team) && team.demons.isEmpty();
+    }
+    /** Brings in the mid-wave boss when the team passes 50% of its wave (or has nothing else left to fight). */
+    private void maybeSpawnMidBoss(TeamState team, long now) {
+        if (team.eliminatedAt > 0L || !midBossPending(team)) { return; }
+        boolean pastHalf = team.waveKills * 2 > waveTotal(team);
+        boolean nothingElse = !waveSpawning(team) && team.demons.isEmpty();
+        if (pastHalf || nothingElse) {
+            team.waveMidBossSpawned = true;
+            spawnBoss(team, now);
+        }
+    }
     private void startWave(TeamState team, long now) {
         team.waveQuota = DEMONS_PER_MEMBER_PER_LEVEL * Math.max(1, team.memberCount);
-        team.waveSpawned = 0; team.waveKills = 0; team.waveBossSpawned = false; team.levelPoints = 0;
+        team.waveSpawned = 0; team.waveKills = 0; team.waveBossSpawned = false; team.waveMidBossSpawned = false;
+        team.levelPoints = 0;
         team.nextSpawnAt = now + LEVEL_START_DELAY_MS;
     }
     /**
@@ -277,6 +297,7 @@ public final class DemonDefenseGame {
             }
             long collision = firstCollision(team);
             if (collision <= now) { team.eliminatedAt = collision; }
+            maybeSpawnMidBoss(team, now);
             while (!team.shots.isEmpty() && team.shots.get(0).at < now - 2500L) {
                 team.shots.remove(0);
             }
@@ -321,8 +342,17 @@ public final class DemonDefenseGame {
         return team.memberCount / (members / (double) living);
     }
     private static int scaled(int value, double scale) { return Math.max(1, (int) Math.round(value * scale)); }
+    /**
+     * Base health (before team-size scaling) of this team's bosses on the current level: 10 at first, then +2 per
+     * level (+5 per level from level 10). Every boss on the same level has the same health; only levelling up adds.
+     */
+    private int nextBossBase(TeamState team) {
+        if (team.lastBossBase <= 0) { return BOSS_INITIAL_POINTS; }
+        if (team.lastBossLevel == level) { return team.lastBossBase; }
+        return team.lastBossBase + (level >= BOSS_LATE_LEVEL ? BOSS_LATE_POINTS_INCREMENT : BOSS_POINTS_INCREMENT);
+    }
     private int nextBossHealth(TeamState team, long at) {
-        return scaled(BOSS_INITIAL_POINTS + team.bossCount * BOSS_POINTS_INCREMENT, teamScale(team)) * healthMultiplier(at);
+        return scaled(nextBossBase(team), teamScale(team)) * healthMultiplier(at);
     }
 
     /** One demon per batch: higher levels unlock tougher kinds and add health instead of more/faster demons. */
@@ -338,6 +368,8 @@ public final class DemonDefenseGame {
 
     private void spawnBoss(TeamState team, long now) {
         int health = nextBossHealth(team, now);
+        team.lastBossBase = nextBossBase(team);
+        team.lastBossLevel = level;
         team.bossCount++;
         team.demons.add(new Enemy(++team.nextDemonId, now, now + DEMON_TRAVEL_MS, false, 3, health, true));
     }
@@ -409,6 +441,8 @@ public final class DemonDefenseGame {
         team.waveKills += kills;
         team.points += points;
         team.levelPoints += points;
+        // Spawned after this shot's damage, so spare bullets never hit the new boss.
+        maybeSpawnMidBoss(team, now);
         if (rescued) {
             team.rescues++;
             team.rescueUsername = username;
@@ -458,7 +492,7 @@ public final class DemonDefenseGame {
 
     /** Per-lane numbers that depend on the whole roster, computed once per snapshot. */
     private final class LaneRules {
-        final int level, waveTotal, waveKills, nextBossHealth;
+        final int level, waveTotal, waveKills, waveBosses, nextBossHealth;
         final boolean waveHasBoss, waveCleared;
         final double averageMembers;
         LaneRules(TeamState team, long at) {
@@ -466,6 +500,7 @@ public final class DemonDefenseGame {
             waveTotal = waveTotal(team);
             waveKills = Math.min(team.waveKills, waveTotal);
             waveHasBoss = waveHasBoss();
+            waveBosses = waveBosses();
             waveCleared = team.eliminatedAt == 0L && waveCleared(team);
             nextBossHealth = nextBossHealth(team, at);
             averageMembers = team.averageMembers(at);
@@ -486,10 +521,10 @@ public final class DemonDefenseGame {
         final int number;
         int memberCount;
         long nextSpawnAt, nextDemonId, eliminatedAt, rescueAt, spawnBatches, holyAt;
-        int kills, points, levelPoints, rescues, bossCount;
+        int kills, points, levelPoints, rescues, bossCount, lastBossBase, lastBossLevel;
         // This level's wave: how many normal demons it holds, how many have entered, how many died.
         int waveQuota, waveSpawned, waveKills;
-        boolean waveBossSpawned;
+        boolean waveBossSpawned, waveMidBossSpawned;
         String rescueUsername, holyUsername;
         // Member-milliseconds since the team joined, for the time-averaged team size.
         final long joinedAt;
@@ -561,6 +596,8 @@ public final class DemonDefenseGame {
         public final int level, demonHealthBonus, nextBossHealth, bossCount;
         /** This level's wave: total demons (incl. the boss from level 2), how many died, and whether it is done. */
         public final int waveTotal, waveKills;
+        /** Bosses in this level's wave: 0 (level 1), 1 closing boss, or 2 from level 10 (one at 50%). */
+        public final int waveBosses;
         public final boolean waveHasBoss, waveCleared;
         /** Time-averaged active members, used for points per member at the time limit. */
         public final double averageMembers;
@@ -578,7 +615,7 @@ public final class DemonDefenseGame {
             points = state.points; levelPoints = state.levelPoints;
             level = rules.level; demonHealthBonus = healthBonusForLevel(rules.level);
             waveTotal = rules.waveTotal; waveKills = rules.waveKills;
-            waveHasBoss = rules.waveHasBoss; waveCleared = rules.waveCleared;
+            waveHasBoss = rules.waveHasBoss; waveCleared = rules.waveCleared; waveBosses = rules.waveBosses;
             nextBossHealth = rules.nextBossHealth; bossCount = state.bossCount;
             averageMembers = Math.round(rules.averageMembers * 100D) / 100D;
             boolean anyBoss = false;

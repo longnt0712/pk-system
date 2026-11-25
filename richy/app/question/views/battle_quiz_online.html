@@ -1091,7 +1091,8 @@
                     <span ng-if="vm.getMyDemonTeam().waveCleared">✅ Đã diệt hết đợt — chờ các đội khác</span>
                     <span ng-if="vm.room.demonDefense.demonHealthBonus">• Quỷ +{{vm.room.demonDefense.demonHealthBonus}} máu</span>
                     <span class="demon-health-multiplier" ng-if="vm.getDemonHealthMultiplier() > 1">• 💀 Đã có đội bị loại: máu quỷ ×{{vm.getDemonHealthMultiplier()}}</span>
-                    <span ng-if="vm.getMyDemonTeam().waveHasBoss">• 👑 Bá khí cuối đợt</span>
+                    <span ng-if="vm.getMyDemonTeam().waveBosses > 1">• 👑 Bá khí khi diệt quá 50% và cuối đợt</span>
+                    <span ng-if="vm.getMyDemonTeam().waveBosses === 1">• 👑 Bá khí cuối đợt</span>
                     • Giữ tối thiểu {{vm.me().demonMinimumBullets || 1}} tia
                 </small>
                 <button type="button" ng-if="vm.isGameSkillEnabled('UNFREEZE') && vm.me().unfreezeCharges"
