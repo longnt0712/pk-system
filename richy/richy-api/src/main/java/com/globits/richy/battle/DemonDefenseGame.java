@@ -23,9 +23,13 @@ public final class DemonDefenseGame {
     /** While a demon is past the danger line, 30% of bags hold the Angel Scepter: 50 damage to the nearest demons. */
     public static final int ANGEL_SCEPTER_DANGER_PERCENT = 30;
     public static final int ANGEL_SCEPTER_DAMAGE = 50;
-    /** Level 1 needs 50 points (team of average size); each later level needs 20 more than the previous one. */
-    public static final int POINTS_PER_LEVEL = 50;
-    public static final int POINTS_PER_LEVEL_INCREMENT = 20;
+    /**
+     * Levels are shared by the room. Each level every team gets a fixed wave: this many demons per active member
+     * (from level 2 the wave ends with one boss). When every living team has cleared its wave, the room levels up.
+     */
+    public static final int DEMONS_PER_MEMBER_PER_LEVEL = 5;
+    /** Breather between clearing a level and the first demon of the next wave. */
+    public static final long LEVEL_START_DELAY_MS = 3000L;
     private static final int BOSS_INITIAL_POINTS = 10;
     private static final int BOSS_POINTS_INCREMENT = 2;
     /** Demons no longer speed up with level; they get tougher instead. */
@@ -36,7 +40,8 @@ public final class DemonDefenseGame {
     private final long startedAt;
     private long stoppedAt;
     private long nextShotId;
-    // Each team has its own level (see TeamState.level): one lane levelling up never toughens another lane.
+    /** Room level: every team plays the same level, each with its own wave of demons. */
+    private int level = 1;
     private final Map<Integer, TeamState> teams = new LinkedHashMap<Integer, TeamState>();
     private final Map<String, PlayerProgress> players = new LinkedHashMap<String, PlayerProgress>();
 
@@ -52,10 +57,6 @@ public final class DemonDefenseGame {
     public static int bulletsForStreak(int streak) { return Math.max(1, streak / 10); }
     public static int breakStreak(int streak) { return Math.max(0, streak - BREAK_STREAK_DEDUCTION); }
     public static int wrongAnswerStreak(int streak) { return Math.max(0, streak - WRONG_ANSWER_STREAK_DEDUCTION); }
-    /** 50, 70, 90, 110… points to leave level 1, 2, 3, 4…; reaching it levels up that team and brings it a boss. */
-    public static int pointsRequiredForLevel(int value) {
-        return (int) Math.min(Integer.MAX_VALUE, POINTS_PER_LEVEL + (Math.max(1, value) - 1L) * POINTS_PER_LEVEL_INCREMENT);
-    }
     public int minimumBulletsForPlayer(String username) {
         PlayerProgress player = players.get(username);
         return player == null ? 1 : player.bulletFloor;
@@ -182,7 +183,8 @@ public final class DemonDefenseGame {
             if (roster == 0 && team.eliminatedAt == 0L) { team.eliminatedAt = now; }
             if (present != team.memberCount) {
                 team.setMemberCount(present, now);
-                if (team.eliminatedAt == 0L && present > 0) {
+                // The wave size is fixed for the level; only the rhythm of what is left follows the roster.
+                if (team.eliminatedAt == 0L && present > 0 && waveSpawning(team)) {
                     team.nextSpawnAt = now + spawnInterval(team, now);
                 }
             }
@@ -194,6 +196,43 @@ public final class DemonDefenseGame {
             }
         }
         if (livingTeams() <= 1 && teams.size() >= 2) { stoppedAt = now; }
+        completeLevelIfCleared(now);
+    }
+
+    // ===== Waves: a fixed number of demons per team per level =====
+    private boolean waveHasBoss() { return level >= 2; }
+    private int waveTotal(TeamState team) { return team.waveQuota + (waveHasBoss() ? 1 : 0); }
+    /** Still has demons (or this level's boss) left to send in. */
+    private boolean waveSpawning(TeamState team) {
+        return team.waveSpawned < team.waveQuota || (waveHasBoss() && !team.waveBossSpawned);
+    }
+    private boolean waveCleared(TeamState team) { return !waveSpawning(team) && team.demons.isEmpty(); }
+    private void startWave(TeamState team, long now) {
+        team.waveQuota = DEMONS_PER_MEMBER_PER_LEVEL * Math.max(1, team.memberCount);
+        team.waveSpawned = 0; team.waveKills = 0; team.waveBossSpawned = false; team.levelPoints = 0;
+        team.nextSpawnAt = now + LEVEL_START_DELAY_MS;
+    }
+    /**
+     * When every living team that has players present has cleared its wave, the whole room moves to the next
+     * level together; teams that finished early wait (and can still win blind bags by answering).
+     */
+    private void completeLevelIfCleared(long now) {
+        if (stoppedAt > 0L) { return; }
+        boolean counted = false;
+        for (TeamState team : teams.values()) {
+            if (team.eliminatedAt > 0L || team.memberCount == 0) { continue; }
+            if (!waveCleared(team)) { return; }
+            counted = true;
+        }
+        if (!counted) { return; }
+        level++;
+        for (TeamState team : teams.values()) {
+            if (team.eliminatedAt == 0L) { startWave(team, now); }
+        }
+        // Checkpoint every player's current shot count, as before.
+        for (PlayerProgress player : players.values()) {
+            player.bulletFloor = Math.max(player.bulletFloor, bulletsForStreak(player.streak));
+        }
     }
     public boolean containsTeam(int number) { return teams.containsKey(number); }
     public boolean isEliminated(int number) {
@@ -212,12 +251,21 @@ public final class DemonDefenseGame {
                 long offset = Math.max(0L, at - startedAt);
                 long phase = offset % WAVE_MS;
                 if (team.memberCount == 0) { team.nextSpawnAt = now + BASE_SPAWN_INTERVAL_MS; break; }
+                if (!waveSpawning(team)) { team.nextSpawnAt = Long.MAX_VALUE; break; }
+                if (team.waveSpawned >= team.waveQuota) {
+                    // The wave's last arrival is this level's boss.
+                    spawnBoss(team, at);
+                    team.waveBossSpawned = true;
+                    team.nextSpawnAt = Long.MAX_VALUE;
+                    break;
+                }
                 long interval = spawnInterval(team, at);
                 if (phase >= 27000L) {
                     team.nextSpawnAt = startedAt + (offset / WAVE_MS + 1L) * WAVE_MS;
                     continue;
                 }
                 spawnBatch(team, at);
+                team.waveSpawned++;
                 team.nextSpawnAt = at + Math.max(MIN_SPAWN_INTERVAL_MS, interval);
                 if (phase < 23000L) {
                     team.nextSpawnAt = Math.min(team.nextSpawnAt,
@@ -235,6 +283,8 @@ public final class DemonDefenseGame {
         }
         // Settle every collision in this tick before declaring a winner (simultaneous losses tie).
         if (livingTeams() <= 1 && teams.size() >= 2) { stoppedAt = now; }
+        // An elimination can leave only cleared teams: move on.
+        completeLevelIfCleared(now);
     }
 
     private long spawnInterval(TeamState team, long at) {
@@ -259,7 +309,6 @@ public final class DemonDefenseGame {
         return team.memberCount / (members / (double) living);
     }
     private static int scaled(int value, double scale) { return Math.max(1, (int) Math.round(value * scale)); }
-    private int levelTargetForTeam(TeamState team) { return scaled(pointsRequiredForLevel(team.level), teamScale(team)); }
     private int nextBossHealth(TeamState team) {
         return scaled(BOSS_INITIAL_POINTS + team.bossCount * BOSS_POINTS_INCREMENT, teamScale(team));
     }
@@ -267,11 +316,11 @@ public final class DemonDefenseGame {
     /** One demon per batch: higher levels unlock tougher kinds and add health instead of more/faster demons. */
     private void spawnBatch(TeamState team, long at) {
         long batch = ++team.spawnBatches;
-        int kind = 1 + (int) (batch % Math.min(3, team.level));
+        int kind = 1 + (int) (batch % Math.min(3, level));
         long id = ++team.nextDemonId;
         boolean fast = kind == 1 && id % 7L == 0L;
         long travelMs = fast ? DEMON_TRAVEL_MS * 2L / 3L : DEMON_TRAVEL_MS;
-        team.demons.add(new Enemy(id, at, at + travelMs, fast, kind, kind + healthBonusForLevel(team.level), false));
+        team.demons.add(new Enemy(id, at, at + travelMs, fast, kind, kind + healthBonusForLevel(level), false));
     }
 
     private void spawnBoss(TeamState team, long now) {
@@ -344,27 +393,15 @@ public final class DemonDefenseGame {
             }
         }
         team.kills += kills;
+        team.waveKills += kills;
         team.points += points;
         team.levelPoints += points;
-        while (team.levelPoints >= levelTargetForTeam(team)) {
-            int overflow = team.levelPoints - levelTargetForTeam(team);
-            // Only this team levels up: it meets the next boss (sized before the level-up) and its demons toughen.
-            spawnBoss(team, now);
-            team.level++;
-            team.levelPoints = overflow;
-            team.nextSpawnAt = now + spawnInterval(team, now);
-            // Checkpoint this team's players at their current shot count.
-            for (PlayerProgress player : players.values()) {
-                if (player.teamNumber == team.number) {
-                    player.bulletFloor = Math.max(player.bulletFloor, bulletsForStreak(player.streak));
-                }
-            }
-        }
         if (rescued) {
             team.rescues++;
             team.rescueUsername = username;
             team.rescueAt = now;
         }
+        completeLevelIfCleared(now);
         return new ShotResult(bullets, hits, kills, points, rescued);
     }
 
@@ -389,32 +426,34 @@ public final class DemonDefenseGame {
             public int compare(TeamState a, TeamState b) { return compareResults(a, b, at); }
         });
         List<Team> result = new ArrayList<Team>();
-        int rank = 0, topLevel = 1;
+        int rank = 0;
         TeamState previous = null;
         for (int index = 0; index < ranked.size(); index++) {
             TeamState team = ranked.get(index);
             if (previous == null || compareResults(previous, team, at) != 0) { rank = index + 1; }
             result.add(new Team(team, new LaneRules(team, at), at, startedAt, rank, includeArena,
                     includeArena || (viewerLane > 0 && team.number == viewerLane)));
-            topLevel = Math.max(topLevel, team.level);
             previous = team;
         }
         long offset = Math.max(0L, at - startedAt), phaseMs = offset % WAVE_MS;
         String phase = phaseMs >= 27000L ? "REST" : phaseMs >= 23000L ? "HORDE" :
                 phaseMs >= 20000L ? "WARNING" : "NORMAL";
-        // Room-level numbers describe the highest team level; each Team carries its own level too.
-        return new Snapshot(startedAt, at, (int) (offset / WAVE_MS) + 1, topLevel, pointsRequiredForLevel(topLevel), phase,
+        return new Snapshot(startedAt, at, (int) (offset / WAVE_MS) + 1, level, phase,
                 "WARNING".equals(phase) ? (int) ((23000L - phaseMs + 999L) / 1000L) : 0,
                 result, stoppedAt > 0L);
     }
 
     /** Per-lane numbers that depend on the whole roster, computed once per snapshot. */
     private final class LaneRules {
-        final int levelTargetPoints, pointsUntilBoss, nextBossHealth;
+        final int level, waveTotal, waveKills, nextBossHealth;
+        final boolean waveHasBoss, waveCleared;
         final double averageMembers;
         LaneRules(TeamState team, long at) {
-            levelTargetPoints = levelTargetForTeam(team);
-            pointsUntilBoss = Math.max(1, levelTargetPoints - team.levelPoints);
+            level = DemonDefenseGame.this.level;
+            waveTotal = waveTotal(team);
+            waveKills = Math.min(team.waveKills, waveTotal);
+            waveHasBoss = waveHasBoss();
+            waveCleared = team.eliminatedAt == 0L && waveCleared(team);
             nextBossHealth = nextBossHealth(team);
             averageMembers = team.averageMembers(at);
         }
@@ -432,9 +471,12 @@ public final class DemonDefenseGame {
 
     private static final class TeamState {
         final int number;
-        int memberCount, level = 1;
+        int memberCount;
         long nextSpawnAt, nextDemonId, eliminatedAt, rescueAt, spawnBatches, holyAt;
         int kills, points, levelPoints, rescues, bossCount;
+        // This level's wave: how many normal demons it holds, how many have entered, how many died.
+        int waveQuota, waveSpawned, waveKills;
+        boolean waveBossSpawned;
         String rescueUsername, holyUsername;
         // Member-milliseconds since the team joined, for the time-averaged team size.
         final long joinedAt;
@@ -444,6 +486,7 @@ public final class DemonDefenseGame {
         TeamState(int number, int memberCount, long at) {
             this.number = number; this.memberCount = memberCount; this.nextSpawnAt = at + 3000L;
             this.joinedAt = at; this.memberSince = at;
+            this.waveQuota = DEMONS_PER_MEMBER_PER_LEVEL * Math.max(1, memberCount);
         }
         void setMemberCount(int count, long now) {
             memberMillis += (long) memberCount * Math.max(0L, now - memberSince);
@@ -486,20 +529,23 @@ public final class DemonDefenseGame {
     public static final class Snapshot {
         public final long startedAt, snapshotAt;
         public final double dangerProgress = DANGER_PROGRESS;
-        public final int wave, level, levelTargetPoints, warningSeconds, demonHealthBonus;
+        public final int wave, level, warningSeconds, demonHealthBonus;
         public final String phase;
         public final List<Team> teams;
         public final boolean finished;
-        Snapshot(long startedAt, long snapshotAt, int wave, int level, int levelTargetPoints, String phase, int warningSeconds, List<Team> teams, boolean finished) {
+        Snapshot(long startedAt, long snapshotAt, int wave, int level, String phase, int warningSeconds, List<Team> teams, boolean finished) {
             this.startedAt = startedAt; this.snapshotAt = snapshotAt; this.wave = wave; this.phase = phase;
             this.warningSeconds = warningSeconds; this.teams = teams; this.finished = finished;
-            this.level = level; this.levelTargetPoints = levelTargetPoints; this.demonHealthBonus = healthBonusForLevel(level);
+            this.level = level; this.demonHealthBonus = healthBonusForLevel(level);
         }
     }
     public static final class Team {
         public final int number, memberCount, kills, points, levelPoints, rescues, rank;
         /** This lane's own level, target (scaled by team size) and boss countdown; sent to students too. */
-        public final int level, demonHealthBonus, levelTargetPoints, pointsUntilBoss, nextBossHealth, bossCount;
+        public final int level, demonHealthBonus, nextBossHealth, bossCount;
+        /** This level's wave: total demons (incl. the boss from level 2), how many died, and whether it is done. */
+        public final int waveTotal, waveKills;
+        public final boolean waveHasBoss, waveCleared;
         /** Time-averaged active members, used for points per member at the time limit. */
         public final double averageMembers;
         public final boolean bossActive;
@@ -514,8 +560,9 @@ public final class DemonDefenseGame {
         Team(TeamState state, LaneRules rules, long at, long startedAt, int rank, boolean includeArena, boolean includeDemons) {
             number = state.number; memberCount = state.memberCount; kills = state.kills; rescues = state.rescues;
             points = state.points; levelPoints = state.levelPoints;
-            level = state.level; demonHealthBonus = healthBonusForLevel(state.level);
-            levelTargetPoints = rules.levelTargetPoints; pointsUntilBoss = rules.pointsUntilBoss;
+            level = rules.level; demonHealthBonus = healthBonusForLevel(rules.level);
+            waveTotal = rules.waveTotal; waveKills = rules.waveKills;
+            waveHasBoss = rules.waveHasBoss; waveCleared = rules.waveCleared;
             nextBossHealth = rules.nextBossHealth; bossCount = state.bossCount;
             averageMembers = Math.round(rules.averageMembers * 100D) / 100D;
             boolean anyBoss = false;

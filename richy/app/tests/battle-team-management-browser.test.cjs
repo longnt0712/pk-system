@@ -37,10 +37,10 @@ async function open(width=1280,username='host',status='PLAYING',mode='CLASSIC'){
     {username:'carol',displayName:'Carol QA',realName:'Carol QA',teamNumber:2,spectator:false,connected:true,ready:true,score:0}]};
   if(mode==='DEMON_DEFENSE'){
    window.qaServerRoom.players[1].streak=0;window.qaServerRoom.players[1].demonBullets=2;window.qaServerRoom.players[1].demonMinimumBullets=2;
-   window.qaServerRoom.demonDefense={startedAt:now-10000,snapshotAt:now,wave:1,level:3,levelTargetPoints:60,phase:'NORMAL',finished:false,
-    teams:[{number:1,memberCount:2,kills:8,points:12,levelPoints:7,rank:1,eliminatedAt:0,nearestDemonProgress:0.3,nearestDemonSpeed:0,
+   window.qaServerRoom.demonDefense={startedAt:now-10000,snapshotAt:now,wave:1,level:3,demonHealthBonus:2,phase:'NORMAL',finished:false,
+    teams:[{number:1,memberCount:2,kills:8,points:12,levelPoints:7,waveTotal:11,waveKills:4,waveHasBoss:true,waveCleared:false,nextBossHealth:12,rank:1,eliminatedAt:0,nearestDemonProgress:0.3,nearestDemonSpeed:0,
      shots:[],demons:[{id:1,progress:0.3,speed:0,health:3,maxHealth:3,points:3,tough:true},{id:2,progress:0.15,speed:0,health:1,maxHealth:2,points:2,tough:true}]},
-     {number:2,memberCount:1,kills:4,points:5,levelPoints:3,rank:2,eliminatedAt:0,nearestDemonProgress:0.1,nearestDemonSpeed:0,shots:[],demons:[]}]};
+     {number:2,memberCount:1,kills:4,points:5,levelPoints:3,waveTotal:6,waveKills:6,waveHasBoss:true,waveCleared:true,nextBossHealth:10,rank:2,eliminatedAt:0,nearestDemonProgress:0.1,nearestDemonSpeed:0,shots:[],demons:[]}]};
   }
   angular.module('Hrm.Question',['dndLists']).value('BattleSessionLogin',{bind(){}}).value('$state',{go(){}}).value('$stateParams',{})
    .value('$cookies',{get(){return JSON.stringify({id:1,username});}}).value('QuestionService',{}).value('blockUI',{})
@@ -143,14 +143,16 @@ test('the real Demon host arena displays levels, point progress, three-hit enemi
   try{
    const arena=page.locator('.demon-host-board');await arena.waitFor({state:'visible'});
    assert.match(await arena.locator('.demon-board-meta').textContent(),/LEVEL\s*3/);
-   // 7 of 60 points -> 11% and 53 left (lane falls back to the room target when it has none of its own).
-   assert.match(await arena.locator('.demon-level-progress').first().textContent(),/11%[\s\S]*Còn 53 điểm/);
+   // Lane 1 has killed 4 of its 11-demon wave (2 players x 5 + boss); lane 2 has cleared its wave and waits.
+   assert.match(await arena.locator('.demon-level-progress').first().textContent(),/4\/11[\s\S]*Còn 7 quỷ/);
+   assert.match(await arena.locator('.demon-level-progress').nth(1).textContent(),/6\/6[\s\S]*Đã diệt hết/);
+   assert.match(await arena.locator('.demon-team-card').nth(1).textContent(),/XONG ĐỢT/);
    assert.match(await arena.locator('.demon-enemy-health').first().textContent(),/♥♥♥.*3đ/);
    const alice=arena.locator('.demon-player-gun').filter({hasText:'Alice QA'});
    assert.match(await alice.textContent(),/2 tia/);assert.match(await alice.textContent(),/Giữ 2 tia/);
-   await page.evaluate(()=>{const room=angular.copy(window.qaServerRoom);room.serverTime=Date.now();room.demonDefense.snapshotAt=room.serverTime;room.demonDefense.level=4;room.demonDefense.levelTargetPoints=90;room.demonDefense.teams.forEach(team=>team.levelPoints=0);window.qaApply(room);window.teamQaScope.$apply(()=>window.teamQaHooks.applyDemonArena(room.demonDefense));});
+   await page.evaluate(()=>{const room=angular.copy(window.qaServerRoom);room.serverTime=Date.now();room.demonDefense.snapshotAt=room.serverTime;room.demonDefense.level=4;room.demonDefense.teams.forEach(team=>{team.levelPoints=0;team.waveKills=0;team.waveCleared=false;});window.qaApply(room);window.teamQaScope.$apply(()=>window.teamQaHooks.applyDemonArena(room.demonDefense));});
    assert.match(await arena.locator('.demon-board-meta').textContent(),/LEVEL\s*4/);
-   assert.match(await arena.locator('.demon-level-progress').first().textContent(),/0%[\s\S]*Còn 90 điểm/);
+   assert.match(await arena.locator('.demon-level-progress').first().textContent(),/0\/11[\s\S]*Còn 11 quỷ/);
    if(process.env.BATTLE_TEAM_SCREENSHOTS){fs.mkdirSync(process.env.BATTLE_TEAM_SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.BATTLE_TEAM_SCREENSHOTS,'demon-level-'+width+'.png'),fullPage:true});}
    await arena.getByRole('button',{name:'👥 Xếp đội / Gánh',exact:true}).click();await page.locator('#battle-team-manager').waitFor({state:'visible'});
    assert.deepEqual(errors,[]);

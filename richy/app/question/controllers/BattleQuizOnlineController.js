@@ -1350,17 +1350,20 @@
             return bullets >= 6 ? 5 : bullets >= 4 ? 4 : Math.max(1, bullets);
         }
         vm.getDemonTowerTier = getDemonTowerTier;
-        // Level progress: each lane has its own target scaled by team size (falls back to the room target).
-        function demonLevelTarget(team) {
-            var state = vm.demonArena || (vm.room && vm.room.demonDefense) || {};
-            return Math.max(1, Number(team && team.levelTargetPoints) || Number(state.levelTargetPoints) || 50);
-        }
-        vm.getDemonLevelTarget = demonLevelTarget;
-        vm.getDemonLevelPercent = function (team) {
-            return Math.min(100, Math.floor(100 * (Number(team && team.levelPoints) || 0) / demonLevelTarget(team)));
+        // Level progress = this level's wave: waveKills of waveTotal demons (boss included from level 2).
+        vm.getDemonWaveTotal = function (team) { return Math.max(0, Number(team && team.waveTotal) || 0); };
+        vm.getDemonWaveKills = function (team) {
+            return Math.min(vm.getDemonWaveTotal(team), Math.max(0, Number(team && team.waveKills) || 0));
         };
-        vm.getDemonPointsToLevel = function (team) {
-            return Math.max(0, demonLevelTarget(team) - (Number(team && team.levelPoints) || 0));
+        vm.getDemonWaveRemaining = function (team) { return vm.getDemonWaveTotal(team) - vm.getDemonWaveKills(team); };
+        vm.getDemonLevelPercent = function (team) {
+            var total = vm.getDemonWaveTotal(team);
+            if (team && team.waveCleared) { return 100; }
+            return total ? Math.floor(100 * vm.getDemonWaveKills(team) / total) : 0;
+        };
+        vm.getDemonRoomLevel = function () {
+            var state = vm.demonArena || (vm.room && vm.room.demonDefense) || {};
+            return Number(state.level) || 1;
         };
         vm.getDemonKindLabel = function (demon) {
             var kind = Number(demon.kind) || Math.min(3, Number(demon.maxHealth) || 1);
@@ -2463,6 +2466,7 @@
 
         function updateDemonDefenseView() {
             vm.demonWarning = '';
+            vm.demonWarningCleared = false;
             syncDemonLaneSubscription(getMe());
             if (!isDemonDefenseMode() || !vm.room || vm.room.status !== 'PLAYING') { return; }
             var state = vm.room.demonDefense, me = getMe();
@@ -2474,6 +2478,10 @@
                 if (team && !team.eliminatedAt) {
                     if (vm.demonBossAlert) { vm.demonWarning = '👑 NGU SIÊU BÁ KHÍ XUẤT HIỆN! Cả đội tập trung bắn!'; }
                     else if (team.danger) { vm.demonWarning = '🚨 ĐỘI MÌNH ĐANG NGUY HIỂM! Trả lời đúng để cứu đội!'; }
+                    else if (team.waveCleared) {
+                        vm.demonWarning = '✅ Đội đã diệt hết quỷ level này! Chờ các đội khác — trả lời đúng vẫn có cơ hội mở túi mù 🎁';
+                        vm.demonWarningCleared = true;
+                    }
                     else if (state.phase === 'WARNING') { vm.demonWarning = '⚠️ Bầy quỷ đang tới!'; }
                     else if (state.phase === 'HORDE') { vm.demonWarning = '👹 Bầy quỷ đã tới!'; }
                 }

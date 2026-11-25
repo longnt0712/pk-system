@@ -2,9 +2,9 @@
     <header class="demon-board-header">
         <div><small>BATTLE ONLINE • SINH TỒN THEO ĐỘI</small><h2>👹 DIỆT QUỶ NGU</h2></div>
         <div class="demon-board-meta">
-            <span class="demon-level-badge" title="Mỗi đội có level riêng; đây là level cao nhất trong phòng">
+            <span class="demon-level-badge" title="Cả phòng cùng level; diệt hết đợt quỷ của mọi đội thì cả phòng lên level">
                 LEVEL <b>{{vm.demonArena.level || 1}}</b>
-                <small>cao nhất · mỗi đội level riêng</small>
+                <small ng-if="vm.demonArena.demonHealthBonus">💪 Quỷ +{{vm.demonArena.demonHealthBonus}} máu</small>
             </span>
             <span ng-if="vm.room.status === 'PLAYING'">⏱ {{vm.formatTime(vm.countdown)}}</span>
             <div ng-include="'question/views/battle_online_match_controls.html?matchControls=20261017_2'"></div>
@@ -21,28 +21,28 @@
         <span ng-if="!vm.demonArena.finished && vm.demonArena.phase === 'NORMAL'">Đúng một câu, tháp pha lê của bạn bắn tia sáng! • Streak 20: 2 tia • 30: 3 tia… • Lên level chốt số tia tối thiểu</span>
     </div>
     <div class="demon-enemy-legend">
-        NGU 1 • RẤT NGU 2 • SIÊU NGU 3 máu, cộng thêm (level của đội − 1) máu; điểm = máu
-        • Mỗi đội lên level riêng: 50 điểm, rồi mỗi level cần thêm 20 (70, 90…); đội đủ điểm gặp 👑 NGU SIÊU BÁ KHÍ (10 máu, lần sau +2)
-        • Đội ít/nhiều người được chia tỉ lệ; người mất kết nối quá 15 giây không bị tính
+        NGU {{1 + (vm.demonArena.demonHealthBonus || 0)}} • RẤT NGU {{2 + (vm.demonArena.demonHealthBonus || 0)}} • SIÊU NGU {{3 + (vm.demonArena.demonHealthBonus || 0)}} máu; điểm = máu
+        • Mỗi level mỗi đội nhận 1 đợt quỷ (5 con / người); từ level 2 đợt kết thúc bằng 👑 NGU SIÊU BÁ KHÍ (10 máu, lần sau +2)
+        • Mọi đội còn sống diệt hết đợt thì cả phòng lên level; đội xong trước chờ và vẫn có thể mở túi mù • Người mất kết nối quá 15 giây không bị tính
     </div>
     <div class="demon-arena-grid">
         <article class="demon-team-card" ng-repeat="team in vm.demonArena.teams | orderBy:'number' track by team.number"
                  ng-class="{'is-danger': team.danger, 'is-eliminated': team.eliminatedAt, 'is-winner': vm.demonArena.finished && team.rank === 1}">
-            <header><strong>ĐỘI {{team.number}} <em class="demon-team-level">LV {{team.level || 1}}<small ng-if="team.demonHealthBonus"> · Quỷ +{{team.demonHealthBonus}} máu</small></em></strong><span>{{team.memberCount}} tháp • {{team.points || 0}} điểm • 👹 {{team.kills}} diệt</span></header>
+            <header><strong>ĐỘI {{team.number}} <em class="demon-team-level is-done" ng-if="team.waveCleared && !team.eliminatedAt">✅ XONG ĐỢT</em></strong><span>{{team.memberCount}} tháp • {{team.points || 0}} điểm • 👹 {{team.kills}} diệt</span></header>
             <div class="demon-level-progress">
                 <div class="demon-level-progress-row">
-                    <span>⬆ Lên LEVEL {{(team.level || vm.demonArena.level || 1) + 1}}</span>
-                    <b>{{vm.getDemonLevelPercent(team)}}%</b>
+                    <span>👹 Đợt quỷ LEVEL {{vm.demonArena.level || 1}}</span>
+                    <b>{{vm.getDemonWaveKills(team)}}/{{vm.getDemonWaveTotal(team)}}</b>
                 </div>
                 <div class="demon-level-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-                     aria-valuenow="{{vm.getDemonLevelPercent(team)}}" aria-label="Tiến độ lên level của đội {{team.number}}">
+                     aria-valuenow="{{vm.getDemonLevelPercent(team)}}" aria-label="Tiến độ diệt đợt quỷ của đội {{team.number}}">
                     <i ng-style="{'width': vm.getDemonLevelPercent(team) + '%'}"></i>
                 </div>
-                <small>Còn {{vm.getDemonPointsToLevel(team)}} điểm<span ng-if="team.memberCount"> (mục tiêu {{vm.getDemonLevelTarget(team)}} cho {{team.memberCount}} người)</span></small>
-                <div class="demon-boss-countdown" ng-class="{'is-active': team.bossActive}">
+                <small ng-if="!team.waveCleared">Còn {{vm.getDemonWaveRemaining(team)}} quỷ<span ng-if="team.memberCount"> ({{team.memberCount}} người × 5<span ng-if="team.waveHasBoss"> + Bá khí</span>)</span></small>
+                <small ng-if="team.waveCleared && !team.eliminatedAt">✅ Đã diệt hết — chờ các đội khác, vẫn mở được túi mù</small>
+                <div class="demon-boss-countdown" ng-class="{'is-active': team.bossActive}" ng-if="team.waveHasBoss">
                     <span ng-if="team.bossActive">👑 BÁ KHÍ ĐANG TẤN CÔNG!</span>
-                    <span ng-if="!team.bossActive">👑 Bá khí khi lên level (còn <b>{{vm.getDemonPointsToLevel(team)}}</b> điểm)</span>
-                    <span>• lần tới ♥ {{team.nextBossHealth || 10}}</span>
+                    <span ng-if="!team.bossActive">👑 Bá khí cuối đợt • ♥ {{team.nextBossHealth || 10}}</span>
                 </div>
             </div>
             <div class="demon-arena-stage">

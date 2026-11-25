@@ -24,12 +24,24 @@ public class DemonDefenseGameTest {
         setAllLevels(game, level);
         return game;
     }
-    /** Levels are per team now: put every lane on the same level. */
+    /** The level is shared by the whole room. */
     private static void setAllLevels(DemonDefenseGame game, int level) throws Exception {
+        Field field = DemonDefenseGame.class.getDeclaredField("level"); field.setAccessible(true); field.setInt(game, level);
+    }
+    private static Object laneState(DemonDefenseGame game, int lane) throws Exception {
         Field teams = DemonDefenseGame.class.getDeclaredField("teams"); teams.setAccessible(true);
-        for (Object state : ((Map<?, ?>) teams.get(game)).values()) {
-            Field field = state.getClass().getDeclaredField("level"); field.setAccessible(true); field.setInt(state, level);
-        }
+        return ((Map<?, ?>) teams.get(game)).get(lane);
+    }
+    /** Marks a lane's whole wave (and boss, if any) as already sent in and its lane as empty. */
+    @SuppressWarnings("unchecked")
+    private static void finishWave(DemonDefenseGame game, int lane) throws Exception {
+        Object state = laneState(game, lane);
+        Field quota = state.getClass().getDeclaredField("waveQuota"); quota.setAccessible(true);
+        Field spawned = state.getClass().getDeclaredField("waveSpawned"); spawned.setAccessible(true);
+        Field boss = state.getClass().getDeclaredField("waveBossSpawned"); boss.setAccessible(true);
+        Field demons = state.getClass().getDeclaredField("demons"); demons.setAccessible(true);
+        spawned.setInt(state, quota.getInt(state)); boss.setBoolean(state, true);
+        ((java.util.List<Object>) demons.get(state)).clear();
     }
     private int enemyPoints(DemonDefenseGame.Team team) {
         int points = 0; for (DemonDefenseGame.Demon demon : team.demons) { points += demon.maxHealth; } return points;
@@ -164,12 +176,51 @@ public class DemonDefenseGameTest {
         assertTrue(team(game, 1, 15000L, false).shots.isEmpty());
     }
 
-    @Test public void levelOneNeedsFiftyPointsAndEachLaterLevelTwentyMore() {
-        int[] targets = {50, 70, 90, 110, 130};
-        for (int level = 1; level <= targets.length; level++) { assertEquals(targets[level - 1],DemonDefenseGame.pointsRequiredForLevel(level)); }
-        assertEquals(50 + 11 * 20,DemonDefenseGame.pointsRequiredForLevel(12));
-        assertEquals(50,game(1).snapshot(START,false).levelTargetPoints); assertEquals(50,game(4).snapshot(START,false).levelTargetPoints);
-        assertEquals(50,team(game(4),1,0L,false).levelTargetPoints);
+    @Test public void eachTeamGetsAFixedWaveOfFiveDemonsPerMemberThenTheRoomLevelsUp() {
+        DemonDefenseGame.Team start = team(game(2), 1, 0L, false);
+        assertEquals(10, start.waveTotal); assertEquals(0, start.waveKills); assertFalse(start.waveHasBoss); assertFalse(start.waveCleared);
+        // Keep both one-member lanes clear with one bullet every half second until the room levels up.
+        DemonDefenseGame game = game(1);
+        long t = 3000L;
+        while (game.snapshot(START + t, false).level == 1 && t < 120000L) {
+            game.advance(START + t); game.shoot(1, "alice", 0, START + t); game.shoot(2, "bob", 0, START + t);
+            t += 500L;
+        }
+        assertEquals(2, game.snapshot(START + t, false).level);
+        DemonDefenseGame.Team lane = team(game, 1, t, false);
+        assertEquals(5, lane.kills); assertEquals(5, team(game, 2, t, false).kills); // exactly the level-1 wave
+        assertEquals(0, lane.waveKills); assertEquals(6, lane.waveTotal); assertTrue(lane.waveHasBoss); // 5 + boss
+        assertFalse(game.isFinished());
+    }
+    @Test public void aClearedTeamWaitsForTheOthersAndCanStillWinBlindBags() throws Exception {
+        DemonDefenseGame game = game(1);
+        game.syncPlayers(values("alice", "1", "bob", "2"), values("alice", "0", "bob", "0"), START);
+        finishWave(game, 1); game.advance(START + 1000L);
+        assertEquals(1, game.snapshot(START + 1000L, false).level);
+        assertTrue(team(game, 1, 1000L, false).waveCleared); assertFalse(team(game, 2, 1000L, false).waveCleared);
+        // Waiting: answers still shoot (nothing to hit) and keep the usual 20% bag roll.
+        assertEquals(0, game.shoot(1, "alice", 0, START + 1000L).kills);
+        game.rollBag("alice", roll(19)); assertEquals(1, game.bagForPlayer("alice").count);
+        game.advance(START + 20000L); assertTrue(team(game, 1, 20000L, true).demons.isEmpty()); // no new demons
+        // The last living team clears: everyone starts level 2 after a 3 s breather.
+        finishWave(game, 2); game.advance(START + 20000L);
+        assertEquals(2, game.snapshot(START + 20000L, false).level);
+        for (int number : new int[] {1, 2}) {
+            DemonDefenseGame.Team lane = team(game, number, 20000L, true);
+            assertFalse(lane.waveCleared); assertEquals(6, lane.waveTotal); assertEquals(0, lane.waveKills);
+            assertEquals(1, lane.demonHealthBonus);
+        }
+        game.advance(START + 22999L); assertTrue(team(game, 1, 22999L, true).demons.isEmpty());
+        game.advance(START + 23000L); assertEquals(1, team(game, 1, 23000L, true).demons.size());
+    }
+    @Test public void anEliminatedTeamNoLongerHoldsTheLevelBack() throws Exception {
+        Map<Integer, Integer> members = new LinkedHashMap<Integer, Integer>(); members.put(1, 1); members.put(2, 1); members.put(3, 1);
+        DemonDefenseGame game = new DemonDefenseGame(START, members);
+        finishWave(game, 1); finishWave(game, 2); game.advance(START + 1000L);
+        assertEquals(1, game.snapshot(START + 1000L, false).level);
+        game.syncPlayers(values("alice", "1", "bob", "2"), values(), START + 2000L); // lane 3 empties: eliminated
+        assertTrue(game.isEliminated(3));
+        assertEquals(2, game.snapshot(START + 2000L, false).level);
     }
     @Test public void levelOneSpawnsOneDemonEveryEightPointSixSecondsPerMember() {
         DemonDefenseGame small = game(1), large = game(3); small.advance(START + 11571L);
@@ -272,56 +323,48 @@ public class DemonDefenseGameTest {
         Object state = ((Map<?, ?>) teams.get(game)).get(lane);
         Field field = state.getClass().getDeclaredField(name); field.setAccessible(true); field.setInt(state, value);
     }
-    /** Puts lane 1 one point short of 50, then kills the opening demon at +3s: level 2 + first boss. */
+    /** Level 2, lane 1 has sent its whole wave: the boss enters at +3 s as the lane's only demon. */
     private DemonDefenseGame bossSpawnedInLaneOne(DemonDefenseGame game) throws Exception {
-        setLane(game, 1, "levelPoints", 49);
-        assertEquals(1, team(game, 1, 0L, false).pointsUntilBoss);
-        assertEquals(1, game.shoot(1, "starter", 1, START + 3000L).kills);
-        assertEquals(2, game.snapshot(START + 3000L, false).level);
+        setAllLevels(game, 2);
+        setLane(game, 1, "waveSpawned", team(game, 1, 0L, false).waveTotal - 1);
+        game.advance(START + 3000L);
+        assertEquals(1, team(game, 1, 3000L, true).demons.size());
         return game;
     }
 
-    @Test public void everyFiftyPointsLevelsUpAndOnlyTheScoringLaneMeetsABossWithTwoMoreHealthEachTime() throws Exception {
+    @Test public void fromLevelTwoEachWaveEndsWithABossThatGainsTwoHealthEachTime() throws Exception {
+        DemonDefenseGame level1 = game(1);
+        setLane(level1, 1, "waveSpawned", 5); level1.advance(START + 3000L);
+        assertTrue(team(level1, 1, 3000L, true).demons.isEmpty()); // level 1 waves have no boss
+
         DemonDefenseGame game = bossSpawnedInLaneOne(game(1));
         DemonDefenseGame.Team lane = team(game, 1, 3000L, true);
-        DemonDefenseGame.Demon boss = lane.demons.stream().filter(demon -> demon.boss).findFirst().get();
-        assertEquals(10, boss.health); assertEquals(10, boss.points);
-        assertEquals(1, lane.bossCount); assertTrue(lane.bossActive);
-        assertEquals(70, lane.pointsUntilBoss); assertEquals(12, lane.nextBossHealth); // level 2 needs 50 + 20
-        assertTrue(team(game, 2, 3000L, true).demons.stream().noneMatch(demon -> demon.boss));
-        assertEquals(0, team(game, 2, 3000L, false).bossCount);
+        DemonDefenseGame.Demon boss = lane.demons.get(0);
+        assertTrue(boss.boss); assertEquals(10, boss.health); assertEquals(10, boss.points);
+        assertEquals(1, lane.bossCount); assertTrue(lane.bossActive); assertEquals(12, lane.nextBossHealth);
+        assertTrue(team(game, 2, 3000L, true).demons.stream().noneMatch(demon -> demon.boss)); // lane 2 is mid-wave
         for (int hit = 0; hit < 10; hit++) { game.shoot(1, "alice", 1, START + 3000L); }
-        assertFalse(team(game, 1, 3000L, true).bossActive);
-        assertEquals(10, team(game, 1, 3000L, false).levelPoints); // the boss's 10 points count toward the next level
+        lane = team(game, 1, 3000L, false);
+        assertFalse(lane.bossActive); assertTrue(lane.waveCleared); assertEquals(1, lane.waveKills);
+        assertEquals(2, game.snapshot(START + 3000L, false).level); // lane 2 has not finished yet
 
-        // Level 2: next lane-1 demon at 3000 + 8572 is a kind-1 demon with 1 + 1 = 2 health.
-        setLane(game, 1, "levelPoints", 69);
-        game.advance(START + 11572L);
-        assertEquals(1, game.shoot(1, "alice", 20, START + 11572L).kills);
-        assertEquals(3, game.snapshot(START + 11572L, false).level);
-        lane = team(game, 1, 11572L, true);
+        finishWave(game, 2); game.advance(START + 3000L);
+        assertEquals(3, game.snapshot(START + 3000L, false).level);
+        setLane(game, 1, "waveSpawned", 5); game.advance(START + 6000L); // breather over: next boss enters
+        lane = team(game, 1, 6000L, true);
         assertEquals(12, lane.demons.stream().filter(demon -> demon.boss).findFirst().get().health);
         assertEquals(2, lane.bossCount); assertEquals(14, lane.nextBossHealth);
-        assertEquals(1, lane.levelPoints); // 71 - 70 carries over
-        assertEquals(90, lane.levelTargetPoints); // level 3 needs 70 + 20
     }
 
-    @Test public void unequalTeamsScaleLevelTargetAndBossHealthBySize() throws Exception {
+    @Test public void unequalTeamsGetWavesAndBossesSizedToTheirTeam() throws Exception {
         Map<Integer, Integer> members = new LinkedHashMap<Integer, Integer>(); members.put(1, 1); members.put(2, 3);
         DemonDefenseGame game = new DemonDefenseGame(START, members); // average 2 members: scales 0.5 and 1.5
         DemonDefenseGame.Team small = team(game, 1, 0L, false), large = team(game, 2, 0L, false);
-        assertEquals(25, small.levelTargetPoints); assertEquals(75, large.levelTargetPoints);
-        assertEquals(50, game.snapshot(START, false).levelTargetPoints);
+        assertEquals(5, small.waveTotal); assertEquals(15, large.waveTotal);
         assertEquals(5, small.nextBossHealth); assertEquals(15, large.nextBossHealth);
-        // The small team levels up the whole room after 25 points and meets a proportionally smaller boss.
-        setLane(game, 1, "levelPoints", 24);
-        assertEquals(1, game.shoot(1, "solo", 1, START + 3000L).points);
-        assertEquals(2, game.snapshot(START + 3000L, false).level);
-        assertEquals(5, team(game, 1, 3000L, true).demons.stream().filter(demon -> demon.boss).findFirst().get().health);
-        assertTrue(team(game, 2, 3000L, true).demons.stream().noneMatch(demon -> demon.boss));
-        // Levels are per team: the large team is still on level 1 and needs 50 x 1.5.
-        assertEquals(1, team(game, 2, 3000L, false).level); assertEquals(2, team(game, 1, 3000L, false).level);
-        assertEquals(75, team(game, 2, 3000L, false).pointsUntilBoss);
+        finishWave(game, 1); finishWave(game, 2); game.advance(START + 1000L);
+        assertEquals(2, game.snapshot(START + 1000L, false).level);
+        assertEquals(6, team(game, 1, 1000L, false).waveTotal); assertEquals(16, team(game, 2, 1000L, false).waveTotal);
     }
 
     @Test public void firstBossAwardsTenPointsOnlyOnTheTenthHit() throws Exception {
@@ -342,61 +385,29 @@ public class DemonDefenseGameTest {
         assertTrue(team(game, 1, 3000L, true).demons.isEmpty());
     }
 
-    @SuppressWarnings("unchecked")
-    private void clearLane(DemonDefenseGame game, int lane) throws Exception {
-        Field teams = DemonDefenseGame.class.getDeclaredField("teams"); teams.setAccessible(true);
-        Object state = ((Map<?, ?>) teams.get(game)).get(lane);
-        Field demons = state.getClass().getDeclaredField("demons"); demons.setAccessible(true);
-        ((java.util.List<Object>) demons.get(state)).clear();
-    }
-    // 24 members: a demon every 357 ms, so by +20s each lane holds 44 one-health demons and none has arrived yet.
-    @Test public void aTeamLevelsUpAloneAndCheckpointsOnlyItsOwnPlayers() throws Exception {
-        long at = START + 20000L;
-        DemonDefenseGame game = game(24);
-        // Full 24-player rosters; dave is alice's teammate, bob plays for lane 2.
-        Map<String, Integer> roster = new LinkedHashMap<String, Integer>(), streaks = new LinkedHashMap<String, Integer>();
-        String[] laneOne = {"alice", "dave", "warmup"}, laneTwo = {"other", "bob", "carol"};
-        for (int i = 0; i < 24; i++) {
-            roster.put(i < 3 ? laneOne[i] : "a" + i, 1); roster.put(i < 3 ? laneTwo[i] : "b" + i, 2);
-        }
-        streaks.put("dave", 30); streaks.put("bob", 30);
-        game.syncPlayers(roster, streaks, START);
-        assertEquals(3,game.shoot(2,"other",30,at).points);
-        game.updatePlayerStreak("other",0);
-        setLane(game,1,"levelPoints",8); // 8 + 40 + 2 reaches exactly 50
-        assertEquals(40,game.shoot(1,"warmup",400,at).points); assertEquals(1,game.snapshot(at,false).level);
-        assertEquals(2,game.shoot(1,"alice",20,at).points);
-        assertEquals(2,game.snapshot(at,false).level); assertEquals(70,game.snapshot(at,false).levelTargetPoints);
-        DemonDefenseGame.Team one = team(game,1,20000,false), two = team(game,2,20000,false);
-        assertEquals(2,one.level); assertEquals(1,one.demonHealthBonus); assertEquals(70,one.levelTargetPoints);
-        assertEquals(42,one.points); assertEquals(0,one.levelPoints);
-        // Lane 2 keeps its own level, progress and target.
-        assertEquals(1,two.level); assertEquals(0,two.demonHealthBonus); assertEquals(50,two.levelTargetPoints);
-        assertEquals(3,two.points); assertEquals(3,two.levelPoints);
-        assertEquals(2,game.minimumBulletsForPlayer("alice")); assertEquals(3,game.minimumBulletsForPlayer("dave"));
-        assertEquals(1,game.minimumBulletsForPlayer("bob")); // other lane: no checkpoint
-        assertEquals(1,game.minimumBulletsForPlayer("other")); assertEquals(1,game.minimumBulletsForPlayer("carol"));
-        game.updatePlayerStreak("alice",0); assertEquals(2,game.bulletsForPlayer("alice",0));
-        assertEquals(2,game.shoot(1,"alice",0,at).bullets);
-        assertEquals(4,game.bulletsForPlayer("alice",40)); assertEquals(2,game.bulletsForPlayer("alice",0));
-        // One point short of the next level; clear the lane (incl. the 10-health boss) so the next
-        // level-2 demon (2-3 health, spawned 357 ms later) is killed by a 4-bullet shot.
-        setLane(game,1,"levelPoints",69); clearLane(game,1);
-        long later = at + 400L; game.advance(later);
-        assertEquals(1,game.shoot(1,"alice",40,later).kills);
-        assertEquals(3,game.snapshot(later,false).level); game.updatePlayerStreak("alice",0);
-        assertEquals(4,game.minimumBulletsForPlayer("alice")); assertEquals(4,game.bulletsForPlayer("alice",0));
-        assertEquals(3,game.minimumBulletsForPlayer("dave")); assertEquals(1,game.minimumBulletsForPlayer("bob"));
-        assertEquals(1,team(game,2,400L + 20000L,false).level);
+    @Test public void aRoomLevelUpCheckpointsEveryPlayersCurrentShotCount() throws Exception {
+        DemonDefenseGame game = game(1);
+        game.syncPlayers(values("alice", "1", "bob", "2"), values("alice", "20", "bob", "30"), START);
+        finishWave(game, 1); finishWave(game, 2); game.advance(START + 1000L);
+        assertEquals(2, game.snapshot(START + 1000L, false).level);
+        assertEquals(2, game.minimumBulletsForPlayer("alice")); assertEquals(3, game.minimumBulletsForPlayer("bob"));
+        game.updatePlayerStreak("alice", 0); assertEquals(2, game.bulletsForPlayer("alice", 0));
+        assertEquals(4, game.bulletsForPlayer("alice", 40));
+        game.updatePlayerStreak("alice", 40);
+        finishWave(game, 1); finishWave(game, 2); game.advance(START + 2000L);
+        assertEquals(3, game.snapshot(START + 2000L, false).level);
+        game.updatePlayerStreak("alice", 0);
+        assertEquals(4, game.minimumBulletsForPlayer("alice")); assertEquals(4, game.bulletsForPlayer("alice", 0));
+        assertEquals(3, game.minimumBulletsForPlayer("bob"));
     }
     @Test public void carryDoublesShotsButItsTemporaryBonusNeverBecomesTheCheckpointFloor() throws Exception {
-        long at = START + 20000L;
-        DemonDefenseGame game = game(24); setLane(game,1,"levelPoints",8);
-        assertEquals(40,game.shoot(1,"warmup",400,at).points);
-        assertEquals(2,game.shoot(1,"alice",1,at,true).bullets);
-        assertEquals(2,game.snapshot(at,false).level); assertEquals(1,game.minimumBulletsForPlayer("alice"));
-        assertEquals(1,game.shoot(1,"alice",0,at,false).bullets);
-        assertEquals(2,game.shoot(1,"bob",0,at,true).bullets);
+        DemonDefenseGame game = game(1);
+        game.syncPlayers(values("alice", "1", "bob", "2"), values("alice", "1", "bob", "0"), START);
+        assertEquals(2, game.shoot(1, "alice", 1, START + 3000L, true).bullets);
+        finishWave(game, 1); finishWave(game, 2); game.advance(START + 3000L);
+        assertEquals(2, game.snapshot(START + 3000L, false).level); assertEquals(1, game.minimumBulletsForPlayer("alice"));
+        assertEquals(1, game.shoot(1, "alice", 0, START + 3000L, false).bullets);
+        assertEquals(2, game.shoot(2, "bob", 0, START + 3000L, true).bullets);
     }
     @Test public void lateJoinAndTeamChangesKeepExistingEnemiesAndPoints() {
         DemonDefenseGame game = game(1);
@@ -533,9 +544,11 @@ public class DemonDefenseGameTest {
         assertEquals(3,game.shoot(1,"alice",30,START + 3000L).points); assertEquals(3,game.shoot(2,"bob",30,START + 3000L).points);
         game.stop(START + 3000L); assertEquals(1,team(game,1,3000,true).rank); assertEquals(2,team(game,2,3000,true).rank);
     }
-    @Test public void elapsedTimeAloneDoesNotRaiseDifficulty() throws Exception {
+    @Test public void elapsedTimeAloneDoesNotRaiseTheLevelOnlyClearingEveryWaveDoes() throws Exception {
         DemonDefenseGame first = game(1);
-        for (long elapsed = 3000L; elapsed <= 37000L; elapsed += 1000L) { first.shoot(1,"alice",100,START + elapsed); first.shoot(2,"bob",100,START + elapsed); }
-        assertEquals(1,first.snapshot(START + 37000L,false).level); assertEquals(2,first.snapshot(START + 37000L,false).wave);
+        // Lane 1 keeps up but lane 2 never shoots: its wave is never cleared, so the room stays on level 1.
+        for (long elapsed = 3000L; elapsed <= 28000L; elapsed += 1000L) { first.shoot(1,"alice",100,START + elapsed); }
+        assertEquals(1,first.snapshot(START + 28000L,false).level);
+        assertTrue(first.snapshot(START + 28000L,false).wave >= 1);
     }
 }

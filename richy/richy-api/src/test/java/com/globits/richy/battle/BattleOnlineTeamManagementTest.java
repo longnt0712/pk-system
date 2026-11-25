@@ -146,8 +146,11 @@ public class BattleOnlineTeamManagementTest {
     }
     @Test public void levelTransitionCheckpointsEveryPlayersCurrentGunAndWrongAnswerKeepsThatFloor() throws Exception {
         long now=System.currentTimeMillis();set(room,"status","PLAYING");set(settings,"mode","DEMON_DEFENSE");
-        // Team 1 has 2 of the average 1.5 members, so its level target is round(50 * 2 / 1.5) = 67.
-        DemonDefenseGame game=demonGame(now);Object team=seedDemon(game,1,1,now);set(team,"levelPoints",66);
+        // Both lanes have sent their whole level-1 wave; lane 1's last demon is the seeded one-health demon,
+        // so killing it clears every wave and the room moves to level 2.
+        DemonDefenseGame game=demonGame(now);Object team=seedDemon(game,1,1,now);
+        Object other=((Map<?,?>)get(game,"teams")).get(2);
+        set(team,"waveSpawned",get(team,"waveQuota"));set(other,"waveSpawned",get(other,"waveQuota"));
         set(alice,"streak",19);set(bob,"streak",30);
         Object question=state("QuestionState");set(question,"id",7L);set(question,"question","hello");set(question,"correctKey","A");
         set(alice,"currentQuestion",question);set(alice,"currentQuestionSequence",1L);
