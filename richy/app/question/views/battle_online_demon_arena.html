@@ -5,6 +5,7 @@
             <span class="demon-level-badge" title="Cả phòng cùng level; diệt hết đợt quỷ của mọi đội thì cả phòng lên level">
                 LEVEL <b>{{vm.demonArena.level || 1}}</b>
                 <small ng-if="vm.demonArena.demonHealthBonus">💪 Quỷ +{{vm.demonArena.demonHealthBonus}} máu</small>
+                <small class="demon-health-multiplier" ng-if="vm.getDemonHealthMultiplier() > 1">💀 Máu quỷ ×{{vm.getDemonHealthMultiplier()}}</small>
             </span>
             <span ng-if="vm.room.status === 'PLAYING'">⏱ {{vm.formatTime(vm.countdown)}}</span>
             <div ng-include="'question/views/battle_online_match_controls.html?matchControls=20261017_2'"></div>
@@ -21,7 +22,9 @@
         <span ng-if="!vm.demonArena.finished && vm.demonArena.phase === 'NORMAL'">Đúng một câu, tháp pha lê của bạn bắn tia sáng! • Streak 20: 2 tia • 30: 3 tia… • Lên level chốt số tia tối thiểu</span>
     </div>
     <div class="demon-enemy-legend">
-        NGU {{1 + (vm.demonArena.demonHealthBonus || 0)}} • RẤT NGU {{2 + (vm.demonArena.demonHealthBonus || 0)}} • SIÊU NGU {{3 + (vm.demonArena.demonHealthBonus || 0)}} máu; điểm = máu
+        NGU {{vm.getDemonKindHealth(1)}} • RẤT NGU {{vm.getDemonKindHealth(2)}} • SIÊU NGU {{vm.getDemonKindHealth(3)}} máu; điểm = máu
+        <span ng-if="vm.getDemonHealthMultiplier() > 1"> (đã nhân ×{{vm.getDemonHealthMultiplier()}})</span>
+        • Mỗi đội bị loại: máu quỷ mới của các đội còn lại ×2 để kết thúc nhanh
         • Mỗi level mỗi đội nhận 1 đợt quỷ (5 con / người); từ level 2 đợt kết thúc bằng 👑 NGU SIÊU BÁ KHÍ (10 máu, lần sau +2)
         • Mọi đội còn sống diệt hết đợt thì cả phòng lên level; đội xong trước chờ và vẫn có thể mở túi mù • Người mất kết nối quá 15 giây không bị tính
     </div>

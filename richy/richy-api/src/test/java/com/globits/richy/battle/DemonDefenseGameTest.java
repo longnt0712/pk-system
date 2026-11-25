@@ -213,6 +213,28 @@ public class DemonDefenseGameTest {
         game.advance(START + 22999L); assertTrue(team(game, 1, 22999L, true).demons.isEmpty());
         game.advance(START + 23000L); assertEquals(1, team(game, 1, 23000L, true).demons.size());
     }
+    @Test public void eachEliminatedTeamDoublesTheHealthOfDemonsThatEnterAfterwards() {
+        Map<Integer, Integer> members = new LinkedHashMap<Integer, Integer>();
+        for (int number = 1; number <= 4; number++) { members.put(number, 1); }
+        DemonDefenseGame game = new DemonDefenseGame(START, members);
+        game.advance(START + 3000L);
+        assertEquals(1, game.snapshot(START + 3000L, false).demonHealthMultiplier);
+        assertEquals(10, team(game, 1, 3000L, false).nextBossHealth);
+        // Lane 4 empties at +5 s: the 3 s demon keeps 1 health, the next one (11.572 s) enters with 1 x 2.
+        game.syncPlayers(values("a", "1", "b", "2", "c", "3"), values(), START + 5000L);
+        assertTrue(game.isEliminated(4)); assertFalse(game.isFinished());
+        assertEquals(2, game.snapshot(START + 5000L, false).demonHealthMultiplier);
+        assertEquals(20, team(game, 1, 5000L, false).nextBossHealth);
+        game.advance(START + 11572L);
+        java.util.List<DemonDefenseGame.Demon> lane = team(game, 1, 11572L, true).demons;
+        assertEquals(1, lane.get(0).maxHealth); assertEquals(2, lane.get(1).maxHealth); assertEquals(2, lane.get(1).points);
+        // A second elimination: x4 for the next arrivals.
+        game.syncPlayers(values("a", "1", "b", "2"), values(), START + 12000L);
+        assertEquals(4, game.snapshot(START + 12000L, false).demonHealthMultiplier);
+        game.advance(START + 20144L);
+        lane = team(game, 1, 20144L, true).demons;
+        assertEquals(4, lane.get(lane.size() - 1).maxHealth);
+    }
     @Test public void anEliminatedTeamNoLongerHoldsTheLevelBack() throws Exception {
         Map<Integer, Integer> members = new LinkedHashMap<Integer, Integer>(); members.put(1, 1); members.put(2, 1); members.put(3, 1);
         DemonDefenseGame game = new DemonDefenseGame(START, members);

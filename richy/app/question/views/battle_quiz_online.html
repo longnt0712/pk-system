@@ -1090,6 +1090,7 @@
                     <span ng-if="!vm.getMyDemonTeam().waveCleared">Đợt quỷ: đã diệt {{vm.getDemonWaveKills(vm.getMyDemonTeam())}}/{{vm.getDemonWaveTotal(vm.getMyDemonTeam())}}</span>
                     <span ng-if="vm.getMyDemonTeam().waveCleared">✅ Đã diệt hết đợt — chờ các đội khác</span>
                     <span ng-if="vm.room.demonDefense.demonHealthBonus">• Quỷ +{{vm.room.demonDefense.demonHealthBonus}} máu</span>
+                    <span class="demon-health-multiplier" ng-if="vm.getDemonHealthMultiplier() > 1">• 💀 Đã có đội bị loại: máu quỷ ×{{vm.getDemonHealthMultiplier()}}</span>
                     <span ng-if="vm.getMyDemonTeam().waveHasBoss">• 👑 Bá khí cuối đợt</span>
                     • Giữ tối thiểu {{vm.me().demonMinimumBullets || 1}} tia
                 </small>
@@ -2760,6 +2761,8 @@
     .demon-team-level { margin-left:6px; padding:2px 7px; border-radius:6px; background:#2d4a63; color:#ffe08a; font-style:normal; font-size:12px; font-weight:900; }
     .demon-team-level small { color:#ffb48a; font-size:11px; font-weight:700; }
     .demon-team-level.is-done { background:#1f5a3c; color:#b9f5cf; }
+    .demon-health-multiplier { color:#d6402f !important; font-weight:900; }
+    .demon-level-badge .demon-health-multiplier { color:#ff8a7a !important; }
     .demon-enemy-health.is-number { font-size:11px; letter-spacing:0; padding:2px 5px; border-radius:4px; background:#3a1414; white-space:nowrap; }
     /* Học sinh: khi Ngu Siêu Bá Khí vào đường của đội mình -> viền đỏ nhấp nháy quanh màn hình (máy rung trong controller). */
     .demon-boss-alert-frame { position:fixed; inset:0; z-index:2147483000; pointer-events:none;

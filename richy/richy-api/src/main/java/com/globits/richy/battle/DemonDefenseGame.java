@@ -297,6 +297,18 @@ public final class DemonDefenseGame {
     public static int healthBonusForLevel(int value) { return Math.max(0, value - 1); }
 
     /**
+     * Each team eliminated so far doubles the health of demons that enter afterwards (x2, x4, …) so the
+     * remaining teams finish the match sooner. Demons already on the field keep their health.
+     */
+    private int healthMultiplier(long at) {
+        int eliminated = 0;
+        for (TeamState team : teams.values()) {
+            if (team.eliminatedAt > 0L && team.eliminatedAt <= at) { eliminated++; }
+        }
+        return 1 << Math.min(eliminated, 6);
+    }
+
+    /**
      * Team size relative to the average living team. Spawns are already per member, so scaling the
      * level target, boss cadence and boss health by this keeps unequal teams equally challenged.
      */
@@ -309,8 +321,8 @@ public final class DemonDefenseGame {
         return team.memberCount / (members / (double) living);
     }
     private static int scaled(int value, double scale) { return Math.max(1, (int) Math.round(value * scale)); }
-    private int nextBossHealth(TeamState team) {
-        return scaled(BOSS_INITIAL_POINTS + team.bossCount * BOSS_POINTS_INCREMENT, teamScale(team));
+    private int nextBossHealth(TeamState team, long at) {
+        return scaled(BOSS_INITIAL_POINTS + team.bossCount * BOSS_POINTS_INCREMENT, teamScale(team)) * healthMultiplier(at);
     }
 
     /** One demon per batch: higher levels unlock tougher kinds and add health instead of more/faster demons. */
@@ -320,11 +332,12 @@ public final class DemonDefenseGame {
         long id = ++team.nextDemonId;
         boolean fast = kind == 1 && id % 7L == 0L;
         long travelMs = fast ? DEMON_TRAVEL_MS * 2L / 3L : DEMON_TRAVEL_MS;
-        team.demons.add(new Enemy(id, at, at + travelMs, fast, kind, kind + healthBonusForLevel(level), false));
+        team.demons.add(new Enemy(id, at, at + travelMs, fast, kind,
+                (kind + healthBonusForLevel(level)) * healthMultiplier(at), false));
     }
 
     private void spawnBoss(TeamState team, long now) {
-        int health = nextBossHealth(team);
+        int health = nextBossHealth(team, now);
         team.bossCount++;
         team.demons.add(new Enemy(++team.nextDemonId, now, now + DEMON_TRAVEL_MS, false, 3, health, true));
     }
@@ -438,7 +451,7 @@ public final class DemonDefenseGame {
         long offset = Math.max(0L, at - startedAt), phaseMs = offset % WAVE_MS;
         String phase = phaseMs >= 27000L ? "REST" : phaseMs >= 23000L ? "HORDE" :
                 phaseMs >= 20000L ? "WARNING" : "NORMAL";
-        return new Snapshot(startedAt, at, (int) (offset / WAVE_MS) + 1, level, phase,
+        return new Snapshot(startedAt, at, (int) (offset / WAVE_MS) + 1, level, healthMultiplier(at), phase,
                 "WARNING".equals(phase) ? (int) ((23000L - phaseMs + 999L) / 1000L) : 0,
                 result, stoppedAt > 0L);
     }
@@ -454,7 +467,7 @@ public final class DemonDefenseGame {
             waveKills = Math.min(team.waveKills, waveTotal);
             waveHasBoss = waveHasBoss();
             waveCleared = team.eliminatedAt == 0L && waveCleared(team);
-            nextBossHealth = nextBossHealth(team);
+            nextBossHealth = nextBossHealth(team, at);
             averageMembers = team.averageMembers(at);
         }
     }
@@ -530,13 +543,16 @@ public final class DemonDefenseGame {
         public final long startedAt, snapshotAt;
         public final double dangerProgress = DANGER_PROGRESS;
         public final int wave, level, warningSeconds, demonHealthBonus;
+        /** 1, or 2/4/… after teams were eliminated: health factor for demons entering from now on. */
+        public final int demonHealthMultiplier;
         public final String phase;
         public final List<Team> teams;
         public final boolean finished;
-        Snapshot(long startedAt, long snapshotAt, int wave, int level, String phase, int warningSeconds, List<Team> teams, boolean finished) {
+        Snapshot(long startedAt, long snapshotAt, int wave, int level, int demonHealthMultiplier, String phase, int warningSeconds, List<Team> teams, boolean finished) {
             this.startedAt = startedAt; this.snapshotAt = snapshotAt; this.wave = wave; this.phase = phase;
             this.warningSeconds = warningSeconds; this.teams = teams; this.finished = finished;
             this.level = level; this.demonHealthBonus = healthBonusForLevel(level);
+            this.demonHealthMultiplier = demonHealthMultiplier;
         }
     }
     public static final class Team {

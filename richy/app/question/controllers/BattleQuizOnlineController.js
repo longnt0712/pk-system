@@ -1365,6 +1365,15 @@
             var state = vm.demonArena || (vm.room && vm.room.demonDefense) || {};
             return Number(state.level) || 1;
         };
+        // x2 per eliminated team for demons entering from now on (to finish the match sooner).
+        vm.getDemonHealthMultiplier = function () {
+            var state = vm.demonArena || (vm.room && vm.room.demonDefense) || {};
+            return Math.max(1, Number(state.demonHealthMultiplier) || 1);
+        };
+        vm.getDemonKindHealth = function (kind) {
+            var state = vm.demonArena || (vm.room && vm.room.demonDefense) || {};
+            return (kind + (Number(state.demonHealthBonus) || 0)) * vm.getDemonHealthMultiplier();
+        };
         vm.getDemonKindLabel = function (demon) {
             var kind = Number(demon.kind) || Math.min(3, Number(demon.maxHealth) || 1);
             return demon.boss ? '👑 NGU SIÊU BÁ KHÍ' : kind >= 3 ? 'SIÊU NGU' : kind === 2 ? 'RẤT NGU' : 'NGU';
