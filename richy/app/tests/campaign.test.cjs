@@ -435,6 +435,40 @@ test('weekly prayer stays available after failed saves and changing weeks saves 
     assert.deepEqual(writes[0], ['a'.repeat(43), 25, 0, draft]);
     assert.equal(h.vm.weeklyPrayer.text, '');
 });
+test('Advent saves the latest prayer after three seconds and shows a toast only on confirmation', async () => {
+    const campaign = {...adventWindow.AdventCampaign2026.draft(), id: 25};
+    const serverTime = Date.UTC(2026, 10, 29, 4);
+    const h = setup({campaign, studentMode: true, serverTime, clock: {now: serverTime}, windowExtras: adventWindow});
+    await tick();
+    assert.equal(h.vm.isGuestAdventSheet(), true);
+    let finish;
+    const writes = [];
+    h.service.saveWeeklyPrayer = (...args) => {
+        writes.push(args);
+        return new Promise(resolve => { finish = resolve; });
+    };
+    h.vm.weeklyPrayer.text = 'Lạy Chúa';
+    h.vm.schedulePrayerAutosave();
+    const firstTimer = [...h.timers.keys()][0];
+    const finalText = 'Lạy Chúa, xin cho con bình an.';
+    h.vm.weeklyPrayer.text = finalText;
+    h.vm.schedulePrayerAutosave();
+    assert.equal(h.timers.has(firstTimer), false);
+    assert.equal(h.timers.size, 1);
+    assert.equal(writes.length, 0);
+    const [handle, timer] = [...h.timers.entries()][0];
+    assert.equal(timer.delay, 3000);
+    h.timers.delete(handle);
+    timer.callback();
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0][3], finalText);
+    assert.equal(h.vm.checkToast, null);
+    const saving = h.vm.weeklyPrayer.request;
+    finish({data: {prayerText: finalText, date: '2026-11-29'}});
+    await saving;
+    assert.equal(h.vm.checkToast.text, 'Đã lưu lời nguyện.');
+    assert.equal(h.vm.hasUnsavedPrayer(), false);
+});
 test('overlapping saves keep a single prayer and preserve all confirmed checkboxes',async()=>{
     const campaign={...studentCampaign,flowerItems:[{itemKey:'a',name:'Cầu nguyện'},{itemKey:'b',name:'Thánh lễ'}]},h=setup({studentMode:true,campaign});await tick();const replies=[];
     h.service.checkFlower=()=>new Promise(resolve=>replies.push(resolve));const writes=campaign.flowerItems.map(item=>{h.vm.checks[item.itemKey+':2026-10-01']=true;return h.vm.toggleFlower(item,{date:'2026-10-01'});});

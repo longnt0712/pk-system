@@ -14,7 +14,7 @@
         }
         var requestNumber = 0;
         var studentRequest = 0;
-        var checkToastTimer;
+        var checkToastTimer, prayerSaveTimer;
         var advent = $window.AdventCampaign2026;
         vm.adventWeekNumbers = advent ? advent.weeks.map(function (_, index) { return index + 1; }) : [];
         var prayerIntentions = [
@@ -37,10 +37,10 @@
             if (checkToastTimer) { $timeout.cancel(checkToastTimer); checkToastTimer = null; }
             vm.checkToast = null;
         }
-        function showCheckToast(saved) {
+        function showSheetToast(saved, text) {
             if (!vm.adventWeek) { return; }
             clearCheckToast();
-            vm.checkToast = {saved: saved, text: saved ? 'Đã lưu hoa thiêng.' : 'Chưa lưu được hoa thiêng.'};
+            vm.checkToast = {saved: saved, text: text};
             checkToastTimer = $timeout(function () {
                 checkToastTimer = null;
                 vm.checkToast = null;
@@ -114,6 +114,9 @@
         vm.isAdventGarden = function () { return !!(advent && advent.matches(vm.campaign)); };
         vm.isAdventCampaign = function () {
             return vm.campaign ? vm.isAdventGarden() : !!(advent && advent.matches(vm.targetCampaign));
+        };
+        vm.isGuestAdventSheet = function () {
+            return !!(vm.studentMode && vm.student && vm.adventWeek && !vm.needsScan && !auth.hasCredentials());
         };
         vm.openField = function (campaign) {
             if (!vm.fieldEnabled(campaign) || vm.gardenBusy || vm.sheetLoading || vm.scanBusy || Object.keys(vm.pendingChecks || {}).length) { return; }
@@ -233,22 +236,44 @@
             var text = advent && advent.prayerText(vm.weeklyPrayer.text);
             return text ? text.split(' ').length : 0;
         };
+        function cancelPrayerAutosave() {
+            if (prayerSaveTimer) { $timeout.cancel(prayerSaveTimer); prayerSaveTimer = null; }
+        }
+        vm.schedulePrayerAutosave = function () {
+            cancelPrayerAutosave();
+            if (!vm.hasUnsavedPrayer() || !vm.canEditWeeklyPrayer()) { return; }
+            vm.weeklyPrayer.error = '';
+            prayerSaveTimer = $timeout(function () {
+                prayerSaveTimer = null;
+                vm.saveWeeklyPrayer();
+            }, 3000);
+        };
         vm.saveWeeklyPrayer = function () {
+            cancelPrayerAutosave();
             var prayer = vm.weeklyPrayer;
             if (prayer.saving) { return prayer.request; }
             if (!vm.hasUnsavedPrayer()) { return; }
             if (!vm.canEditWeeklyPrayer()) { prayer.error = 'Tuần này đã khóa. Em có thể sao chép lời nguyện trước khi rời trang.'; return; }
             var token = studentToken, id = vm.campaign.id, week = vm.weekIndex, request = studentRequest;
             var text = advent.prayerText(prayer.text);
-            prayer.saving = true; prayer.error = ''; prayer.notice = '';
+            prayer.saving = true; prayer.error = '';
             var save = vm.canEditAnyFlowerDay() ? service.saveWeeklyPrayerAsAdmin : service.saveWeeklyPrayer;
+            function currentPrayer() { return request === studentRequest && token === studentToken && vm.weeklyPrayer === prayer; }
+            function failedPrayer(message) {
+                prayer.error = message;
+                showSheetToast(false, 'Chưa lưu được lời nguyện.');
+            }
             prayer.request = save(token, id, week, text).then(function (response) {
-                if (request !== studentRequest || token !== studentToken || vm.weeklyPrayer !== prayer) { return; }
-                prayer.savedText = response.data.prayerText || ''; prayer.date = response.data.date;
+                if (!currentPrayer()) { return; }
+                if (!response || !response.data || response.data.prayerText !== text) {
+                    failedPrayer('Máy chủ chưa xác nhận lời nguyện. Em thử lại nhé.');
+                    return;
+                }
+                prayer.savedText = response.data.prayerText; prayer.date = response.data.date;
                 prayer.text = prayer.savedText;
-                prayer.notice = prayer.savedText ? 'Đã lưu lời nguyện · Tính 1 lượt tô cho ngày ' + vm.formatDate(prayer.date) : 'Đã xóa lời nguyện.';
+                showSheetToast(true, text ? 'Đã lưu lời nguyện.' : 'Đã xóa lời nguyện.');
             }, function (error) {
-                if (request === studentRequest && vm.weeklyPrayer === prayer) { prayer.error = errorMessage(error); }
+                if (currentPrayer()) { failedPrayer(errorMessage(error)); }
             }).finally(function () { prayer.saving = false; prayer.request = null; });
             return prayer.request;
         };
@@ -420,6 +445,7 @@
         function loadStudentSheet(id, week) {
             vm.closeFlowerPrayer();
             clearCheckToast();
+            cancelPrayerAutosave();
             var request = ++studentRequest;
             vm.sheetLoading = true; vm.error = ''; vm.checkError = ''; vm.saveNotice = '';
             return service.studentSheet(studentToken, id, week).then(function (response) {
@@ -461,8 +487,10 @@
                 .finally(function () { vm.scanBusy = false; });
         };
         vm.scanAnotherStudent = function () {
+            if (vm.hasUnsavedPrayer()) { return finishPrayerBefore(vm.scanAnotherStudent); }
             vm.closeFlowerPrayer();
             clearCheckToast();
+            cancelPrayerAutosave();
             ++gardenExportRequest; vm.gardenExportBusy = false; vm.gardenExportError = ''; vm.gardenEraseMode = false;
             ++gardenRequest; gardenEntries = []; vm.gardenOpen = false; vm.garden = null; vm.gardenDay = null; vm.gardenBusy = false; vm.gardenLoading = false; vm.gardenResetConfirm = false;
             ++studentRequest; vm.student = null; vm.campaign = null; vm.campaigns = []; studentToken = '';
@@ -551,18 +579,18 @@
                     if (result !== completed) {
                         vm.checkError = 'Máy chủ chưa xác nhận thay đổi. Em thử lại nhé.';
                         vm.saveNotice = '';
-                        showCheckToast(false);
+                        showSheetToast(false, 'Chưa lưu được hoa thiêng.');
                         return;
                     }
                     vm.saveNotice = 'Đã lưu hoa thiêng.';
-                    showCheckToast(true);
+                    showSheetToast(true, 'Đã lưu hoa thiêng.');
                     if (completed && checks[key] && !previouslySaved) { showFlowerPrayer(returnFocus, item); }
                 }
             }, function (error) {
                 checks[key] = previouslySaved;
                 if (current()) {
                     vm.checkError = errorMessage(error); vm.saveNotice = '';
-                    showCheckToast(false);
+                    showSheetToast(false, 'Chưa lưu được hoa thiêng.');
                 }
             }).finally(function () { delete pending[pendingKey]; });
         };
@@ -673,7 +701,7 @@
         if (hasTarget) { loadTargetCampaign(); }
         else if (vm.studentMode) { loadStudentLanding(); }
         else if ($stateParams.id || $stateParams.campaignCode) { loadDetail(); } else { vm.load(1); }
-        if ($scope.$on) { $scope.$on('$destroy', function () { vm.closeFlowerPrayer(); clearCheckToast(); ++studentRequest; ++gardenRequest; ++gardenExportRequest; if (dayTimer) { $window.clearTimeout(dayTimer); } if ($window.removeEventListener) { $window.removeEventListener('beforeunload', beforeUnload); } }); }
+        if ($scope.$on) { $scope.$on('$destroy', function () { vm.closeFlowerPrayer(); clearCheckToast(); cancelPrayerAutosave(); ++studentRequest; ++gardenRequest; ++gardenExportRequest; if (dayTimer) { $window.clearTimeout(dayTimer); } if ($window.removeEventListener) { $window.removeEventListener('beforeunload', beforeUnload); } }); }
     }
     angular.module('Hrm.Campaign').directive('campaignAdventIdentity', ['$window', function ($window) {
         return {restrict: 'A', link: function (scope, element, attrs) {
@@ -709,6 +737,58 @@
             scope.$on('$destroy', function () {
                 if (observer) { observer.disconnect(); }
                 $window.removeEventListener('beforeprint', fit);
+            });
+        }};
+    }]);
+    angular.module('Hrm.Campaign').directive('campaignAdventPinch', ['$window', function ($window) {
+        return {restrict: 'A', link: function (scope, element) {
+            var frame = element[0], paper = frame.querySelector('.campaign-advent-paper');
+            var scale = 1, pinch;
+            function points(touches) {
+                var first = touches[0], second = touches[1];
+                return {
+                    x: (first.clientX + second.clientX) / 2,
+                    y: (first.clientY + second.clientY) / 2,
+                    gap: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)
+                };
+            }
+            function start(event) {
+                if (event.touches.length !== 2) { return; }
+                var center = points(event.touches), box = paper.getBoundingClientRect();
+                if (!center.gap || !box.width || !box.height) { return; }
+                if (event.cancelable) { event.preventDefault(); }
+                pinch = {
+                    gap: center.gap, scale: scale,
+                    x: (center.x - box.left) / box.width, y: (center.y - box.top) / box.height
+                };
+            }
+            function move(event) {
+                if (!pinch || event.touches.length !== 2) { return; }
+                if (event.cancelable) { event.preventDefault(); }
+                var center = points(event.touches);
+                scale = Math.min(3, Math.max(1, pinch.scale * center.gap / pinch.gap));
+                frame.style.setProperty('--campaign-advent-sheet-width', scale * 100 + '%');
+                var box = paper.getBoundingClientRect();
+                frame.scrollLeft += box.left + pinch.x * box.width - center.x;
+                var fullscreen = $window.document.fullscreenElement || $window.document.webkitFullscreenElement;
+                var page = fullscreen && fullscreen.contains(frame) ? fullscreen : $window;
+                page.scrollBy(0, box.top + pinch.y * box.height - center.y);
+            }
+            function end(event) {
+                if (pinch && (event.touches.length < 2 || event.type === 'touchcancel')) {
+                    if (event.cancelable) { event.preventDefault(); }
+                    pinch = null;
+                }
+            }
+            frame.addEventListener('touchstart', start, {passive: false});
+            frame.addEventListener('touchmove', move, {passive: false});
+            frame.addEventListener('touchend', end, {passive: false});
+            frame.addEventListener('touchcancel', end);
+            scope.$on('$destroy', function () {
+                frame.removeEventListener('touchstart', start);
+                frame.removeEventListener('touchmove', move);
+                frame.removeEventListener('touchend', end);
+                frame.removeEventListener('touchcancel', end);
             });
         }};
     }]);
