@@ -13,19 +13,24 @@
 body {
     margin: 0;
     display: grid;
-    align-content: center;
+    align-content: start;
     justify-items: center;
     min-height: 100dvh;
     padding: .75rem;
 }
 
 .controls {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: .6rem;
     width: 100%;
     margin-bottom: .6rem;
+    padding-block: .35rem;
+    background: #211832;
     font-size: .9rem;
 }
 
@@ -43,6 +48,9 @@ body {
 
 .controls button:hover, .controls a:hover { background: #433367; }
 :focus-visible { outline: 3px solid #d39b23; outline-offset: 3px; }
+
+.deck { width: 100%; }
+.deck > .slide + .slide { margin-top: .85rem; }
 
 .slide {
     width: 100%;
@@ -100,12 +108,55 @@ p, h1, h2, figure { margin: 0; }
 .points strong { display: block; color: #f6d585; }
 .points p { margin-top: .4rem; color: #eee5fb; }
 
+.supplement { position: relative; background: #faf5ef; color: #261821; }
+.supplement-content { position: relative; padding: 1.25rem 1.1rem 1.65rem; }
+.supplement-heading { padding-right: 3.3rem; }
+.supplement-heading h2 {
+    margin: .45rem 0 1.25rem;
+    font-size: clamp(1.8rem, 6.6cqw, 3.4rem);
+    line-height: 1.12;
+    text-wrap: balance;
+}
+.supplement .organizer { color: #781f32; font-size: .85rem; }
+.example-grid, .reminder-grid { display: grid; gap: .85rem; }
+.example {
+    padding: .95rem 1rem;
+    border: 1px solid #e1d5c7;
+    border-radius: .85rem;
+    background: #fffdf8;
+    line-height: 1.45;
+}
+.example h3 { margin: 0 0 .5em; color: #781f32; font-size: 1.2rem; line-height: 1.2; }
+.example ul { margin: 0; padding-left: 1.15em; }
+.example :is(li + li, p + ul) { margin-top: .3em; }
+.ask-for-help { margin-top: 1.15rem; font-weight: 650; }
+
+.honesty { background: #543e8c; color: #fff9ee; }
+.honesty .organizer, .honesty-message { color: #f8e3aa; }
+.honesty-message { margin-bottom: 1rem; font-size: 1.2rem; font-weight: 700; line-height: 1.35; }
+.honesty-example { color: #261821; }
+.honesty-example h3, .honesty-example strong { color: #543e8c; }
+.honesty-example ul { padding: 0; list-style: none; }
+.honesty-example li { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .65em; }
+.checkmark {
+    display: grid;
+    place-items: center;
+    width: 1.7em;
+    height: 1.7em;
+    border: .11em solid #543e8c;
+    border-radius: 50%;
+    color: #543e8c;
+    font-weight: 800;
+}
+
 @media (min-width: 720px) {
     .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .example-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .reminder-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (min-width: 980px) {
-    .slide, .controls { width: min(100%, max(55rem, calc((100dvh - 4.75rem) * 1.725)), 100rem); }
+    .deck, .controls { width: min(100%, max(55rem, calc((100dvh - 5rem) * 1.725)), 100rem); }
     .heading { padding: 2.5cqw 4cqw .75cqw; }
     .organizer { font-size: 1.44cqw; }
     .logo { width: 5.5cqw; top: 2.4cqw; right: 4cqw; }
@@ -130,6 +181,25 @@ p, h1, h2, figure { margin: 0; }
     .points { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5cqw; padding: 2.15cqw 4cqw 2.3cqw; }
     .points h2, .points strong { font-size: 1.97cqw; }
     .points p { margin-top: .55cqw; font-size: 1.51cqw; }
+
+    .supplement-content { position: static; padding: 4cqw 6.5cqw; }
+    .supplement .logo { width: 4.4cqw; right: 6.5cqw; }
+    .supplement .organizer { font-size: 1.35cqw; }
+    .supplement-heading h2 { margin: .65cqw 0 2.25cqw; font-size: 4cqw; }
+    .example-grid, .reminder-grid { gap: 1.3cqw; }
+    .example { padding: 1.65cqw; font-size: 1.5cqw; }
+    .example h3 { font-size: 1.85cqw; }
+    .ask-for-help { margin-top: 2.2cqw; font-size: 1.7cqw; }
+    .honesty .supplement-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+        align-items: center;
+        gap: 5cqw;
+    }
+    .honesty .supplement-heading { padding-right: 0; }
+    .honesty .supplement-heading h2 { font-size: 5.8cqw; margin-bottom: 1.8cqw; }
+    .honesty-message { margin: 0; font-size: 2.65cqw; }
+    .honesty-example { font-size: 1.7cqw; }
 }
 
-html.presentation-mode body { position: fixed; inset: 0; overflow: auto; align-content: safe center; }
+html.presentation-mode body { position: fixed; inset: 0; overflow: auto; }
