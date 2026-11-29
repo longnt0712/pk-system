@@ -68,8 +68,19 @@
                         </li>
                     </ul>
                 </li>
-                <li ng-if="settings.campaignsEnabled === true" ng-class="{'is-route-active': $state.includes('campaigns') || $state.includes('campaign_detail')}">
-                    <a ui-sref="campaigns" href="campaigns">CHIẾN DỊCH</a>
+                <li class="dropdown flower-nav" ng-if="settings.campaignsEnabled === true" ng-class="{'is-route-active': $state.includes('campaigns') || $state.includes('campaign_detail')}">
+                    <a href="" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                        HOA THIÊNG <span class="caret"></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li ng-class="{'active': $state.includes('campaigns') || $state.includes('campaign_detail')}">
+                            <a ui-sref="campaigns" href="campaigns"><i class="fa fa-leaf" aria-hidden="true"></i> Chiến dịch</a>
+                        </li>
+                        <li>
+                            <!-- Bộ slide công khai trên Claude: ai có link cũng xem được, không cần đăng nhập. -->
+                            <a href="https://claude.ai/artifact/R5DbHCBMDxvPUu89WfBpCu" target="_blank" rel="noopener"><i class="fa fa-play-circle" aria-hidden="true"></i> Slide hướng dẫn</a>
+                        </li>
+                    </ul>
                 </li>
                 <li class="menu-dropdown tntt-documents-nav"
                     ng-if="(settings.campaignsEnabled && (settings.isAdmin || settings.isEducationManagerment || settings.isStudentManagerment || settings.tnttDocumentAccess)) || (settings.fairsEnabled === true && (settings.isAdmin || settings.isEducationManagerment))"
