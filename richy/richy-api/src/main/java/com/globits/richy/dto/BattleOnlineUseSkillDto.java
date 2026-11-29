@@ -6,6 +6,12 @@ public class BattleOnlineUseSkillDto implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private String targetUsername;
+    private String sourceUsername, eggId;
+
+    public String getSourceUsername() { return sourceUsername; }
+    public void setSourceUsername(String value) { sourceUsername = value; }
+    public String getEggId() { return eggId; }
+    public void setEggId(String value) { eggId = value; }
     /* Optional: UNFREEZE spends a stored rescue charge in DEMON_DEFENSE. */
     private String skillType;
 

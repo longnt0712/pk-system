@@ -19,6 +19,10 @@ public final class BattleScoreRedistribution {
         return tenths / 10 + (remainder > 0 && random.nextInt(10) < remainder ? 1 : 0);
     }
 
+    public static int donationPoints(double score) {
+        return (int) Math.round(Math.max(0D, score) * 0.05D);
+    }
+
     /** Scores are in leaderboard order. Deltas are whole points and sum to zero. */
     public static <T> Map<T, Integer> calculate(Map<T, Double> rankedScores) {
         Map<T, Integer> changes = new LinkedHashMap<>();
@@ -34,7 +38,7 @@ public final class BattleScoreRedistribution {
         for (int i = 0; i < groupSize; i++) {
             Map.Entry<T, Double> donor = ranking.get(i);
             if (donor.getValue() <= highestRecipientScore) { continue; }
-            int points = (int) Math.round(Math.max(0D, donor.getValue()) * 0.05D);
+            int points = donationPoints(donor.getValue());
             if (points > 0) {
                 changes.put(donor.getKey(), -points);
                 pool += points;

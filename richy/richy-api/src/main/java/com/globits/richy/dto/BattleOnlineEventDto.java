@@ -1,6 +1,8 @@
 package com.globits.richy.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.io.Serializable;
+import java.util.Map;
 
 public class BattleOnlineEventDto implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -12,6 +14,7 @@ public class BattleOnlineEventDto implements Serializable {
     private String targetUsername;
     private String targetDisplayName;
     private double amount;
+    private Map<String, Double> scoreChanges;
     private String message;
     private long createdAt;
 
@@ -72,6 +75,15 @@ public class BattleOnlineEventDto implements Serializable {
 
     public void setAmount(double amount) {
         this.amount = amount;
+    }
+
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    public Map<String, Double> getScoreChanges() {
+        return scoreChanges;
+    }
+
+    public void setScoreChanges(Map<String, Double> scoreChanges) {
+        this.scoreChanges = scoreChanges;
     }
 
     public String getMessage() {

@@ -3,12 +3,32 @@ package com.globits.richy.dto;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.globits.richy.battle.DemonDefenseGame;
 import com.globits.richy.battle.GiftDropGame;
 import com.globits.richy.battle.GiftLightningGame;
 
 public class BattleOnlineRoomDto implements Serializable {
     private static final long serialVersionUID = 1L;
+
+    public static class RedistributionChoice implements Serializable {
+        private static final long serialVersionUID = 1L;
+        public final String eggId;
+        public final Map<String, Integer> donors;
+        public final List<String> recipients;
+
+        public RedistributionChoice(String eggId, Map<String, Integer> donors, List<String> recipients) {
+            this.eggId = eggId;
+            this.donors = donors;
+            this.recipients = recipients;
+        }
+    }
+
+    private RedistributionChoice redistributionChoice;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public RedistributionChoice getRedistributionChoice() { return redistributionChoice; }
+    public void setRedistributionChoice(RedistributionChoice choice) { redistributionChoice = choice; }
 
     private String code;
     private String status;
