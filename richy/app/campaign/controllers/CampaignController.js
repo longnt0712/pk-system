@@ -112,6 +112,9 @@
         vm.gardenEnabled = function () { return !!(vm.studentMode && vm.student && gardenConfig && gardenConfig.enabled(vm.campaign)); };
         vm.fieldEnabled = function (campaign) { return !!(gardenConfig && gardenConfig.fieldEnabled(campaign) && /^[a-f0-9]{32}$/.test(campaign.shareCode || '')); };
         vm.isAdventGarden = function () { return !!(advent && advent.matches(vm.campaign)); };
+        vm.isAdventCampaign = function () {
+            return vm.campaign ? vm.isAdventGarden() : !!(advent && advent.matches(vm.targetCampaign));
+        };
         vm.openField = function (campaign) {
             if (!vm.fieldEnabled(campaign) || vm.gardenBusy || vm.sheetLoading || vm.scanBusy || Object.keys(vm.pendingChecks || {}).length) { return; }
             if (vm.fullscreen && vm.toggleFullscreen) { vm.toggleFullscreen(); }
