@@ -30,6 +30,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.globits.richy.test;
+import com.globits.richy.question.ComprehensiveFindMistakes;
+import com.globits.richy.question.ComprehensiveFindMistakes.StudyReview;
 import com.globits.richy.question.VocabularyPolicy;
 import com.globits.richy.domain.Answer;
 import com.globits.richy.domain.CategoryQuestion;
@@ -1261,6 +1263,14 @@ public class QuestionServiceImpl implements QuestionService {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public Map<Long, StudyReview> reviewStudyMistakes(Long testId, Map<Long, String> submissions) {
+		if (submissions == null || submissions.isEmpty()) { return Collections.emptyMap(); }
+		List<QuestionAnswer> slots = questionAnswerRepository.findStudyMistakeSlots(testId, new ArrayList<>(submissions.keySet()));
+		return ComprehensiveFindMistakes.review(slots, submissions);
+	}
+
+	@Override
 	public List<QuestionLevelDto> getFlashCardLevels(QuestionDto searchDto) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		if (authentication == null || !(authentication.getPrincipal() instanceof User)
@@ -2291,7 +2301,7 @@ public class QuestionServiceImpl implements QuestionService {
 				subQuestion.setDescription(sDto.getDescription());
 				subQuestion.setTitle(sDto.getTitle());
 				subQuestion.setPronounce(sDto.getPronounce());
-				if (sDto.getType() == 18) { subQuestion.setMotherTongue(sDto.getMotherTongue()); }
+				if (sDto.getType() == 18 || sDto.getType() == 19) { subQuestion.setMotherTongue(sDto.getMotherTongue()); }
 				subQuestion.setVideoUrl(sDto.getVideoUrl());
 				subQuestion.setVideoTimeSeconds(sDto.getVideoTimeSeconds());
 				subQuestion.setVideoAnswerSeconds(sDto.getVideoAnswerSeconds());

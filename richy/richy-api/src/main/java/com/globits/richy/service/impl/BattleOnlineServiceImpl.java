@@ -62,6 +62,7 @@ import com.globits.richy.dto.BattleOnlineRevealLetterDto;
 import com.globits.richy.dto.BattleOnlineTeamAssignmentDto;
 import com.globits.richy.dto.BattleOnlineUseSkillDto;
 import com.globits.richy.battle.DemonDefenseGame;
+import com.globits.richy.battle.BattleScoreRedistribution;
 import com.globits.richy.battle.GiftDropGame;
 import com.globits.richy.battle.GiftLightningGame;
 import com.globits.richy.dto.BattleOnlineGiftClaimDto;
@@ -141,19 +142,22 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
     private static final String GUESS_PHASE_REVIEW = "REVIEW";
     private static final String GUESS_PHASE_WAITING_HOST = "WAITING_HOST";
     private static final long GUESS_REVIEW_DURATION_MS = 3000L;
-    private static final long GUESS_AUTO_SUBMIT_GRACE_MS = 1500L;
+    private static final long AUTO_SUBMIT_GRACE_MS = 1500L;
+    private static final int VIDEO_RESUME_REWIND_SECONDS = 10;
 
     private static final String SKILL_FREEZE = "FREEZE";
+    private static final String SKILL_REDISTRIBUTE_SCORE = BattleScoreRedistribution.SKILL_TYPE;
     private static final String SKILL_INVERT = "INVERT";
     private static final String SKILL_BREAK_STREAK = "BREAK_STREAK";
     private static final String SKILL_UNFREEZE = "UNFREEZE";
+    private static final String SKILL_ROTTEN_EGG_THROW = "ROTTEN_EGG_THROW";
     private static final String SKILL_STEAL_SCORE = "STEAL_SCORE";
     private static final String SKILL_FIRE_UP = "FIRE_UP";
     private static final String SKILL_MONEY_BEG = "MONEY_BEG";
     private static final String SKILL_RESET_PASSWORD = "RESET_PASSWORD";
     private static final List<String> SKILL_TYPES = java.util.Arrays.asList(
             SKILL_FREEZE, SKILL_INVERT, SKILL_BREAK_STREAK, SKILL_UNFREEZE,
-            SKILL_STEAL_SCORE, SKILL_FIRE_UP, SKILL_MONEY_BEG, SKILL_RESET_PASSWORD);
+            SKILL_STEAL_SCORE, SKILL_FIRE_UP, SKILL_MONEY_BEG, SKILL_RESET_PASSWORD, SKILL_REDISTRIBUTE_SCORE);
 
     private static final long FREEZE_DURATION_MS = 3000L;
     private static final long INVERT_DURATION_MS = 7000L;
@@ -785,6 +789,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
     }
 
     private String exerciseSubmissionSummary(QuestionState question, BattleOnlineAnswerDto dto) {
+        if (question.exercise.isFindMistakes()) { return question.exercise.findMistakesSubmissionSummary(dto.getExerciseAnswers()); }
         if (dto.getExerciseAnswers() == null) { return ""; }
         List<String> answers = new ArrayList<String>();
         for (com.globits.richy.dto.BattleOnlineExerciseDto.Item item : question.exercise.content.items) {
@@ -803,6 +808,32 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     (texts.isEmpty() ? "Chưa trả lời" : String.join(", ", texts)));
         }
         return String.join("; ", answers);
+    }
+
+    private int gradeFindMistakes(QuestionState question, BattleOnlineAnswerDto dto) {
+        return question.exercise != null && question.exercise.isFindMistakes()
+                ? question.exercise.correctFindMistakes(dto.getExerciseAnswers()) : -1;
+    }
+
+    private double addFindMistakesPoints(PlayerState player, int correctCount, boolean standardPointAwarded, double scoreDelta) {
+        if (correctCount <= 0) { return scoreDelta; }
+        int extra = correctCount - (standardPointAwarded ? 1 : 0);
+        player.score = roundScoreToOneDecimal(player.score + extra);
+        return roundScoreToOneDecimal(scoreDelta + extra);
+    }
+
+    private void describeFindMistakesGrade(BattleOnlineAnswerResultDto result, QuestionState question, int correctCount, double scoreDelta) {
+        if (correctCount < 0) { return; }
+        int total = question.exercise.content.items.size();
+        result.setFindMistakesCorrect(correctCount);
+        result.setFindMistakesTotal(total);
+        String summary = "Sửa đúng " + correctCount + "/" + total + " lỗi.";
+        if (correctCount > 0 && correctCount < total) {
+            result.setMessage(summary + " +" + formatScore(scoreDelta) + " điểm.");
+        } else {
+            String message = result.getMessage();
+            result.setMessage(isBlank(message) ? summary : message + " " + summary);
+        }
     }
 
     /** Vocabulary rooms use the host's words or the shared vocabulary account. */
@@ -1019,7 +1050,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                  * Giữ score/progress để reconnect.
                  */
                 player.connected = false;
-                if (room.videoSynchronized && allConnectedClassicAnsweredLocked(room)) { finishVideoAnswerWindowLocked(room); }
+                completeQuestionIfAllAnsweredLocked(room);
             } else {
                 room.players.remove(username);
 
@@ -1364,6 +1395,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
             normalizeDoubleActionPlayerLocked(room);
             syncDemonPlayersLocked(room, System.currentTimeMillis());
+            finishFindMistakesIfEveryoneReadyLocked(room);
 
             dto = snapshotLocked(room, username);
         }
@@ -1523,10 +1555,9 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 }
             }
 
-            room.settings.mode =
-                    normalizeMode(settings.getMode());
+            room.settings.mode = isFindMistakesRace(room) ? MODE_LUM_NGAY : normalizeMode(settings.getMode());
             room.settings.shuffleExerciseQuestions = "COMPREHENSIVE".equals(room.settings.questionSource)
-                    && settings.isShuffleExerciseQuestions();
+                    && !isFindMistakesRace(room) && settings.isShuffleExerciseQuestions();
             room.settings.skillsEnabled = settings.isSkillsEnabled();
             room.settings.disabledSkillTypes = normalizeDisabledSkillTypes(settings.getDisabledSkillTypes());
             room.settings.giftSpawnSeconds = clamp(settings.getGiftSpawnSeconds(), 1, 60);
@@ -1664,7 +1695,9 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             room.battleAttemptId = UUID.randomUUID().toString();
             room.recentEvents.clear();
 
-            if (MODE_GUESS_WORD.equals(room.settings.mode)) {
+            if (isFindMistakesRace(room)) {
+                startFindMistakesRaceLocked(room);
+            } else if (MODE_GUESS_WORD.equals(room.settings.mode)) {
                 startGuessWordLocked(room);
             } else if (isCountdownLikeMode(room.settings.mode)) {
                 startCountdownLocked(room);
@@ -1790,7 +1823,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 room.giftOpeningEndsAt += 60000L;
                 if (room.giftLightning != null) { room.giftLightning.extendTo(room.giftOpeningEndsAt); }
                 room.matchEndsAt = room.giftOpeningEndsAt;
-                scheduleMatchFinish(room.code, room.matchEndsAt);
+                scheduleMatchFinish(room, room.matchEndsAt);
             } else if (room.videoSynchronized || !isCountdownLikeMode(room.settings.mode)) {
                 if ((room.videoSynchronized && !"ANSWERING".equals(room.videoPhase)) ||
                         (MODE_GUESS_WORD.equals(room.settings.mode) && !GUESS_PHASE_QUESTION.equals(room.guessPhase)) ||
@@ -1801,7 +1834,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     room.questionTimerRemainingMillis += 10000L;
                 } else {
                     room.questionEndsAt += 10000L;
-                    long grace = MODE_GUESS_WORD.equals(room.settings.mode) ? GUESS_AUTO_SUBMIT_GRACE_MS + 150L : 80L;
+                    long grace = classicTimeoutGraceLocked(room) + 80L;
                     scheduleClassicAdvance(room.code, room.classicQuestionIndex, room.questionEndsAt - now + grace);
                 }
                 if (room.videoSynchronized) { room.videoRevision++; }
@@ -1811,7 +1844,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 }
                 room.matchEndsAt += 60000L;
                 if (room.giftLightning != null) { room.giftLightning.extendTo(room.matchEndsAt); }
-                scheduleMatchFinish(room.code, room.matchEndsAt);
+                scheduleMatchFinish(room, room.matchEndsAt);
             }
             result = snapshotLocked(room, username);
         }
@@ -1827,6 +1860,10 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         synchronized (room) {
             requireHost(room, username);
             requirePlaying(room);
+            if (room.findMistakesQuestion != null && !room.giftOpening &&
+                    System.currentTimeMillis() - room.matchEndsAt < matchAutoSubmitGraceLocked(room)) {
+                throw new BattleOnlineException(HttpStatus.CONFLICT, "Chờ mọi học sinh sửa đúng hết hoặc hết giờ mới bóc trứng.");
+            }
             finishMatchLocked(room);
             result = snapshotLocked(room, username);
         }
@@ -1950,6 +1987,10 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         return "COMPREHENSIVE".equals(room.settings.questionSource);
     }
 
+    private boolean isFindMistakesRace(RoomState room) {
+        return isComprehensiveRoom(room) && room.exerciseQuestionPlan != null && room.exerciseQuestionPlan.isFindMistakesRace();
+    }
+
     private int minimumSourceQuestions(RoomState room) { return isComprehensiveRoom(room) ? 1 : 4; }
 
     private boolean isExerciseQuestionOrderFixed(RoomState room) {
@@ -1957,6 +1998,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
     }
 
     private boolean hasVideoQuestions(RoomState room) {
+        if (isFindMistakesRace(room)) { return false; }
         for (QuestionState question : room.preparedQuestions.values()) {
             if (videoContent(question) != null) { return true; }
         }
@@ -2034,6 +2076,25 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         return count;
     }
 
+
+    private void startFindMistakesRaceLocked(RoomState room) {
+        List<BattleExerciseQuestions.Turn> parts = new ArrayList<>();
+        for (QuestionState question : room.preparedQuestions.values()) {
+            if (question.exercise != null && question.exercise.isFindMistakes()) { parts.add(question.exercise); }
+        }
+        BattleExerciseQuestions.Turn exercise = BattleExerciseQuestions.findMistakesRace(parts);
+        QuestionState question = new QuestionState();
+        question.id = exercise.id;
+        question.question = exercise.prompt;
+        question.meaning = exercise.prompt;
+        question.exercise = exercise;
+        room.findMistakesQuestion = question;
+        room.lumLuckyAppearance = battleMusicConfigService != null && "LIGHTNING".equals(battleMusicConfigService.getLumLuckyAppearance())
+                ? "LIGHTNING" : "PUMPKIN";
+        room.status = PLAYING;
+        room.matchEndsAt = System.currentTimeMillis() + room.settings.countdownMinutes * 60000L;
+        scheduleMatchFinish(room, room.matchEndsAt);
+    }
 
     private void startCountdownLocked(RoomState room) {
         int requested = clamp(
@@ -2149,10 +2210,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
         if (room.videoSynchronized) {
             startClassicQuestionLocked(room);
-        } else { scheduleMatchFinish(
-                room.code,
-                room.matchEndsAt
-            ); }
+        } else { scheduleMatchFinish(room, room.matchEndsAt); }
         syncDemonPlayersLocked(room, System.currentTimeMillis());
         if (room.demonDefense != null) { scheduleDemonTick(room); }
     }
@@ -2172,6 +2230,10 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
         RoomState room = requireRoom(roomCode);
 
+        if (isFindMistakesRace(room)) {
+            return answerFindMistakesRace(room, username, answerDto);
+        }
+
         if (MODE_GUESS_WORD.equals(room.settings.mode)) {
             return answerGuessWord(room, username, answerDto);
         }
@@ -2189,6 +2251,47 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 username,
                 answerDto
         );
+    }
+
+    private BattleOnlineAnswerResultDto answerFindMistakesRace(RoomState room, String username, BattleOnlineAnswerDto dto) {
+        BattleOnlineAnswerResultDto result = new BattleOnlineAnswerResultDto();
+        synchronized (room) {
+            requirePlaying(room);
+            PlayerState player = requirePlayer(room, username);
+            requireActivePlayer(player);
+            long now = System.currentTimeMillis();
+            QuestionState question = room.findMistakesQuestion;
+            if (room.giftOpening || (now >= room.matchEndsAt && !isTimelyAutoSubmission(dto, question, now, room.matchEndsAt))) {
+                throw new BattleOnlineException(HttpStatus.CONFLICT, "Vòng sửa lỗi đã kết thúc.");
+            }
+            validateAnswerDto(dto, question, 1L);
+            if (player.findMistakesRank > 0) {
+                throw new BattleOnlineException(HttpStatus.CONFLICT, "Bạn đã hoàn thành. Hãy chờ vòng bóc trứng.");
+            }
+            int correctCount = question.exercise.correctFindMistakes(dto.getExerciseAnswers());
+            int total = question.exercise.content.items.size();
+            boolean complete = correctCount == total;
+            if (complete) {
+                player.findMistakesRank = ++room.lastFindMistakesRank;
+                player.correctCount = total;
+                finishFindMistakesIfEveryoneReadyLocked(room);
+            }
+            fillAnswerResult(result, player, complete, 0D, false, false);
+            result.setFindMistakesCorrect(correctCount);
+            result.setFindMistakesTotal(total);
+            result.setMessage(complete ? "Đã sửa đúng hết. Hạng " + player.findMistakesRank + "."
+                    : "Sửa đúng " + correctCount + "/" + total + " lỗi. Bạn có thể sửa tiếp rồi nộp lại.");
+            result.setRoom(snapshotLocked(room, username));
+        }
+        if (result.isCorrect()) { broadcastGeneric(room); }
+        return result;
+    }
+
+    private void finishFindMistakesIfEveryoneReadyLocked(RoomState room) {
+        if (room.findMistakesQuestion != null && PLAYING.equals(room.status) && !room.giftOpening
+                && room.players.values().stream().filter(player -> !player.spectator).allMatch(player -> player.findMistakesRank > 0)) {
+            finishMatchLocked(room);
+        }
     }
 
 
@@ -2212,7 +2315,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     answerDto != null && answerDto.isAutoSubmitted();
             long answerDeadline =
                     room.questionEndsAt +
-                    (autoSubmitted ? GUESS_AUTO_SUBMIT_GRACE_MS : 0L);
+                    (autoSubmitted ? AUTO_SUBMIT_GRACE_MS : 0L);
 
             if (!GUESS_PHASE_QUESTION.equals(room.guessPhase) ||
                 question == null || (!room.questionTimerPaused && now > answerDeadline)) {
@@ -2247,7 +2350,9 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 );
             }
 
-            boolean correct = question.exercise != null ? question.exercise.grade(answerDto.getExerciseAnswers())
+            int correctedMistakes = gradeFindMistakes(question, answerDto);
+            boolean correct = correctedMistakes >= 0 ? correctedMistakes == question.exercise.content.items.size()
+                    : question.exercise != null ? question.exercise.grade(answerDto.getExerciseAnswers())
                     : normalizeGuessAnswer(submitted).equals(normalizeGuessAnswer(question.correctText));
             player.connected = true;
             player.answeredClassicIndex = room.classicQuestionIndex;
@@ -2269,6 +2374,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 );
             }
 
+            scoreDelta = addFindMistakesPoints(player, correctedMistakes, correct, scoreDelta);
             scoreDelta = applyDoubleActionScoreLocked(room, player, scoreDelta);
 
             GuessAnswerState answer = new GuessAnswerState();
@@ -2291,6 +2397,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             } else {
                 result.setMessage("CHƯA ĐÚNG. Đáp án sẽ hiện khi hết giờ.");
             }
+            describeFindMistakesGrade(result, question, correctedMistakes, scoreDelta);
 
             expectedIndex = room.classicQuestionIndex;
             advanceSoon = !room.videoSynchronized && allConnectedClassicAnsweredLocked(room);
@@ -2436,9 +2543,6 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         BattleOnlineAnswerResultDto result =
                 new BattleOnlineAnswerResultDto();
 
-        boolean advanceSoon;
-        int expectedIndex;
-
         synchronized (room) {
             requirePlaying(room);
             if (room.videoSynchronized) { requireVideoAnswerWindowLocked(room, answerDto); }
@@ -2458,10 +2562,9 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 );
             }
 
-            if (
-                !room.questionTimerPaused && System.currentTimeMillis() >
-                room.questionEndsAt
-            ) {
+            long now = System.currentTimeMillis();
+            if (room.classicAnswerRevealed || (!room.questionTimerPaused && now > room.questionEndsAt &&
+                    !isTimelyAutoSubmission(answerDto, question, now, room.questionEndsAt))) {
                 throw new BattleOnlineException(
                         HttpStatus.CONFLICT,
                         "Câu hỏi đã hết giờ."
@@ -2484,7 +2587,8 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 );
             }
 
-            boolean correct = question.exercise != null
+            int correctedMistakes = gradeFindMistakes(question, answerDto);
+            boolean correct = correctedMistakes >= 0 ? correctedMistakes == question.exercise.content.items.size() : question.exercise != null
                     ? question.exercise.grade(answerDto.getExerciseAnswers())
                     : normalizeAnswerKey(answerDto.getAnswerKey()).equals(question.correctKey);
 
@@ -2541,6 +2645,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 );
             }
 
+            scoreDelta = addFindMistakesPoints(player, correctedMistakes, correct, scoreDelta);
             scoreDelta = applyDoubleActionScoreLocked(room, player, scoreDelta);
 
             fillAnswerResult(
@@ -2574,29 +2679,16 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 }
             }
 
-            expectedIndex =
-                    room.classicQuestionIndex;
-
-            advanceSoon =
-                    !room.videoSynchronized && room.classicAutoAdvance && allConnectedClassicAnsweredLocked(
-                        room
-                    );
+            describeFindMistakesGrade(result, question, correctedMistakes, scoreDelta);
             if (room.videoSynchronized) {
                 completeVideoAnswerLocked(room, result);
                 result.setRoom(snapshotLocked(room, username));
+            } else {
+                completeQuestionIfAllAnsweredLocked(room);
             }
         }
 
         broadcastGeneric(room);
-
-        if (advanceSoon) {
-            scheduleClassicAdvance(
-                    room.code,
-                    expectedIndex,
-                    250L
-            );
-        }
-
         return result;
     }
 
@@ -2623,21 +2715,17 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             advanceDemonDefenseLocked(room, now);
             requirePlaying(room);
 
-            if (
-                now >=
-                room.matchEndsAt
-            ) {
-                finishMatchLocked(room);
+            PlayerState player = requirePlayer(room, username);
+            requireActivePlayer(player);
+            boolean afterMatchDeadline = !room.videoSynchronized && now >= room.matchEndsAt;
+            if (afterMatchDeadline && (matchAutoSubmitGraceLocked(room) == 0L ||
+                    !isTimelyAutoSubmission(answerDto, player.currentQuestion, now, room.matchEndsAt))) {
+                finishMatchAfterGraceLocked(room, now);
                 throw new BattleOnlineException(
                         HttpStatus.CONFLICT,
                         "Hết thời gian trận."
                 );
             }
-
-            PlayerState player =
-                    requirePlayer(room, username);
-
-            requireActivePlayer(player);
 
             requireLivingDemonPlayerLocked(room, player);
 
@@ -2704,9 +2792,11 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     player.currentQuestionSequence
             );
 
-            boolean correct = question.exercise != null
+            int correctedMistakes = gradeFindMistakes(question, answerDto);
+            boolean correct = correctedMistakes >= 0 ? correctedMistakes == question.exercise.content.items.size() : question.exercise != null
                     ? question.exercise.grade(answerDto.getExerciseAnswers())
                     : normalizeAnswerKey(answerDto.getAnswerKey()).equals(question.correctKey);
+            boolean partiallyCorrect = correctedMistakes > 0 && !correct;
 
             if (room.videoSynchronized) {
                 player.answeredClassicIndex = room.classicQuestionIndex; room.videoRevision++;
@@ -2721,13 +2811,10 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                         question,
                         (question.exercise == null ? findAnswerText(question, answerDto.getAnswerKey()) : exerciseSubmissionSummary(question, answerDto))
                 );
-                applyWrongAnswerPenaltyLocked(
-                        room,
-                        player,
-                        question,
-                        question.exercise == null ? answerDto.getAnswerKey() : exerciseSubmissionSummary(question, answerDto),
-                        now
-                );
+                if (!partiallyCorrect) {
+                    applyWrongAnswerPenaltyLocked(room, player, question,
+                            question.exercise == null ? answerDto.getAnswerKey() : exerciseSubmissionSummary(question, answerDto), now);
+                }
             }
 
             updateCountdownReviewStateLocked(
@@ -2744,19 +2831,16 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             if (correct && MODE_LUM_NGAY.equals(room.settings.mode)) {
                 player.giftCredits++;
                 player.giftCreditVersion++;
-                if (room.giftDrop != null) { room.giftDrop.creditChanged(); }
+                if (room.giftDrop != null) { room.giftDrop.recordCorrectAnswer(player.username); }
             }
 
             boolean fireBoostApplied =
                     correct &&
                     now < player.burningUntil;
 
-            applyDumbBallAnswerLocked(
-                    room,
-                    player,
-                    correct,
-                    fireBoostApplied
-            );
+            if (!partiallyCorrect) {
+                applyDumbBallAnswerLocked(room, player, correct, fireBoostApplied);
+            }
 
             boolean demonMode = MODE_DEMON_DEFENSE.equals(room.settings.mode);
             double scoreDelta;
@@ -2764,21 +2848,22 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 if (correct) {
                     player.streak++;
                     player.correctCount++;
-                } else {
+                } else if (!partiallyCorrect) {
                     player.streak = demonMode ? DemonDefenseGame.wrongAnswerStreak(player.streak) : 0;
                     player.wrongCount++;
                 }
                 scoreDelta = 0D;
             } else {
-                scoreDelta = applyScore(player, correct, true, now);
+                scoreDelta = applyScore(player, correct, !partiallyCorrect, now);
             }
 
             DemonDefenseGame.ShotResult demonShot = null;
             if (demonMode) {
-                syncDemonPlayersLocked(room, now);
+                long gameAt = Math.min(now, room.matchEndsAt);
+                syncDemonPlayersLocked(room, gameAt);
                 if (correct) {
                     demonShot = room.demonDefense.shoot(player.teamNumber, player.username, player.streak,
-                            demonGameTime(room, now), isDoubleActionPlayerLocked(room, player));
+                            demonGameTime(room, gameAt), isDoubleActionPlayerLocked(room, player));
                     scoreDelta = demonShot.points;
                     player.score += scoreDelta;
                     if (demonShot.rescued) { player.demonRescues++; }
@@ -2786,6 +2871,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 room.demonDefense.rollBag(player.username, random);
             }
 
+            scoreDelta = addFindMistakesPoints(player, correctedMistakes, correct && !demonMode && !MODE_LUM_NGAY.equals(room.settings.mode), scoreDelta);
             int scoreMultiplier = correct && !MODE_DEMON_DEFENSE.equals(room.settings.mode) && !MODE_LUM_NGAY.equals(room.settings.mode)
                     ? scoreMultiplierForCurrentQuestion(room, player)
                     : 1;
@@ -2802,6 +2888,11 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
             boolean fireActivated =
                     SKILL_FIRE_UP.equals(earnedSkill);
+            int redistributedPoints = 0;
+            if (SKILL_REDISTRIBUTE_SCORE.equals(earnedSkill)) {
+                if (!afterMatchDeadline) { redistributedPoints = activateScoreRedistributionLocked(room, player, now); }
+                earnedSkill = null;
+            }
 
             if (fireActivated) {
                 /*
@@ -2886,7 +2977,10 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             player.currentQuestion = null;
             player.currentSkillType = null;
 
-            if (MODE_DEMON_DEFENSE.equals(room.settings.mode) && SKILL_UNFREEZE.equals(earnedSkill)) {
+            if (afterMatchDeadline) {
+                // Score the last timed submission without issuing another question or skill.
+                player.pendingSkillType = null;
+            } else if (MODE_DEMON_DEFENSE.equals(room.settings.mode) && SKILL_UNFREEZE.equals(earnedSkill)) {
                 player.unfreezeCharges = Math.min(1, player.unfreezeCharges + 1);
                 result.setMessage(result.getMessage() + " Nhận GIẢI BĂNG: dùng để cứu một đồng đội.");
                 assignNextCountdownQuestionLocked(room, player);
@@ -2914,6 +3008,10 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 );
             }
 
+            describeFindMistakesGrade(result, question, correctedMistakes, scoreDelta);
+            if (redistributedPoints > 0) {
+                result.setMessage(result.getMessage() + " CHIA ĐIỂM: đã chuyển " + redistributedPoints + " điểm cho nhóm cuối.");
+            }
             completeVideoAnswerLocked(room, result);
             result.setRoom(
                     snapshotLocked(
@@ -2957,7 +3055,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             }
 
             if (System.currentTimeMillis() >= room.matchEndsAt) {
-                finishMatchLocked(room);
+                finishMatchAfterGraceLocked(room, System.currentTimeMillis());
                 throw new BattleOnlineException(
                         HttpStatus.CONFLICT,
                         "Hết thời gian trận."
@@ -2980,11 +3078,15 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
             boolean rescueRequest = MODE_DEMON_DEFENSE.equals(room.settings.mode) &&
                     skillDto != null && SKILL_UNFREEZE.equals(skillDto.getSkillType());
+            boolean rottenEggRequest = skillDto != null && SKILL_ROTTEN_EGG_THROW.equals(skillDto.getSkillType());
             String requestedSkill = rescueRequest ? SKILL_UNFREEZE : actor.pendingSkillType;
-            if (requestedSkill != null && !isSkillEnabledLocked(room, requestedSkill)) {
+            if (!rottenEggRequest && requestedSkill != null && !isSkillEnabledLocked(room, requestedSkill)) {
                 throw new BattleOnlineException(HttpStatus.CONFLICT, "Skill này đã bị host tắt.");
             }
-            if (rescueRequest) {
+            if (rottenEggRequest) {
+                useRottenEggLocked(room, actor, clean(skillDto.getTargetUsername()));
+                dto = snapshotLocked(room, username);
+            } else if (rescueRequest) {
                 useUnfreezeLocked(room, actor, clean(skillDto.getTargetUsername()));
                 dto = snapshotLocked(room, username);
             } else {
@@ -3169,10 +3271,12 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     completeMatchLocked(room);
                     throw new BattleOnlineException(HttpStatus.CONFLICT, "Đã hết thời gian bóc trứng.");
                 }
+            } else if (room.findMistakesQuestion != null) {
+                throw new BattleOnlineException(HttpStatus.CONFLICT, "Chờ vòng sửa lỗi kết thúc để bóc trứng.");
             } else if (room.videoSynchronized) {
                 throw new BattleOnlineException(HttpStatus.CONFLICT, "Chờ hết video để bắt đầu bóc trứng.");
             } else if (now >= room.matchEndsAt) {
-                finishMatchLocked(room);
+                finishMatchAfterGraceLocked(room, now);
                 throw new BattleOnlineException(HttpStatus.CONFLICT, "Hết thời gian trận.");
             }
             PlayerState player = requirePlayer(room, username);
@@ -3186,16 +3290,21 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             if (player.giftCredits <= 0) {
                 throw new BattleOnlineException(HttpStatus.CONFLICT, "Bạn đã dùng hết lượt bóc trứng.");
             }
+            boolean canRedistribute = !room.giftOpening && isSkillEnabledLocked(room, SKILL_REDISTRIBUTE_SCORE)
+                    && redistributeScoresLocked(room, now, false) > 0;
             GiftDropGame.Gift gift = room.giftDrop.claim(username, request != null ? request.getGiftId() : null,
-                    room.giftLightning != null && room.giftLightning.isActive(now), now);
+                    room.giftLightning != null && room.giftLightning.isActive(now), now, canRedistribute);
             if (gift == null) { throw new BattleOnlineException(HttpStatus.CONFLICT, "Trứng không còn trong pool của bạn. Chọn trứng khác nhé!"); }
             player.giftCredits--;
             player.giftCreditVersion++;
-            if (room.giftLightning != null && (!room.giftOpening || hasOutstandingGiftCreditsLocked(room))
+            if (findMistakesEggMinimum(player.findMistakesRank) == 0 && room.giftLightning != null
+                    && (!room.giftOpening || hasOutstandingGiftCreditsLocked(room))
                     && room.giftLightning.tryCollect(now, player.username, displayName(player))) {
                 gift = GiftDropGame.lightningGift(gift.id, room.lumLuckyAppearance);
             }
-            if (gift.skillType != null) {
+            if (SKILL_REDISTRIBUTE_SCORE.equals(gift.skillType)) {
+                result.setRedistributedPoints(activateScoreRedistributionLocked(room, player, now));
+            } else if (gift.skillType != null) {
                 player.pendingSkillType = gift.skillType;
                 preparePendingSkillTargetsLocked(room, player);
             }
@@ -3241,7 +3350,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             room.giftOpeningEndsAt = Math.max(now, room.giftOpeningEndsAt) + 60000L;
             if (room.giftLightning != null) { room.giftLightning.extendTo(room.giftOpeningEndsAt); }
             room.matchEndsAt = room.giftOpeningEndsAt;
-            scheduleMatchFinish(room.code, room.giftOpeningEndsAt);
+            scheduleMatchFinish(room, room.giftOpeningEndsAt);
             result = snapshotLocked(room, username);
         }
         broadcastGeneric(room); return result;
@@ -3270,7 +3379,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             }
 
             if (System.currentTimeMillis() >= room.matchEndsAt) {
-                finishMatchLocked(room);
+                finishMatchAfterGraceLocked(room, System.currentTimeMillis());
                 throw new BattleOnlineException(
                         HttpStatus.CONFLICT,
                         "Hết thời gian trận."
@@ -3385,7 +3494,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             }
 
             if (System.currentTimeMillis() >= room.matchEndsAt) {
-                finishMatchLocked(room);
+                finishMatchAfterGraceLocked(room, System.currentTimeMillis());
                 throw new BattleOnlineException(
                         HttpStatus.CONFLICT,
                         "Hết thời gian trận."
@@ -4431,6 +4540,9 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             boolean pause = request != null && request.isPaused();
             long now = System.currentTimeMillis();
             if (pause && !room.questionTimerPaused) {
+                if (now >= room.questionEndsAt) {
+                    throw new BattleOnlineException(HttpStatus.CONFLICT, "Câu hỏi đã hết giờ.");
+                }
                 room.questionTimerRemainingMillis = Math.max(0L, room.questionEndsAt - now);
                 room.questionTimerPaused = true; room.questionEndsAt = 0L;
                 cancelClassicTimer(room.code); room.videoRevision++;
@@ -4438,7 +4550,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 room.questionTimerPaused = false;
                 room.questionEndsAt = now + Math.max(0L, room.questionTimerRemainingMillis);
                 room.questionTimerRemainingMillis = 0L; room.videoRevision++;
-                long grace = MODE_GUESS_WORD.equals(room.settings.mode) ? GUESS_AUTO_SUBMIT_GRACE_MS + 150L : 80L;
+                long grace = classicTimeoutGraceLocked(room) + 80L;
                 scheduleClassicAdvance(room.code, room.classicQuestionIndex,
                         Math.max(20L, room.questionEndsAt - now + grace));
             }
@@ -4475,8 +4587,22 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         }
     }
 
+    private boolean exerciseSupportsAutoSubmit(QuestionState question) {
+        return question != null && question.exercise != null && !"SINGLE".equals(question.exercise.content.answerMode);
+    }
+
+    private boolean isTimelyAutoSubmission(BattleOnlineAnswerDto answer, QuestionState question, long now, long deadline) {
+        return answer != null && answer.isAutoSubmitted() && exerciseSupportsAutoSubmit(question) &&
+                now - deadline <= AUTO_SUBMIT_GRACE_MS;
+    }
+
+    private long classicTimeoutGraceLocked(RoomState room) {
+        return MODE_GUESS_WORD.equals(room.settings.mode) || exerciseSupportsAutoSubmit(currentClassicQuestionLocked(room))
+                ? AUTO_SUBMIT_GRACE_MS : 0L;
+    }
+
     private void requireVideoAnswerWindowLocked(RoomState room, BattleOnlineAnswerDto answer) {
-        long grace = MODE_GUESS_WORD.equals(room.settings.mode) && answer != null && answer.isAutoSubmitted() ? GUESS_AUTO_SUBMIT_GRACE_MS : 0L;
+        long grace = answer != null && answer.isAutoSubmitted() ? classicTimeoutGraceLocked(room) : 0L;
         if (room.classicAnswerRevealed || !"ANSWERING".equals(room.videoPhase) || (!room.questionTimerPaused && System.currentTimeMillis() > room.questionEndsAt + grace) ||
                 answer == null || answer.getQuestionSequence() != room.classicQuestionIndex + 1L ||
                 answer.getVideoQuestionRound() != room.videoQuestionRound) {
@@ -4493,7 +4619,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         room.questionTimerPaused = false;
         room.questionTimerRemainingMillis = 0L;
         room.questionEndsAt = System.currentTimeMillis() + seconds * 1000L;
-        long grace = MODE_GUESS_WORD.equals(room.settings.mode) ? GUESS_AUTO_SUBMIT_GRACE_MS + 150L : 80L;
+        long grace = classicTimeoutGraceLocked(room) + 80L;
         scheduleClassicAdvance(room.code, room.classicQuestionIndex, seconds * 1000L + grace);
     }
 
@@ -4511,8 +4637,21 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
     private void completeVideoAnswerLocked(RoomState room, BattleOnlineAnswerResultDto result) {
         if (!room.videoSynchronized) { return; }
-        if (!result.isCorrect()) { result.setMessage("SAI RỒI!"); }
-        if (allConnectedClassicAnsweredLocked(room)) { finishVideoAnswerWindowLocked(room); }
+        if (!result.isCorrect() && result.getFindMistakesTotal() == null) { result.setMessage("SAI RỒI!"); }
+        completeQuestionIfAllAnsweredLocked(room);
+    }
+
+    private boolean completeQuestionIfAllAnsweredLocked(RoomState room) {
+        if (room.classicAnswerRevealed || (room.videoSynchronized ? !"ANSWERING".equals(room.videoPhase)
+                : !MODE_CLASSIC.equals(room.settings.mode)) || !allConnectedClassicAnsweredLocked(room)) { return false; }
+        if (room.videoSynchronized) {
+            finishVideoAnswerWindowLocked(room);
+        } else if (room.classicAutoAdvance) {
+            scheduleClassicAdvance(room.code, room.classicQuestionIndex, 250L);
+        } else {
+            revealClassicAnswerLocked(room);
+        }
+        return true;
     }
 
     private void finishVideoAnswerWindowLocked(RoomState room) {
@@ -4520,11 +4659,11 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
     }
 
     private void finishVideoAnswerWindowLocked(RoomState room, boolean hostNext) {
-        if (!"ANSWERING".equals(room.videoPhase) ||
-                (room.questionTimerPaused && !allConnectedClassicAnsweredLocked(room)) ||
-                (!room.questionTimerPaused && System.currentTimeMillis() < room.questionEndsAt && !allConnectedClassicAnsweredLocked(room))) { return; }
+        if (!"ANSWERING".equals(room.videoPhase)) { return; }
+        if (!hostNext && (room.classicAnswerRevealed || ((room.questionTimerPaused || System.currentTimeMillis() < room.questionEndsAt + classicTimeoutGraceLocked(room))
+                && !allConnectedClassicAnsweredLocked(room)))) { return; }
         if (!hostNext && !room.classicAutoAdvance) {
-            if (!room.questionTimerPaused && System.currentTimeMillis() >= room.questionEndsAt) { revealClassicAnswerLocked(room); }
+            revealClassicAnswerLocked(room);
             return;
         }
         room.classicAnswerRevealed = false;
@@ -4539,6 +4678,9 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         int next = room.classicQuestionIndex + 1;
         com.globits.richy.dto.BattleOnlineExerciseDto nextVideo = next < room.classicQuestions.size()
                 ? videoContent(room.classicQuestions.get(next)) : null;
+        if (video != null && next < room.classicQuestions.size()) {
+            room.videoPositionSeconds = Math.max(0D, video.videoTimeSeconds - VIDEO_RESUME_REWIND_SECONDS);
+        }
         if (next >= room.classicQuestions.size()) {
             moveToNextVideoQuestionLocked(room);
         } else if (video != null && (nextVideo == null || !video.videoSourceId.equals(nextVideo.videoSourceId))) {
@@ -4617,18 +4759,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     1000L
                 );
 
-        long classicAdvanceDelay =
-                room.settings.secondsPerQuestion * 1000L;
-
-        if (MODE_GUESS_WORD.equals(room.settings.mode)) {
-            /*
-             * Chừa một khoảng rất ngắn để request auto-submit tại mốc 0 giây
-             * kịp tới server trước khi chốt bảng kết quả.
-             */
-            classicAdvanceDelay += GUESS_AUTO_SUBMIT_GRACE_MS + 150L;
-        } else {
-            classicAdvanceDelay += 80L;
-        }
+        long classicAdvanceDelay = room.settings.secondsPerQuestion * 1000L + classicTimeoutGraceLocked(room) + 80L;
 
         scheduleClassicAdvance(
                 room.code,
@@ -4759,7 +4890,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 finishVideoAnswerWindowLocked(room);
             } else if (MODE_GUESS_WORD.equals(room.settings.mode)) {
                 if (GUESS_PHASE_QUESTION.equals(room.guessPhase)) {
-                    if (System.currentTimeMillis() < room.questionEndsAt && !allConnectedClassicAnsweredLocked(room)) { return; }
+                    if (System.currentTimeMillis() < room.questionEndsAt + classicTimeoutGraceLocked(room) && !allConnectedClassicAnsweredLocked(room)) { return; }
                     recordUnansweredClassicPlayersLocked(room);
                     finalizeGuessRoundLocked(room);
                     cancelGuessRevealTimer(room.code);
@@ -4786,21 +4917,17 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     advanceGuessQuestionLocked(room);
                 }
             } else {
+                if (room.classicAnswerRevealed) { return; }
+                long remaining = room.questionEndsAt + classicTimeoutGraceLocked(room) - System.currentTimeMillis();
+                if (remaining > 0L && !allConnectedClassicAnsweredLocked(room)) {
+                    scheduleClassicAdvance(room.code, room.classicQuestionIndex, remaining + 80L);
+                    return;
+                }
                 if (!room.classicAutoAdvance) {
-                    if (System.currentTimeMillis() < room.questionEndsAt) {
-                        scheduleClassicAdvance(room.code, room.classicQuestionIndex, room.questionEndsAt - System.currentTimeMillis() + 80L);
-                    } else { revealClassicAnswerLocked(room); }
+                    revealClassicAnswerLocked(room);
                 } else {
-                    if (System.currentTimeMillis() < room.questionEndsAt && !allConnectedClassicAnsweredLocked(room)) { return; }
                     recordUnansweredClassicPlayersLocked(room);
-                    int next = room.classicQuestionIndex + 1;
-
-                    if (next >= room.classicQuestions.size()) {
-                        finishMatchLocked(room);
-                    } else {
-                        room.classicQuestionIndex = next;
-                        startClassicQuestionLocked(room);
-                    }
+                    advanceClassicRoundLocked(room);
                 }
             }
         }
@@ -4822,6 +4949,11 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
     private void revealClassicAnswerLocked(RoomState room) {
         if (room.classicAnswerRevealed) { return; }
+        cancelClassicTimer(room.code);
+        long now = System.currentTimeMillis();
+        room.questionEndsAt = room.questionTimerPaused ? now : Math.min(room.questionEndsAt, now);
+        room.questionTimerPaused = false;
+        room.questionTimerRemainingMillis = 0L;
         recordUnansweredClassicPlayersLocked(room);
         room.classicAnswerRevealed = true;
         if (room.videoSynchronized) {
@@ -4909,13 +5041,10 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 room.classicAnswerRevealed = false;
                 if (room.videoSynchronized) { finishVideoAnswerWindowLocked(room, true); }
                 else { advanceClassicRoundLocked(room); }
-            } else if (enabled && room.videoSynchronized && allConnectedClassicAnsweredLocked(room)) {
-                finishVideoAnswerWindowLocked(room);
-            } else if (!room.videoSynchronized || "ANSWERING".equals(room.videoPhase)) {
-                if (!room.questionTimerPaused && !room.classicAnswerRevealed) {
-                    long delay = enabled && allConnectedClassicAnsweredLocked(room) ? 250L : room.questionEndsAt - System.currentTimeMillis() + 80L;
-                    scheduleClassicAdvance(room.code, room.classicQuestionIndex, Math.max(20L, delay));
-                }
+            } else if ((!room.videoSynchronized || "ANSWERING".equals(room.videoPhase)) &&
+                    !completeQuestionIfAllAnsweredLocked(room) && !room.questionTimerPaused && !room.classicAnswerRevealed) {
+                scheduleClassicAdvance(room.code, room.classicQuestionIndex,
+                        room.questionEndsAt - System.currentTimeMillis() + classicTimeoutGraceLocked(room) + 80L);
             }
             result = snapshotLocked(room, username);
         }
@@ -4929,7 +5058,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             requirePlaying(room); requireHost(room, username);
             if ((!room.videoSynchronized && !MODE_CLASSIC.equals(room.settings.mode)) || room.classicAutoAdvance || !room.classicAnswerRevealed ||
                     sequence != room.classicQuestionIndex + 1L || questionEndsAt != room.questionEndsAt) {
-                throw new BattleOnlineException(HttpStatus.CONFLICT, "Chờ hết giờ và hiện đáp án trước khi Next câu.");
+                throw new BattleOnlineException(HttpStatus.CONFLICT, "Chờ câu hỏi kết thúc và hiện đáp án trước khi Next câu.");
             }
             if (room.videoSynchronized) { finishVideoAnswerWindowLocked(room, true); }
             else { advanceClassicRoundLocked(room); }
@@ -5093,6 +5222,8 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
     private boolean isSkillEnabledLocked(RoomState room, String type) {
         return room.settings.skillsEnabled && type != null &&
                 (!MODE_LUM_NGAY.equals(room.settings.mode) || GiftDropGame.SKILL_TYPES.contains(type)) &&
+                (!MODE_DEMON_DEFENSE.equals(room.settings.mode) || !SKILL_STEAL_SCORE.equals(type)) &&
+                (!SKILL_REDISTRIBUTE_SCORE.equals(type) || !room.settings.disabledSkillTypes.contains(SKILL_FREEZE)) &&
                 !room.settings.disabledSkillTypes.contains(type);
     }
 
@@ -5119,6 +5250,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     blocked.add(position);
                 }
             }
+            addRedistributionToSkillPlanLocked(room, total);
             return;
         }
         int[] skillCounts = getCountdownSkillCounts(
@@ -5243,6 +5375,80 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             room.countdownSkillPlan.put(position, SKILL_MONEY_BEG);
         }
         room.countdownSkillPlan.values().removeAll(room.settings.disabledSkillTypes);
+        addRedistributionToSkillPlanLocked(room, total);
+    }
+
+    private void addRedistributionToSkillPlanLocked(RoomState room, int total) {
+        if (!isSkillEnabledLocked(room, SKILL_REDISTRIBUTE_SCORE)) { return; }
+        int freezes = Collections.frequency(room.countdownSkillPlan.values(), SKILL_FREEZE);
+        int count = BattleScoreRedistribution.skillCount(freezes, random);
+        for (Integer position : buildBalancedSkillPositions(total, count, room.countdownSkillPlan.keySet())) {
+            room.countdownSkillPlan.put(position, SKILL_REDISTRIBUTE_SCORE);
+        }
+    }
+
+    private int activateScoreRedistributionLocked(RoomState room, PlayerState actor, long now) {
+        int points = redistributeScoresLocked(room, now, true);
+        if (points > 0) { addSkillEventLocked(room, SKILL_REDISTRIBUTE_SCORE, actor, actor, points, now); }
+        return points;
+    }
+
+    private int redistributeScoresLocked(RoomState room, long now, boolean apply) {
+        if (MODE_DEMON_DEFENSE.equals(room.settings.mode)) {
+            return room.demonDefense == null ? 0 : room.demonDefense.redistributeTeamScores(demonGameTime(room, now), apply);
+        }
+        List<PlayerState> ranking = rankedPlayerStatesLocked(room);
+        if (room.settings.teamCount < 2) {
+            Map<PlayerState, Double> scores = new LinkedHashMap<>();
+            for (PlayerState player : ranking) { scores.put(player, player.score); }
+            Map<PlayerState, Integer> changes = BattleScoreRedistribution.calculate(scores);
+            if (apply) { changes.forEach((player, points) -> player.score = roundScoreToOneDecimal(player.score + points)); }
+            return BattleScoreRedistribution.transferredPoints(changes);
+        }
+
+        Map<Integer, List<PlayerState>> teams = new LinkedHashMap<>();
+        for (PlayerState player : ranking) {
+            if (player.teamNumber >= 1 && player.teamNumber <= room.settings.teamCount) {
+                teams.computeIfAbsent(player.teamNumber, number -> new ArrayList<>()).add(player);
+            }
+        }
+        Map<Integer, Double> totals = new LinkedHashMap<>();
+        Map<Integer, Integer> correctCounts = new LinkedHashMap<>();
+        teams.forEach((number, members) -> {
+            totals.put(number, roundScoreToOneDecimal(members.stream().mapToDouble(member -> member.score).sum()));
+            correctCounts.put(number, members.stream().mapToInt(member -> member.correctCount).sum());
+        });
+        List<Integer> teamRanking = new ArrayList<>(teams.keySet());
+        teamRanking.sort(Comparator.<Integer>comparingDouble(totals::get).reversed()
+                .thenComparing(Comparator.<Integer>comparingInt(correctCounts::get).reversed())
+                .thenComparingInt(Integer::intValue));
+        Map<Integer, Double> rankedTotals = new LinkedHashMap<>();
+        teamRanking.forEach(number -> rankedTotals.put(number, totals.get(number)));
+        Map<Integer, Integer> changes = BattleScoreRedistribution.calculate(rankedTotals);
+        if (apply) { changes.forEach((number, points) -> adjustMemberScores(teams.get(number), points)); }
+        return BattleScoreRedistribution.transferredPoints(changes);
+    }
+
+    private void adjustMemberScores(List<PlayerState> members, int points) {
+        if (points > 0) {
+            int units = points * 10;
+            for (int i = 0; i < members.size(); i++) {
+                PlayerState member = members.get(members.size() - 1 - i);
+                int share = units / members.size() + (i < units % members.size() ? 1 : 0);
+                member.score = roundScoreToOneDecimal(member.score + share / 10D);
+            }
+            return;
+        }
+        long remaining = -10L * points;
+        long total = members.stream().mapToLong(member -> Math.round(Math.max(0D, member.score) * 10D)).sum();
+        for (PlayerState member : members) {
+            if (remaining == 0L || total == 0L) { break; }
+            long units = Math.round(Math.max(0D, member.score) * 10D);
+            long share = Math.round((double) remaining * units / total);
+            member.score = roundScoreToOneDecimal(member.score - share / 10D);
+            remaining -= share;
+            total -= units;
+        }
     }
 
 
@@ -5497,8 +5703,12 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
     private void preparePendingSkillTargetsLocked(
             RoomState room,
             PlayerState actor) {
+        prepareSkillTargetsLocked(room, actor, actor.pendingSkillType, actor.pendingSkillTargetUsernames);
+    }
 
-        actor.pendingSkillTargetUsernames.clear();
+    private void prepareSkillTargetsLocked(RoomState room, PlayerState actor, String skillType, List<String> targets) {
+
+        targets.clear();
 
         List<PlayerState> rankedPlayers =
                 rankedPlayerStatesLocked(room);
@@ -5521,7 +5731,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     room,
                     actor,
                     candidate,
-                    actor.pendingSkillType
+                    skillType
             )) {
                 pool.add(candidate);
             }
@@ -5571,7 +5781,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         /* Không để UI biết slot nào là random đều / random trọng số. */
         Collections.shuffle(selected, random);
 
-        actor.pendingSkillTargetUsernames.addAll(selected);
+        targets.addAll(selected);
     }
 
 
@@ -5587,6 +5797,20 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             actor.pendingSkillTargetUsernames.clear();
             return;
         }
+        ensureSkillTargetsLocked(room, actor, actor.pendingSkillType, actor.pendingSkillTargetUsernames);
+    }
+
+    private void ensureRottenEggTargetsLocked(RoomState room, PlayerState actor) {
+        if (!PLAYING.equals(room.status) || !MODE_LUM_NGAY.equals(room.settings.mode) || room.giftOpening
+                || room.videoSynchronized || !room.settings.skillsEnabled || room.giftDrop == null || actor.spectator
+                || room.giftDrop.rottenEggCount(actor.username) < GiftDropGame.ROTTEN_EGG_THROW_COST) {
+            actor.rottenEggTargetUsernames.clear();
+            return;
+        }
+        ensureSkillTargetsLocked(room, actor, SKILL_ROTTEN_EGG_THROW, actor.rottenEggTargetUsernames);
+    }
+
+    private void ensureSkillTargetsLocked(RoomState room, PlayerState actor, String skillType, List<String> targets) {
 
         List<PlayerState> rankedPlayers =
                 rankedPlayerStatesLocked(room);
@@ -5609,7 +5833,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     room,
                     actor,
                     candidate,
-                    actor.pendingSkillType
+                    skillType
             )) {
                 eligibleByUsername.put(
                         candidate.username,
@@ -5626,7 +5850,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         List<String> validExisting =
                 new ArrayList<String>();
 
-        for (String targetUsername : actor.pendingSkillTargetUsernames) {
+        for (String targetUsername : targets) {
             if (
                 eligibleByUsername.containsKey(targetUsername) &&
                 !validExisting.contains(targetUsername)
@@ -5635,14 +5859,14 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             }
         }
 
-        actor.pendingSkillTargetUsernames.clear();
-        actor.pendingSkillTargetUsernames.addAll(validExisting);
+        targets.clear();
+        targets.addAll(validExisting);
 
         if (
-            actor.pendingSkillTargetUsernames.isEmpty() &&
+            targets.isEmpty() &&
             targetCount > 0
         ) {
-            preparePendingSkillTargetsLocked(room, actor);
+            prepareSkillTargetsLocked(room, actor, skillType, targets);
             return;
         }
 
@@ -5651,7 +5875,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
         for (PlayerState candidate : eligibleByUsername.values()) {
             if (
-                !actor.pendingSkillTargetUsernames.contains(
+                !targets.contains(
                     candidate.username
                 )
             ) {
@@ -5660,7 +5884,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         }
 
         while (
-            actor.pendingSkillTargetUsernames.size() < targetCount &&
+            targets.size() < targetCount &&
             !refillPool.isEmpty()
         ) {
             PlayerState picked =
@@ -5673,7 +5897,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 break;
             }
 
-            actor.pendingSkillTargetUsernames.add(
+            targets.add(
                     picked.username
             );
         }
@@ -5802,8 +6026,12 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     actorName + (MODE_DEMON_DEFENSE.equals(room.settings.mode)
                             ? " vừa trừ " + (int) amount + " streak của " : " vừa phá streak của ") + targetName + "."
             );
+        } else if (SKILL_ROTTEN_EGG_THROW.equals(skillType)) {
+            event.setMessage(actorName + " vừa ném trứng thối vào " + targetName + ".");
         } else if (SKILL_UNFREEZE.equals(skillType)) {
             event.setMessage(actorName + " vừa giải băng cho " + targetName + ".");
+        } else if (SKILL_REDISTRIBUTE_SCORE.equals(skillType)) {
+            event.setMessage(actorName + " vừa chuyển " + formatScore(amount) + " điểm từ nhóm đầu sang nhóm cuối.");
         } else if (SKILL_STEAL_SCORE.equals(skillType)) {
             event.setMessage(
                     actorName + " vừa cướp " + formatScore(amount) +
@@ -5906,11 +6134,12 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             RoomState room,
             PlayerState player) {
 
-        if (room.giftOpening) {
+        if (room.giftOpening || room.findMistakesQuestion != null) {
             player.currentQuestion = null;
             player.currentSkillType = null;
             return;
         }
+        if (!room.videoSynchronized && room.matchEndsAt > 0L && System.currentTimeMillis() >= room.matchEndsAt) { return; }
 
         if (room.videoSynchronized) {
             QuestionState shared = currentClassicQuestionLocked(room);
@@ -6207,7 +6436,9 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             player.passwordResetSkillIssued = true;
         } else {
             String plannedSkill = room.countdownSkillPlan.get(skillPosition);
-            player.currentSkillType = !MODE_LUM_NGAY.equals(room.settings.mode) && isSkillEnabledLocked(room, plannedSkill) ? plannedSkill : null;
+            player.currentSkillType = !MODE_LUM_NGAY.equals(room.settings.mode) && isSkillEnabledLocked(room, plannedSkill)
+                    && (!SKILL_REDISTRIBUTE_SCORE.equals(plannedSkill)
+                        || redistributeScoresLocked(room, System.currentTimeMillis(), false) > 0) ? plannedSkill : null;
         }
 
         player.uniqueWordIds.add(
@@ -6502,6 +6733,32 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         }
     }
 
+    private void useRottenEggLocked(RoomState room, PlayerState actor, String targetUsername) {
+        if (!MODE_LUM_NGAY.equals(room.settings.mode) || room.giftDrop == null || room.videoSynchronized) {
+            throw new BattleOnlineException(HttpStatus.CONFLICT, "Chỉ ném trứng thối khi đang chơi LỤM NGAY.");
+        }
+        long now = System.currentTimeMillis();
+        PlayerState target = room.players.get(targetUsername);
+        if (target != null && room.giftDrop.skillImmunityEndsAt(target.username) > now) {
+            throw new BattleOnlineException(HttpStatus.CONFLICT, "Người chơi này đang được bảo vệ bởi Ngọc Rồng.");
+        }
+        if (!isSkillTargetEligibleLocked(room, actor, target, SKILL_ROTTEN_EGG_THROW)) {
+            throw new BattleOnlineException(HttpStatus.BAD_REQUEST, "Hãy chọn một đối thủ đang online và có thể nhận skill.");
+        }
+        ensureRottenEggTargetsLocked(room, actor);
+        if (room.giftDrop.rottenEggCount(actor.username) < GiftDropGame.ROTTEN_EGG_THROW_COST) {
+            throw new BattleOnlineException(HttpStatus.CONFLICT, "Bạn cần đủ 3 trứng thối để ném.");
+        }
+        if (!actor.rottenEggTargetUsernames.contains(targetUsername)) {
+            throw new BattleOnlineException(HttpStatus.BAD_REQUEST, "Hãy chọn một trong 4 mục tiêu được random trong modal.");
+        }
+        if (!room.giftDrop.throwRottenEgg(actor.username, target.username)) {
+            throw new BattleOnlineException(HttpStatus.CONFLICT, "Bạn cần đủ 3 trứng thối để ném.");
+        }
+        actor.rottenEggTargetUsernames.clear();
+        addSkillEventLocked(room, SKILL_ROTTEN_EGG_THROW, actor, target, 0D, now);
+    }
+
     private void useUnfreezeLocked(RoomState room, PlayerState actor, String targetUsername) {
         long now = System.currentTimeMillis();
         PlayerState target = room.players.get(targetUsername);
@@ -6527,7 +6784,8 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                 player.pendingSkillTargetUsernames.clear();
             }
         }
-        if (room.demonDefense.isFinished() || now >= room.matchEndsAt) { finishMatchLocked(room); }
+        if (room.demonDefense.isFinished()) { finishMatchLocked(room); }
+        else { finishMatchAfterGraceLocked(room, now); }
     }
 
     private long demonGameTime(RoomState room, long now) {
@@ -6598,10 +6856,18 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         }
     }
 
-    private void scheduleMatchFinish(
-            final String roomCode,
-            final long matchEndsAt) {
+    private long matchAutoSubmitGraceLocked(RoomState room) {
+        return !room.giftOpening && !room.videoSynchronized && isComprehensiveRoom(room) ? AUTO_SUBMIT_GRACE_MS : 0L;
+    }
 
+    private void finishMatchAfterGraceLocked(RoomState room, long now) {
+        if (now - room.matchEndsAt >= matchAutoSubmitGraceLocked(room)) { finishMatchLocked(room); }
+    }
+
+    private void scheduleMatchFinish(
+            RoomState room,
+            final long matchEndsAt) {
+        final String roomCode = room.code;
         cancelMatchTimer(roomCode);
 
         long delay =
@@ -6609,6 +6875,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     20L,
                     matchEndsAt -
                     System.currentTimeMillis() +
+                    matchAutoSubmitGraceLocked(room) +
                     50L
                 );
 
@@ -6676,6 +6943,15 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         }
     }
 
+    private int findMistakesEggMinimum(int rank) {
+        switch (rank) {
+            case 1: return 40;
+            case 2: return 30;
+            case 3: return 10;
+            default: return 0;
+        }
+    }
+
     private void startGiftOpeningLocked(RoomState room) {
         room.giftOpening = true;
         room.giftOpeningEndsAt = System.currentTimeMillis() + 180000L;
@@ -6690,6 +6966,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         cancelMatchTimer(room.code);
 
         Map<String, Integer> credits = new LinkedHashMap<String, Integer>();
+        Map<String, Integer> minimumPoints = new LinkedHashMap<>();
         for (PlayerState player : room.players.values()) {
             player.currentQuestion = null;
             player.currentSkillType = null;
@@ -6699,14 +6976,21 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             player.invertedUntil = 0L;
             player.burningUntil = 0L;
             player.wrongAnswerPenaltyUntil = 0L;
-            if (!player.spectator) { credits.put(player.username, player.giftCredits); }
+            if (!player.spectator) {
+                if (room.findMistakesQuestion != null) {
+                    player.giftCredits = 1;
+                    player.giftCreditVersion++;
+                    minimumPoints.put(player.username, findMistakesEggMinimum(player.findMistakesRank));
+                }
+                credits.put(player.username, player.giftCredits);
+            }
         }
         GiftDropGame previousGiftDrop = room.giftDrop;
         room.giftDrop = new GiftDropGame(room.settings.giftBasePoints, random);
         room.giftDrop.inheritDragonBallCollections(previousGiftDrop);
         room.giftLightning = new GiftLightningGame(System.currentTimeMillis(), room.giftOpeningEndsAt, random);
-        room.giftDrop.prepareFinalPools(credits);
-        if (hasOutstandingGiftCreditsLocked(room)) { scheduleMatchFinish(room.code, room.giftOpeningEndsAt); }
+        room.giftDrop.prepareFinalPools(credits, minimumPoints);
+        if (hasOutstandingGiftCreditsLocked(room)) { scheduleMatchFinish(room, room.giftOpeningEndsAt); }
     }
 
     private void finishMatchLocked(
@@ -7453,6 +7737,24 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         BattleOnlineRoomSettingsDto roomSettingsDto =
                 copySettings(room.settings);
         roomSettingsDto.setQuestionOwnerUserId(room.ownerUserId);
+        if (isFindMistakesRace(room)) {
+            roomSettingsDto.setFindMistakesTestIds(room.exerciseQuestionPlan.findMistakesTestIds());
+            dto.setFindMistakesRace(true);
+            PlayerState viewer = room.players.get(viewerUsername);
+            if (viewer != null && !viewer.spectator) {
+                dto.setFindMistakesRank(viewer.findMistakesRank);
+                dto.setFindMistakesEggMinimum(findMistakesEggMinimum(viewer.findMistakesRank));
+            }
+            int finished = 0, players = 0;
+            for (PlayerState player : room.players.values()) {
+                if (!player.spectator) {
+                    players++;
+                    if (player.findMistakesRank > 0) { finished++; }
+                }
+            }
+            dto.setFindMistakesFinished(finished);
+            dto.setFindMistakesPlayers(players);
+        }
         dto.setSettings(roomSettingsDto);
         if (room.giftDrop != null) {
             dto.setLumLuckyAppearance(room.lumLuckyAppearance);
@@ -7605,10 +7907,13 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             }
         }
 
-        if (
-            PLAYING.equals(room.status) &&
-            isCountdownLikeMode(room.settings.mode)
-        ) {
+        if (PLAYING.equals(room.status) && room.findMistakesQuestion != null) {
+            if (!room.giftOpening) {
+                dto.setCurrentQuestion(toPublicQuestion(room.findMistakesQuestion, 1L, 1, 1, null));
+                dto.setCurrentQuestionIndex(1);
+            }
+            dto.setTotalQuestions(1);
+        } else if (PLAYING.equals(room.status) && isCountdownLikeMode(room.settings.mode)) {
             /*
              * Chỉ REST snapshot dành cho viewer mới có
              * câu cá nhân. WebSocket generic truyền null viewer.
@@ -7639,6 +7944,8 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                                 viewer.pendingSkillTargetUsernames
                             )
                     );
+                    ensureRottenEggTargetsLocked(room, viewer);
+                    dto.setRottenEggTargetUsernames(new ArrayList<String>(viewer.rottenEggTargetUsernames));
 
                     if (viewer.wrongAnswerPenaltyUntil > 0L) {
                         dto.setWrongAnswerPenaltyUntil(
@@ -7808,6 +8115,10 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
             player.setCollectedDragonBallCount(room.giftDrop != null ? room.giftDrop.collectedDragonBallCount(state.username) : 0);
             player.setSkillImmunityEndsAt(room.giftDrop != null ? room.giftDrop.skillImmunityEndsAt(state.username) : 0L);
+            if (room.giftDrop != null && !state.spectator) {
+                player.setRottenEggCount(room.giftDrop.rottenEggCount(state.username));
+                player.setRottenEggSplat(room.giftDrop.rottenEggSplat(state.username));
+            }
             player.setFrozenUntil(
                     state.frozenUntil
             );
@@ -8212,6 +8523,8 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         room.giftDrop = null;
         room.giftOpening = false;
         room.giftOpeningEndsAt = 0L;
+        room.findMistakesQuestion = null;
+        room.lastFindMistakesRank = 0;
         room.dumbBallPosition = 0;
         room.demonDefense = null;
         room.lastDemonSummaryAt = 0L;
@@ -8233,6 +8546,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         player.streak = 0;
         player.unfreezeCharges = 0;
         player.giftCredits = 0;
+        player.findMistakesRank = 0;
         player.giftCreditVersion = 0;
         player.demonRescues = 0;
         player.correctCount = 0;
@@ -8263,6 +8577,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         player.wrongAnswerSelectedAnswer = null;
 
         player.pendingWordIds.clear();
+        player.rottenEggTargetUsernames.clear();
         player.uniqueWordIds.clear();
         player.scoreMultiplierPlan.clear();
         player.countdownReviewQuestions.clear();
@@ -8468,6 +8783,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
                 if (PLAYING.equals(old.status)) {
                     player.connected = false;
+                    completeQuestionIfAllAnsweredLocked(old);
                 } else {
                     old.players.remove(username);
 
@@ -9452,6 +9768,8 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         long matchEndsAt = 0L;
         boolean giftOpening;
         long giftOpeningEndsAt;
+        QuestionState findMistakesQuestion;
+        int lastFindMistakesRank;
         DemonDefenseGame demonDefense;
         GiftDropGame giftDrop;
         GiftLightningGame giftLightning;
@@ -9530,6 +9848,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         double score;
         int streak;
         int giftCredits;
+        int findMistakesRank;
         long giftCreditVersion;
         int unfreezeCharges;
         int demonRescues;
@@ -9565,6 +9884,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
         List<String> pendingSkillTargetUsernames =
                 new ArrayList<String>();
+        List<String> rottenEggTargetUsernames = new ArrayList<String>();
 
         String currentPassword;
         boolean passwordResetSkillIssued = false;

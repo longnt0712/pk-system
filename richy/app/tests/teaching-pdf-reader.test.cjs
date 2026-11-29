@@ -5,9 +5,31 @@ const vm = require('node:vm');
 const path = require('node:path');
 const {isDeepStrictEqual} = require('node:util');
 
+test('teaching PDF images cover fractional pixel edges while the default rounding is preserved', () => {
+    const reader = fs.readFileSync(path.join(__dirname, '../enrolment_class/views/teaching_pdf.html'), 'utf8');
+    assert.match(reader, /<canvas data-pdf-cover-image-edges>/);
+    const bundle = fs.readFileSync(path.join(__dirname, '../assets/vendor/pdfjs/pdf.min.js'), 'utf8');
+    const start = bundle.indexOf('function roundImageEdge(');
+    const end = bundle.indexOf('class CanvasExtraState', start);
+    assert.ok(start >= 0 && end > start);
+
+    const matrix = [2, 0, 0, -2, 10.6, 20.4];
+    const draw = vm.runInNewContext(bundle.slice(start, end) + '\ndrawImageAtIntegerCoords', {getCurrentTransform: () => matrix});
+    const image = {}, calls = [];
+    const canvasContext = {
+        setTransform(...args) { calls.push(args); },
+        drawImage(...args) { calls.push(args); }
+    };
+
+    draw(canvasContext, image, 0, 0, 10, 10, 0, -1, 1, 1);
+    assert.deepEqual(calls.splice(0), [[1, 0, 0, -1, 11, 22], [image, 0, 0, 10, 10, 0, 0, 2, 2], matrix]);
+    draw(canvasContext, image, 0, 0, 10, 10, 0, -1, 1, 1, true);
+    assert.deepEqual(calls, [[1, 0, 0, -1, 10, 23], [image, 0, 0, 10, 10, 0, 0, 3, 3], matrix]);
+});
+
 function fixture(saved = {}, completed = false, catalog = {}, collaboration, previousRun, pageMode = false) {
     const input = {value: '1', matches: () => true};
-    const events = {}, documentEvents = {}, renders = [], reads = [], writes = [], textLayers = [];
+    const events = {}, documentEvents = {}, windowEvents = {}, renders = [], reads = [], writes = [], textLayers = [];
     const ctrl = {};
     const sheets = new Map();
     const container = {
@@ -45,8 +67,9 @@ function fixture(saved = {}, completed = false, catalog = {}, collaboration, pre
         return null;
     }
     const polls = new Set();
-    const window = {getSelection: () => selection, addEventListener() {}, requestAnimationFrame: setImmediate, cancelAnimationFrame: clearImmediate,
-        setTimeout(fn) { polls.add(fn); return fn; }, clearTimeout(fn) { polls.delete(fn); }, localStorage: collaboration?.storage};
+    const window = {getSelection: () => selection, addEventListener(name, handler) { windowEvents[name] = handler; }, requestAnimationFrame: setImmediate, cancelAnimationFrame: clearImmediate,
+        setTimeout(fn) { polls.add(fn); return fn; }, clearTimeout(fn) { polls.delete(fn); }, localStorage: collaboration?.storage,
+        indexedDB: collaboration?.indexedDB};
     let selection = {isCollapsed: true};
     function timer(fn) {
         let handle;
@@ -59,7 +82,7 @@ function fixture(saved = {}, completed = false, catalog = {}, collaboration, pre
         GlobalWorkerOptions: {},
         getDocument() {
             const pdf = {
-                numPages: 20,
+                numPages: collaboration?.pageCount || 20,
                 async getPage(number) {
                     return {
                         getViewport({scale}) { return {width: 500 * scale, height: 700 * scale, userUnit: 1, rawDims: {pageWidth: 500, pageHeight: 700}}; },
@@ -158,7 +181,7 @@ function fixture(saved = {}, completed = false, catalog = {}, collaboration, pre
     assert.equal(reads.length, 0, "Wait for the reader surface before loading");
     ctrl.bindSurface(root);
     const tick = async () => { for (let i = 0; i < 5; i++) await new Promise(setImmediate); };
-    return {ctrl, input, container, events, document, documentEvents, renders, reads, writes, sheet, tick, service, http, directives, textLayers, window, scopeEvents, closes,
+    return {ctrl, input, container, events, document, documentEvents, renders, reads, writes, sheet, tick, service, http, directives, textLayers, window, windowEvents, scopeEvents, closes,
         async sync() { const callback = polls.values().next().value; assert.ok(polls.delete(callback)); callback(); await tick(); },
         select(number, top = 150) {
             const page = sheet(number);
@@ -263,6 +286,101 @@ test('two teachers merge concurrent edits to separate PDF annotations and keep t
     const reopened = fixture({}, false, {}, {server, editorId: 7, storage});
     await reopened.tick(); await reopened.ctrl.open('run');
     assert.equal(reopened.ctrl.state.zoom, 1.5);
+});
+
+test('reopening a PDF keeps the final scroll position even when an older tab closes', async () => {
+    const server = {revision: 0, state: {page: 1, marks: []}};
+    const keys = new Map();
+    const storage = {setItem: (key, value) => keys.set(key, value), getItem: key => keys.get(key)};
+    const editor = {server, editorId: 7, storage};
+    const run = {id: 'run', pdfId: 'doc'};
+    const catalog = {current: [run]};
+    const reader = () => fixture({}, false, catalog, editor, run.id, true);
+    const olderTab = reader();
+    await olderTab.tick();
+    olderTab.ctrl.go(3);
+    await olderTab.tick();
+
+    const lastTab = reader();
+    await lastTab.tick();
+    assert.equal(lastTab.ctrl.state.page, 3);
+    lastTab.ctrl.setZoom(1.4);
+    await lastTab.tick();
+    const position = lastTab.sheet(12).offsetTop + 180;
+    lastTab.container.scrollTop = position;
+    lastTab.container.scrollLeft = 70;
+    // Close before the scroll handler's animation frame can run.
+    lastTab.events.scroll({target: lastTab.container});
+    lastTab.windowEvents.beforeunload({preventDefault: () => assert.fail('Scrolling is not an unsaved annotation')});
+
+    const key = 'teaching-pdf-view:7:1:run';
+    assert.equal(JSON.parse(keys.get(key)).page, 12);
+    olderTab.windowEvents.beforeunload({preventDefault() {}});
+    const reopened = reader();
+    await reopened.tick();
+    assert.equal(reopened.ctrl.state.page, 12);
+    assert.equal(reopened.ctrl.pageInput, 12);
+    assert.equal(reopened.ctrl.state.zoom, 1.4);
+    assert.equal(reopened.container.scrollTop, position);
+    assert.equal(reopened.container.scrollLeft, 70);
+    assert.equal(server.revision, 0);
+});
+
+test('the PDF restores the last scroll from IndexedDB when localStorage is full', async () => {
+    const key = 'teaching-pdf-view:7:1:run';
+    const local = new Map([[key, JSON.stringify({page: 3, x: 0, y: 0, zoom: 1})]]);
+    const positions = new Map();
+    let storageFull = true;
+    const storage = {
+        getItem(key) { return local.get(key) || null; },
+        setItem(key, value) {
+            if (storageFull) { throw new DOMException('Storage is full', 'QuotaExceededError'); }
+            local.set(key, value);
+        }
+    };
+    const store = {
+        get(key) {
+            const read = {};
+            queueMicrotask(() => { read.result = positions.get(key); read.onsuccess(); });
+            return read;
+        },
+        put(value, key) { queueMicrotask(() => positions.set(key, structuredClone(value))); }
+    };
+    const indexedDB = {
+        open() {
+            const request = {result: {transaction: () => ({objectStore: () => store})}};
+            queueMicrotask(() => request.onsuccess());
+            return request;
+        }
+    };
+    const server = {revision: 0, state: {page: 1, marks: []}};
+    const editor = {server, editorId: 7, storage, indexedDB, pageCount: 195};
+    const reader = () => fixture({}, false, {current: [{id: 'run'}]}, editor, 'run', true);
+    const original = reader();
+    await original.tick();
+    assert.equal(original.ctrl.pageInput, 3);
+    original.ctrl.setZoom(1.4);
+    await original.tick();
+    const top = original.sheet(93).offsetTop + 180;
+    original.container.scrollTop = top;
+    original.container.scrollLeft = 70;
+    original.events.scroll({target: original.container});
+    original.windowEvents.pagehide();
+    const reopened = reader();
+    await reopened.tick();
+    assert.equal(reopened.ctrl.pageInput, 93);
+    assert.equal(reopened.ctrl.state.zoom, 1.4);
+    assert.equal(reopened.container.scrollTop, top);
+    assert.equal(reopened.container.scrollLeft, 70);
+    assert.ok(reopened.renders.length < 12);
+
+    storageFull = false;
+    reopened.ctrl.go(94);
+    reopened.windowEvents.pagehide();
+    const later = reader();
+    await later.tick();
+    assert.equal(later.ctrl.pageInput, 94);
+    assert.equal(server.revision, 0);
 });
 
 test('a conflict keeps the local draft while independent edits save, and a teacher can resolve it explicitly', async () => {

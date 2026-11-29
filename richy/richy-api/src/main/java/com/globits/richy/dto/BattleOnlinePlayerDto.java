@@ -1,5 +1,6 @@
 package com.globits.richy.dto;
 
+import com.globits.richy.battle.GiftDropGame.RottenEggSplat;
 import java.io.Serializable;
 
 public class BattleOnlinePlayerDto implements Serializable {
@@ -60,6 +61,8 @@ public class BattleOnlinePlayerDto implements Serializable {
     private long frozenUntil;
     private long skillImmunityEndsAt;
     private int collectedDragonBallCount;
+    private Integer rottenEggCount;
+    private RottenEggSplat rottenEggSplat;
 
     /*
      * ESCAPE_DUMB_DEMON skill INVERT.
@@ -72,6 +75,11 @@ public class BattleOnlinePlayerDto implements Serializable {
      * Trong thời gian này, điểm vừa nhận của mỗi câu đúng được nhân 1.2.
      */
     private long burningUntil;
+
+    public Integer getRottenEggCount() { return rottenEggCount; }
+    public void setRottenEggCount(Integer count) { rottenEggCount = count; }
+    public RottenEggSplat getRottenEggSplat() { return rottenEggSplat; }
+    public void setRottenEggSplat(RottenEggSplat splat) { rottenEggSplat = splat; }
 
     public int getCollectedDragonBallCount() { return collectedDragonBallCount; }
     public void setCollectedDragonBallCount(int value) { collectedDragonBallCount = value; }

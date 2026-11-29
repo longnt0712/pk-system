@@ -82,6 +82,7 @@
 
         vm.answerLocked = false;
         vm.lastAnswerCorrect = null;
+        vm.lastAnswerPartial = false;
         vm.lastAnswerMessage = '';
         vm.guessAnswerText = '';
         vm.revealingGuessLetter = false;
@@ -145,6 +146,7 @@
         vm.exerciseTests = [];
         vm.selectedExerciseTests = [];
         vm.exerciseAnswers = {};
+        vm.findMistakesEditor = {};
         vm.exerciseSearch = '';
         vm.exercisePage = 1;
         vm.exerciseTotalPages = 1;
@@ -296,14 +298,20 @@
         vm.addExerciseTest = function (test) {
             if (!test || vm.selectedExerciseTests.some(function (item) { return item.id === test.id; })) { return; }
             if (vm.selectedExerciseTests.length >= 10) { toastr.warning('Chọn tối đa 10 đề.'); return; }
-            vm.selectedExerciseTests.push({id: test.id, title: test.title || 'Đề tổng hợp ' + test.id});
+            vm.selectedExerciseTests.push({id: test.id, title: test.title || 'Đề tổng hợp ' + test.id,
+                findMistakes: test.findMistakes === true || undefined});
         };
         vm.removeExerciseTest = function (test) {
             vm.selectedExerciseTests = vm.selectedExerciseTests.filter(function (item) { return item.id !== test.id; });
         };
+        vm.locksFindMistakesMode = function () {
+            return vm.questionSource === 'COMPREHENSIVE' && vm.selectedExerciseTests.some(function (test) { return test.findMistakes; });
+        };
+        vm.isFindMistakesRace = function () { return !!(vm.room && vm.room.findMistakesRace); };
         vm.exerciseInputDisabled = function () {
             if (vm.sessionLoginRequired) { return true; }
-            return !vm.room || vm.room.status !== 'PLAYING' || isSpectator() || vm.answerLocked || vm.claimingGift || vm.giftModalOpen || vm.demonBagModalOpen ||
+            if (vm.isFindMistakesRace() && vm.room.findMistakesRank > 0) { return true; }
+            return !vm.room || vm.room.status !== 'PLAYING' || isSpectator() || vm.answerLocked || vm.claimingGift || vm.giftModalOpen || vm.rottenEggModalOpen || vm.demonBagModalOpen ||
                 !!vm.hostVideoReplay ||
                 (vm.room.videoSynchronized && vm.room.videoPhase !== 'ANSWERING') ||
                 vm.countdown <= 0 || isMeFrozen() || isWrongAnswerPenaltyActive() || vm.isDemonPlayerEliminated() ||
@@ -312,27 +320,47 @@
         };
         vm.submitExercise = function (automatic) {
             if (vm.sessionLoginRequired) { return; }
-            if (!vm.room || !vm.room.currentQuestion || !vm.room.currentQuestion.exercise ||
-                    (automatic && !isGuessWordMode()) ||
+            if (!vm.room || vm.room.status !== 'PLAYING' || vm.room.giftOpening || !vm.room.currentQuestion || !vm.room.currentQuestion.exercise ||
                     (vm.room.videoSynchronized && vm.room.videoPhase !== 'ANSWERING') ||
                     (!automatic && vm.exerciseInputDisabled()) || vm.answerLocked || isSpectator()) { return; }
             var exercise = vm.room.currentQuestion.exercise;
-            if (!automatic && exercise.answerMode !== 'LISTENING' && exercise.items.some(function (item) {
+            if (automatic && (exercise.answerMode === 'SINGLE' || vm.room.questionTimerPaused || vm.countdown > 0)) { return; }
+            var findingMistakes = exercise.answerMode === 'FIND_MISTAKES';
+            if (!automatic && !findingMistakes && exercise.answerMode !== 'LISTENING' && exercise.items.some(function (item) {
                 var values = vm.exerciseAnswers[item.id] || [];
                 return !values.length || values.some(function (value) { return !String(value || '').trim(); });
             })) { toastr.warning('Điền đủ các đáp án trước khi nộp.'); return; }
-            if (automatic && isGuessWordMode()) {
-                var key = String(vm.room.currentQuestion.id) + ':' + String(vm.room.currentQuestion.sequence);
-                if (autoSubmittedGuessQuestionKey === key) { return; }
-                autoSubmittedGuessQuestionKey = key;
-            }
             var submittedAnswers = angular.copy(vm.exerciseAnswers);
+            if (findingMistakes) {
+                var pack = vm.findMistakesEditor.pack;
+                var edit = pack && pack._findMistakesEdit;
+                var correction = edit && String(edit.text || '').trim();
+                var slot = edit && pack.subQuestions[edit.index];
+                submittedAnswers = {};
+                exercise.items.forEach(function (item) {
+                    var saved = (vm.exerciseAnswers[item.id] || [])[0];
+                    var value = correction && slot && String(slot.id) === String(item.id)
+                        ? edit.candidate.id + '|' + correction : saved;
+                    if (value) { submittedAnswers[item.id] = [value]; }
+                });
+                if (!automatic && !Object.keys(submittedAnswers).length) {
+                    toastr.warning('Chọn và sửa ít nhất một vị trí trước khi nộp.');
+                    return;
+                }
+            }
             if (exercise.answerMode === 'LISTENING') {
                 // Blank gaps count as incorrect on the server; 90% is sufficient.
                 angular.forEach(exercise.items, function (item) {
                     var values = submittedAnswers[item.id];
                     if (!values || !values.length) { submittedAnswers[item.id] = ['']; }
                 });
+            }
+            if (automatic) {
+                var key = String(vm.room.currentQuestion.id) + ':' + String(vm.room.currentQuestion.sequence);
+                if (autoSubmittedQuestionKey === key || !exercise.items.some(function (item) {
+                    return (submittedAnswers[item.id] || []).some(function (value) { return !!String(value || '').trim(); });
+                })) { return; }
+                autoSubmittedQuestionKey = key;
             }
             answer({key: 'EXERCISE', exerciseAnswers: submittedAnswers, autoSubmitted: automatic === true});
         };
@@ -412,6 +440,7 @@
         var videoAnswerToastTimer, videoMatchGeneration = 0, lastVideoAnswerToastSequence = 0;
         var videoTransitionKey = '', videoCheckpointPending = false, videoCheckpointAt = 0;
         var videoRetryTimer, hostVideoStateKey = '', hostVideoSourceId = '';
+        var hostVideoResume = null;
         vm.toggleHostQuestionTimer = function () {
             if (vm.hostQuestionTimerBusy || !canShowHostVideoQuestion()) { return; }
             var code = vm.room.code, pause = vm.room.questionTimerPaused !== true;
@@ -617,11 +646,16 @@
         function clearVideoAnswerToast() {
             $timeout.cancel(videoAnswerToastTimer); videoAnswerToastTimer = null; vm.videoAnswerToast = null;
         }
-        function showVideoAnswerToast(correct, sequence) {
+        function showVideoAnswerToast(correct, sequence, result) {
             if (isSpectator() || sequence < lastVideoAnswerToastSequence) { return; }
             lastVideoAnswerToastSequence = sequence;
             clearVideoAnswerToast();
+            var total = result && result.findMistakesTotal;
             vm.videoAnswerToast = {correct: correct, label: correct ? 'Correct' : 'Incorrect'};
+            if (total) {
+                vm.videoAnswerToast.partial = result.findMistakesCorrect > 0 && !correct;
+                vm.videoAnswerToast.label = 'Sửa đúng ' + result.findMistakesCorrect + '/' + total + ' lỗi';
+            }
             videoAnswerToastTimer = $timeout(clearVideoAnswerToast, 2200);
         }
         function currentVideo() { return vm.room && vm.room.currentQuestion && vm.room.currentQuestion.exercise; }
@@ -656,7 +690,7 @@
                 else if (videoTransitionKey === key) { videoTransitionKey = ''; }
             });
         }
-        function syncHostVideo(force) {
+        function syncHostVideo(force, previousRoom) {
             if (vm.sessionLoginRequired) { return; }
             var content = currentVideo();
             if (!isHost() || vm.hostVideoReplay || !vm.hostVideoApi.ready || !content || !content.videoUrl || hostVideoSourceId !== content.videoSourceId) { return; }
@@ -664,10 +698,20 @@
             if (!force && key === hostVideoStateKey) { return; }
             hostVideoStateKey = key;
             if (vm.room.videoPhase === 'ANSWERING') {
+                hostVideoResume = null;
                 vm.hostVideoApi.pause();
                 vm.hostVideoApi.seek(content.videoTimeSeconds);
             } else {
-                if (force) { vm.hostVideoApi.seek(vm.room.videoPositionSeconds || 0); }
+                var previousVideo = previousRoom && previousRoom.currentQuestion && previousRoom.currentQuestion.exercise;
+                var resuming = previousRoom && previousRoom.code === vm.room.code && previousRoom.videoPhase === 'ANSWERING' &&
+                    previousVideo && previousVideo.videoSourceId === content.videoSourceId;
+                if (force || resuming) {
+                    vm.hostVideoSeconds = vm.room.videoPositionSeconds || 0;
+                    // An embedded player can still report the old position while the seek is pending.
+                    var rewindSeconds = resuming ? previousVideo.videoTimeSeconds - vm.hostVideoSeconds : 0;
+                    hostVideoResume = rewindSeconds > 0 ? {cue: previousVideo.videoTimeSeconds, until: Date.now() + rewindSeconds * 1000} : null;
+                    vm.hostVideoApi.seek(vm.hostVideoSeconds);
+                }
                 vm.hostVideoApi.play();
             }
         }
@@ -686,6 +730,10 @@
         vm.hostVideoProgress = function (seconds, duration, sourceId) {
             if (vm.sessionLoginRequired) { return; }
             if (sourceId != null && sourceId !== (currentVideo() || {}).videoSourceId) { return; }
+            if (!vm.hostVideoReplay && hostVideoResume) {
+                if (seconds >= hostVideoResume.cue && Date.now() < hostVideoResume.until) { return; }
+                hostVideoResume = null;
+            }
             vm.hostVideoSeconds = seconds; vm.hostVideoDuration = duration;
             if (vm.hostVideoReplay && !vm.hostVideoReplayConfirmOpen) {
                 vm.hostVideoQuestionList.forEach(function (question) {
@@ -707,7 +755,7 @@
         };
         vm.hostVideoEnded = function (sourceId) {
             if (vm.sessionLoginRequired) { return; }
-            if (vm.hostVideoReplay) { return; }
+            if (vm.hostVideoReplay || (hostVideoResume && Date.now() < hostVideoResume.until)) { return; }
             if (sourceId != null && sourceId !== (currentVideo() || {}).videoSourceId) { return; }
             if (vm.room && vm.room.videoPhase === 'CONTINUING') { sendVideoEvent('ENDED', vm.hostVideoSeconds); }
             else if (vm.room && vm.room.videoPhase === 'WATCHING') {
@@ -776,6 +824,7 @@
         vm.hostSkillsDirty = false;
         vm.skillOptions = [
             {type: 'FREEZE', name: 'Đóng băng', icon: '❄️'},
+            {type: 'REDISTRIBUTE_SCORE', name: 'Chia điểm', icon: '⚖️'},
             {type: 'INVERT', name: 'Đảo lộn', icon: '🙃'},
             {type: 'BREAK_STREAK', name: 'Phá streak', icon: '💥'},
             {type: 'STEAL_SCORE', name: 'Cướp điểm', icon: '💰'},
@@ -784,12 +833,16 @@
             {type: 'RESET_PASSWORD', name: 'Đặt lại mật khẩu', icon: '🔐'},
             {type: 'UNFREEZE', name: 'Giải băng đồng đội', icon: '🧊'}
         ];
-        var eggSkillTypes = ['FREEZE', 'STEAL_SCORE', 'INVERT'];
+        var eggSkillTypes = ['FREEZE', 'STEAL_SCORE', 'INVERT', 'REDISTRIBUTE_SCORE'];
         vm.eggSkillOptions = eggSkillTypes.map(function (type) {
             return vm.skillOptions.filter(function (skill) { return skill.type === type; })[0];
         });
+        var demonDefenseSkillOptions = vm.skillOptions.filter(function (skill) {
+            return skill.type !== 'STEAL_SCORE';
+        });
         vm.getHostSkillOptions = function () {
-            return vm.hostSettings.mode === 'LUM_NGAY' ? vm.eggSkillOptions : vm.skillOptions;
+            if (vm.hostSettings.mode === 'LUM_NGAY') { return vm.eggSkillOptions; }
+            return vm.hostSettings.mode === 'DEMON_DEFENSE' ? demonDefenseSkillOptions : vm.skillOptions;
         };
         function normalizeDisabledSkills(types) {
             return (Array.isArray(types) ? types : []).filter(function (type, index, all) {
@@ -801,7 +854,7 @@
         };
         vm.toggleHostSkill = function (type) {
             if (!isHost() || vm.savingSettings || vm.hostSettings.skillsEnabled === false ||
-                    !vm.skillOptions.some(function (skill) { return skill.type === type; })) { return; }
+                    !vm.getHostSkillOptions().some(function (skill) { return skill.type === type; })) { return; }
             var disabled = normalizeDisabledSkills(vm.hostSettings.disabledSkillTypes), index = disabled.indexOf(type);
             if (index < 0) { disabled.push(type); } else { disabled.splice(index, 1); }
             vm.hostSettings.disabledSkillTypes = disabled;
@@ -810,6 +863,8 @@
         vm.isGameSkillEnabled = function (type) {
             return !!vm.room && vm.room.settings.skillsEnabled !== false &&
                 (vm.room.settings.mode !== 'LUM_NGAY' || eggSkillTypes.indexOf(type) >= 0) &&
+                (vm.room.settings.mode !== 'DEMON_DEFENSE' || type !== 'STEAL_SCORE') &&
+                (type !== 'REDISTRIBUTE_SCORE' || (vm.room.settings.disabledSkillTypes || []).indexOf('FREEZE') < 0) &&
                 (vm.room.settings.disabledSkillTypes || []).indexOf(type) < 0;
         };
         vm.claimingGift = false;
@@ -828,6 +883,85 @@
                 ? 'assets/images/battle-lightning.svg' : 'assets/images/battle-pumpkin.svg');
         };
         vm.isLumNgayMode = function () { return !!vm.room && vm.room.settings.mode === 'LUM_NGAY'; };
+        var rottenEggThrowCost = 3;
+        var rottenEggSkill = 'ROTTEN_EGG_THROW';
+        vm.rottenEggModalOpen = false;
+        vm.rottenEggTargets = [];
+        var rottenEggReturnFocus = null;
+        vm.rottenEggThrowCost = rottenEggThrowCost;
+        function isRottenEggPlay() {
+            return vm.isLumNgayMode() && !vm.isFindMistakesRace() && vm.room.status === 'PLAYING' && !vm.room.giftOpening && !vm.room.videoSynchronized;
+        }
+        vm.showRottenEggThrow = function () {
+            var player = getMe();
+            return isRottenEggPlay() && vm.room.settings.skillsEnabled !== false && player && !player.spectator &&
+                typeof player.rottenEggCount === 'number';
+        };
+        function canOfferRottenEgg() {
+            return !destroyed && !vm.sessionLoginRequired && vm.showRottenEggThrow() &&
+                vm.room.matchEndsAt > serverNow() && !vm.room.pendingSkillType && !vm.isDragonBallCelebrationActive() &&
+                !isMeFrozen() && !isWrongAnswerPenaltyActive() && getMe().rottenEggCount >= rottenEggThrowCost;
+        }
+        function isRottenEggTarget(player) {
+            var me = getMe();
+            return !!(player && player.username !== vm.currentUser.username && player.connected && !player.spectator &&
+                !(player.skillImmunityEndsAt > serverNow()) &&
+                !(vm.room.settings.teamCount >= 2 && me && me.teamNumber >= 1 && player.teamNumber === me.teamNumber));
+        }
+        function closeRottenEggModal() {
+            if (!vm.rottenEggModalOpen) { return; }
+            vm.rottenEggModalOpen = false;
+            var previous = rottenEggReturnFocus;
+            rottenEggReturnFocus = null;
+            if (previous && !destroyed) {
+                $timeout(function () {
+                    if (!destroyed && !vm.rottenEggModalOpen && !vm.giftModalOpen && !vm.skillTargetModalOpen && previous.isConnected) {
+                        previous.focus({preventScroll: true});
+                    }
+                }, 0);
+            }
+        }
+        function syncRottenEggModal(returnFocus) {
+            var players = !vm.giftModalOpen && !vm.claimingGift && canOfferRottenEgg()
+                ? (vm.room.players || []).filter(isRottenEggTarget) : [];
+            vm.rottenEggTargets = ((vm.room && vm.room.rottenEggTargetUsernames) || []).map(function (username) {
+                return players.filter(function (player) { return player.username === username; })[0];
+            }).filter(function (player) { return !!player; });
+            if (!vm.rottenEggTargets.length) { closeRottenEggModal(); return; }
+            if (vm.rottenEggModalOpen) { return; }
+            rottenEggReturnFocus = returnFocus || $window.document.activeElement;
+            vm.rottenEggModalOpen = true;
+            $timeout(function () {
+                var dialog = $window.document.getElementById('battle-target-skill-modal');
+                if (!destroyed && vm.rottenEggModalOpen && dialog) { dialog.focus({preventScroll: true}); }
+            }, 0);
+        }
+        vm.throwRottenEgg = function (player) {
+            if (!vm.rottenEggModalOpen || vm.throwingRottenEgg || !canOfferRottenEgg() || !player ||
+                    (vm.room.rottenEggTargetUsernames || []).indexOf(player.username) < 0 ||
+                    !(vm.room.players || []).some(function (target) {
+                        return target.username === player.username && isRottenEggTarget(target);
+                    })) { return; }
+            var code = vm.room.code, gameId = vm.room.giftDrop && vm.room.giftDrop.gameId;
+            function isCurrentGame() {
+                return !destroyed && isRottenEggPlay() && vm.room.code === code &&
+                    vm.room.giftDrop && vm.room.giftDrop.gameId === gameId;
+            }
+            vm.throwingRottenEgg = true;
+            return battleService.useSkill(code, player.username, rottenEggSkill).then(function (room) {
+                if (isCurrentGame()) { applyRoom(room, false); }
+            }, function (error) {
+                if (!isCurrentGame()) { return; }
+                showRequestError(error);
+                refreshPrivateRoomState();
+            }).finally(function () { vm.throwingRottenEgg = false; });
+        };
+        vm.activeRottenEggSplats = function () {
+            if (!isRottenEggPlay()) { return []; }
+            var player = getMe();
+            var splat = player && !player.spectator && player.rottenEggSplat;
+            return splat && splat.correctAnswersRemaining > 0 ? [splat] : [];
+        };
         vm.isGiftLightningActive = function () {
             var effect = vm.room && vm.room.giftLightning;
             return !!(vm.isLumNgayMode() && vm.room.status === 'PLAYING' && effect && effect.endsAt > serverNow() && effect.startsAt <= serverNow());
@@ -918,6 +1052,7 @@
         }
         vm.giftClaimDisabled = function () {
             if (vm.sessionLoginRequired) { return true; }
+            if (vm.isFindMistakesRace() && !vm.room.giftOpening) { return true; }
             if (!vm.isLumNgayMode() || vm.room.status !== 'PLAYING' || isSpectator() || vm.isDragonBallCelebrationActive() || vm.claimingGift ||
                     !!vm.room.pendingSkillType || vm.room.giftCredits <= 0 || vm.room.giftCredits == null || vm.countdown <= 0) { return true; }
             if (vm.room.videoSynchronized) { return vm.room.giftOpening !== true; }
@@ -980,8 +1115,9 @@
         }
         vm.openGiftModal = function () {
             var finalOpening = vm.room && vm.room.giftOpening === true;
+            if (vm.isFindMistakesRace() && !finalOpening) { return; }
             if (!vm.isLumNgayMode() || vm.room.status !== 'PLAYING' || isSpectator() || vm.isDragonBallCelebrationActive() || vm.claimingGift ||
-                    vm.giftModalOpen || (vm.room.videoSynchronized && !finalOpening) ||
+                    vm.giftModalOpen || vm.rottenEggModalOpen || (vm.room.videoSynchronized && !finalOpening) ||
                     (!finalOpening && !(vm.room.giftCredits > 0)) || vm.room.pendingSkillType) { return; }
             giftModalReturnFocus = $window.document.activeElement;
             vm.lastGiftReward = null;
@@ -1016,20 +1152,35 @@
         vm.claimGift = function (gift) {
             if (!gift || !vm.giftModalOpen || vm.lastGiftReward || vm.giftClaimDisabled()) { return; }
             var code = vm.room.code, gameId = vm.room.giftDrop && vm.room.giftDrop.gameId;
+            var skillReturnFocus;
             vm.claimingGift = true;
             return battleService.claimGift(code, gift.id).then(function (result) {
                 if (!vm.room || vm.room.code !== code ||
                         !vm.room.giftDrop || vm.room.giftDrop.gameId !== gameId) { return; }
+                var finalRaceReward = result.room && result.room.findMistakesRace && result.room.status === 'FINISHED';
                 applyRoom(result.room, false);
-                if (!result.room || result.room.status !== 'PLAYING' ||
+                if (!result.room || (!finalRaceReward && result.room.status !== 'PLAYING') ||
                         (result.room.videoSynchronized && result.room.giftOpening !== true)) { return; }
+                if (result.rewardLevel === -1 && canOfferRottenEgg() && (vm.room.players || []).some(isRottenEggTarget)) {
+                    skillReturnFocus = giftModalReturnFocus;
+                    vm.closeGiftModal(true);
+                    return;
+                }
                 vm.lastGiftReward = {level: result.rewardLevel, points: result.points};
+                if (result.redistributedPoints > 0) { vm.lastGiftReward.redistributedPoints = result.redistributedPoints; }
                 if (result.skillType) { vm.lastGiftReward.skillType = result.skillType; }
                 if (result.rewardImage) { vm.lastGiftReward.rewardImage = result.rewardImage; }
                 if (result.rewardLabel) { vm.lastGiftReward.rewardLabel = result.rewardLabel; }
+                if (finalRaceReward) {
+                    vm.giftModalOpen = true;
+                    $window.document.body.classList.add('battle-gift-modal-open');
+                }
                 focusGiftModal('.battle-online-gift-continue');
             }, function (error) { showRequestError(error); refreshPrivateRoomState(); })
-            .finally(function () { vm.claimingGift = false; });
+            .finally(function () {
+                vm.claimingGift = false;
+                syncRottenEggModal(skillReturnFocus);
+            });
         };
         vm.finishingGiftOpening = false;
         vm.finishGiftOpening = function () {
@@ -1108,7 +1259,7 @@
         var guessTickAudio = null;
         var lastGuessTickSecond = null;
         var lastSpokenGuessRevealKey = '';
-        var autoSubmittedGuessQuestionKey = '';
+        var autoSubmittedQuestionKey = '';
         var finishCelebrationAudioUnlocked = false;
         var finishCelebrationAudioUnlocking = false;
         var finishCelebrationPlaybackPending = false;
@@ -3421,6 +3572,10 @@
                     incoming.giftDrop.claims = previousRoom.giftDrop.claims;
                     incoming.giftDrop.version = previousRoom.giftDrop.version;
                     incoming.players = previousRoom.players;
+                    incoming.rottenEggTargetUsernames = previousRoom.rottenEggTargetUsernames;
+                }
+                if (fromGenericSocket === true) {
+                    incoming.rottenEggTargetUsernames = (previousRoom.rottenEggTargetUsernames || []).slice(0);
                 }
                 if ((incoming.giftDrop.gifts == null || incoming.giftDrop.poolVersion < previousRoom.giftDrop.poolVersion) && !isSpectator()) {
                     incoming.giftDrop.gifts = previousRoom.giftDrop.gifts;
@@ -3429,7 +3584,10 @@
                 if (incoming.giftCreditVersion == null || incoming.giftCreditVersion < previousRoom.giftCreditVersion) {
                     incoming.giftCredits = previousRoom.giftCredits; incoming.giftCreditVersion = previousRoom.giftCreditVersion;
                 }
-            } else { vm.closeGiftModal(true); }
+            } else {
+                vm.closeGiftModal(true);
+                closeRottenEggModal();
+            }
 
             if (
                 previousRoom &&
@@ -3623,6 +3781,11 @@
             }
             var sameVideoReviewRound = previousRoom && previousRoom.code === incoming.code &&
                 Number(previousRoom.videoQuestionRound || 0) === Number(incoming.videoQuestionRound || 0);
+            if (fromGenericSocket === true && previousRoom && previousRoom.code === incoming.code &&
+                    previousRoom.status === 'PLAYING' && incoming.status !== 'LOBBY' && incoming.findMistakesRace && incoming.findMistakesRank == null) {
+                incoming.findMistakesRank = previousRoom.findMistakesRank;
+                incoming.findMistakesEggMinimum = previousRoom.findMistakesEggMinimum;
+            }
             if (fromGenericSocket === true && sameVideoReviewRound && incoming.status !== 'LOBBY' &&
                     !(previousStatus !== 'PLAYING' && incoming.status === 'PLAYING') &&
                     incoming.hostUsername === vm.currentUser.username && !incoming.videoReview) {
@@ -3631,7 +3794,10 @@
             vm.room = incoming;
             syncTeamManagement(previousRoom, incoming);
             if (incoming.status === 'LOBBY' && isHost()) { $timeout(refreshLobbySettingsViewport, 0, false); }
-            if (vm.giftModalOpen && (incoming.status !== 'PLAYING' ||
+            var preserveRaceEggReveal = incoming.findMistakesRace && incoming.status === 'FINISHED' && vm.lastGiftReward &&
+                previousRoom && previousRoom.code === incoming.code && previousRoom.giftDrop && incoming.giftDrop &&
+                previousRoom.giftDrop.gameId === incoming.giftDrop.gameId;
+            if (vm.giftModalOpen && !preserveRaceEggReveal && (incoming.status !== 'PLAYING' ||
                     (previousRoom && previousRoom.giftOpening === true && incoming.giftOpening !== true))) { vm.closeGiftModal(true); }
             var videoRoundChanged = !!(previousRoom && Number(previousRoom.videoQuestionRound || 0) !== Number(incoming.videoQuestionRound || 0));
             if (((!previousRoom || previousRoom.code !== incoming.code || previousStatus !== 'PLAYING') && incoming.status === 'PLAYING') || videoRoundChanged) {
@@ -3756,7 +3922,8 @@
                 if (!vm.lobbyTopicEditorOpen) {
                     vm.questionSource = incoming.settings.questionSource || 'VOCABULARY';
                     vm.selectedExerciseTests = (incoming.settings.exerciseTestIds || []).map(function (id, index) {
-                        return {id: id, title: (incoming.settings.topicNames || [])[index] || 'Đề tổng hợp ' + id};
+                        return {id: id, title: (incoming.settings.topicNames || [])[index] || 'Đề tổng hợp ' + id,
+                            findMistakes: (incoming.settings.findMistakesTestIds || []).indexOf(id) >= 0 || undefined};
                     });
                 }
                 /*
@@ -3910,16 +4077,18 @@
 
             if (questionChanged) {
                 vm.exerciseAnswers = {};
+                vm.findMistakesEditor = {};
                 vm.classicPreviewAnswerKey = '';
                 vm.answerLocked = false;
                 vm.guessSubmitting = false;
                 vm.lastAnswerCorrect = null;
+                vm.lastAnswerPartial = false;
                 vm.lastAnswerMessage = '';
+                autoSubmittedQuestionKey = '';
 
                 if (isGuessWordMode()) {
                     vm.guessAnswerText = '';
                     lastGuessTickSecond = null;
-                    autoSubmittedGuessQuestionKey = '';
                 }
 
                 if (!isWrongAnswerPenaltyActive() && !isGuessWordMode()) {
@@ -3930,7 +4099,7 @@
             if (incoming.videoSynchronized && incoming.status === 'PLAYING') {
                 var videoPlayer = getMe();
                 vm.answerLocked = incoming.videoPhase !== 'ANSWERING' || incoming.classicAnswerRevealed === true || !!(videoPlayer && videoPlayer.answeredCurrentQuestion);
-                syncHostVideo(false);
+                syncHostVideo(false, previousRoom);
                 if (incoming.videoPhase === 'CONTINUING' && vm.hostVideoDuration > 0 && vm.hostVideoSeconds >= vm.hostVideoDuration) { vm.hostVideoEnded(); }
             }
 
@@ -3992,6 +4161,7 @@
                 resetFinishCelebrationSound();
                 prepareWrongQuestionHistory(incoming);
                 vm.lastAnswerCorrect = null;
+                vm.lastAnswerPartial = false;
                 vm.lastAnswerMessage = '';
                 vm.guessAnswerText = '';
                 vm.guessSubmitting = false;
@@ -4014,6 +4184,10 @@
             }
             if (vm.hostVideoAnswersOpen && previousStatus !== incoming.status) { focusHostVideoAnswers(); }
             updateCountdown();
+            if (fromGenericSocket === true && !vm.giftModalOpen && !vm.claimingGift && canOfferRottenEgg() && vm.rottenEggTargets.length <
+                    Math.min(4, (vm.room.players || []).filter(isRottenEggTarget).length)) {
+                refreshPrivateRoomState();
+            }
             if (vm.hostVideoQuestionListOpen && (!isHost() || incoming.status !== 'PLAYING' ||
                     !currentVideo() || currentVideo().videoSourceId !== hostVideoListSource)) { vm.closeHostVideoQuestionList(); }
             syncHostVideoQuestionModal();
@@ -4033,7 +4207,7 @@
            ===================================================== */
 
         function selectMode(mode) {
-            if (!isHost()) {
+            if (!isHost() || vm.locksFindMistakesMode()) {
                 return;
             }
 
@@ -4188,9 +4362,9 @@
         function buildSettingsDto() {
             return {
                 questionSource: vm.questionSource,
-                shuffleExerciseQuestions: vm.questionSource === 'COMPREHENSIVE' && vm.hostSettings.shuffleExerciseQuestions === true,
+                shuffleExerciseQuestions: vm.questionSource === 'COMPREHENSIVE' && !vm.locksFindMistakesMode() && vm.hostSettings.shuffleExerciseQuestions === true,
                 exerciseTestIds: vm.questionSource === 'COMPREHENSIVE' ? vm.selectedExerciseTests.map(function (test) { return test.id; }) : [],
-                mode:
+                mode: vm.locksFindMistakesMode() ? 'LUM_NGAY' : (
                     vm.hostSettings.mode === 'COUNTDOWN' ||
                     vm.hostSettings.mode === 'LUM_NGAY' ||
                     vm.hostSettings.mode === 'DEMON_DEFENSE' ||
@@ -4198,7 +4372,7 @@
                     vm.hostSettings.mode === 'ESCAPE_DUMB_DEMON' ||
                     vm.hostSettings.mode === 'GUESS_WORD'
                         ? vm.hostSettings.mode
-                        : 'CLASSIC',
+                        : 'CLASSIC'),
 
                 questionCount:
                     clampInteger(
@@ -5139,6 +5313,7 @@
 
         function answer(option) {
             if (vm.sessionLoginRequired) { return; }
+            var automatic = option && option.autoSubmitted === true;
             if (
                 !vm.room ||
                 vm.room.status !==
@@ -5147,15 +5322,12 @@
                 !option ||
                 vm.answerLocked ||
                 vm.hostVideoReplay ||
-                vm.claimingGift ||
-                vm.giftModalOpen ||
-                vm.demonBagModalOpen ||
+                (!automatic && (vm.claimingGift || vm.giftModalOpen || vm.rottenEggModalOpen || vm.demonBagModalOpen || vm.unfreezeModalOpen)) ||
                 vm.room.pendingSkillType ||
                 vm.room.passwordSelectionRequired ||
                 vm.room.pendingPasswordGuessTargetUsername ||
                 isSpectator() ||
                 vm.isDemonPlayerEliminated() ||
-                vm.unfreezeModalOpen ||
                 isMeFrozen() ||
                 isWrongAnswerPenaltyActive()
             ) {
@@ -5163,7 +5335,7 @@
             }
 
             if (
-                (vm.countdown <= 0 && !(option.autoSubmitted === true && isGuessWordMode())) ||
+                (vm.countdown <= 0 && !automatic) ||
                 (vm.canControlQuestionAdvance() && vm.room.classicAnswerRevealed)
             ) {
                 return;
@@ -5175,7 +5347,7 @@
             var question =
                 vm.room.currentQuestion;
 
-            var exerciseGuessRequest = isGuessWordMode() && !!question.exercise;
+            var checkCurrentQuestion = automatic || (isGuessWordMode() && !!question.exercise);
             var videoAnswerRequest = vm.room.videoSynchronized === true;
             var submittedVideoMatchGeneration = videoMatchGeneration;
             var submittedRoomCode = vm.room.code;
@@ -5188,7 +5360,7 @@
                         vm.room.status !== 'PLAYING' || !vm.room.giftDrop || vm.room.giftDrop.gameId !== submittedGiftGameId)) { return false; }
                 if (videoAnswerRequest && (submittedVideoMatchGeneration !== videoMatchGeneration || !vm.room ||
                         vm.room.code !== submittedRoomCode || vm.room.status !== 'PLAYING')) { return false; }
-                return !exerciseGuessRequest || videoAnswerRequest || (vm.room && vm.room.code === submittedRoomCode &&
+                return !checkCurrentQuestion || videoAnswerRequest || (vm.room && vm.room.code === submittedRoomCode &&
                     vm.room.status === 'PLAYING' && current && current.id === question.id && current.sequence === question.sequence);
             }
 
@@ -5207,7 +5379,7 @@
                         if (videoAnswerRequest && submittedLoginGeneration === battleLoginGeneration && !destroyed && vm.room && vm.room.code === submittedRoomCode &&
                                 submittedVideoMatchGeneration === videoMatchGeneration &&
                                 (vm.room.status === 'PLAYING' || vm.room.status === 'FINISHED')) {
-                            showVideoAnswerToast(result.correct === true, question.sequence);
+                            showVideoAnswerToast(result.correct === true, question.sequence, result);
                         }
                         if (!isCurrentAnswerRequest()) { return; }
                         if (
@@ -5238,9 +5410,10 @@
                         vm.lastAnswerCorrect =
                             result.correct ===
                             true;
+                        vm.lastAnswerPartial = result.findMistakesCorrect > 0 && result.correct !== true;
 
                         vm.lastAnswerMessage =
-                            (videoAnswerRequest && result.correct !== true ? 'SAI RỒI!' : result.message) ||
+                            (videoAnswerRequest && result.correct !== true && !result.findMistakesTotal ? 'SAI RỒI!' : result.message) ||
                             (
                                 result.correct
                                     ? 'CHÍNH XÁC!'
@@ -5357,13 +5530,13 @@
 
             if (
                 autoSubmitted &&
-                autoSubmittedGuessQuestionKey === questionKey
+                autoSubmittedQuestionKey === questionKey
             ) {
                 return;
             }
 
             if (autoSubmitted) {
-                autoSubmittedGuessQuestionKey = questionKey;
+                autoSubmittedQuestionKey = questionKey;
                 /*
                  * Khóa ngay tại máy học sinh để không gửi lặp khi timer vẫn
                  * tick ở 0 trong lúc request đang đi tới server.
@@ -5392,6 +5565,7 @@
                     if (!isCurrentGuessRequest()) { return; }
                     vm.answerLocked = true;
                     vm.lastAnswerCorrect = result.correct === true;
+                    vm.lastAnswerPartial = false;
                     vm.lastAnswerMessage =
                         (autoSubmitted ? 'ĐÃ TỰ ĐỘNG NỘP. ' : '') +
                         (
@@ -5469,11 +5643,10 @@
         }
 
 
-        function autoSubmitGuessWordAtTimeout() {
-            // Only Guess accepts timeout submissions in a server grace window.
-            if (isGuessWordMode() && vm.room && vm.room.currentQuestion && vm.room.currentQuestion.exercise &&
-                    vm.room.status === 'PLAYING' && vm.room.guessPhase === 'QUESTION') {
-                vm.submitExercise(true); return;
+        function autoSubmitAnswerAtTimeout() {
+            if (vm.room && vm.room.currentQuestion && vm.room.currentQuestion.exercise) {
+                if (!isGuessWordMode() || vm.room.guessPhase === 'QUESTION') { vm.submitExercise(true); }
+                return;
             }
             if (!isGuessWordMode() || !vm.room ||
                 vm.room.status !== 'PLAYING' ||
@@ -6771,6 +6944,8 @@
 
 
         function getSkillLabel(type) {
+            if (type === rottenEggSkill) { return 'NÉM TRỨNG THỐI'; }
+            if (type === 'REDISTRIBUTE_SCORE') { return 'CHIA ĐIỂM'; }
             if (type === 'FREEZE') {
                 return 'ĐÓNG BĂNG 3 GIÂY';
             }
@@ -6809,6 +6984,8 @@
 
 
         function getSkillIcon(type) {
+            if (type === rottenEggSkill) { return '🥚'; }
+            if (type === 'REDISTRIBUTE_SCORE') { return '⚖️'; }
             if (type === 'UNFREEZE') { return '🧊'; }
             if (type === 'FREEZE') {
                 return '❄️';
@@ -6932,6 +7109,7 @@
                 newestId = Math.max(newestId, eventId);
 
                 if (
+                    event.type !== rottenEggSkill &&
                     event.targetUsername === vm.currentUser.username &&
                     event.actorUsername !== vm.currentUser.username &&
                     (
@@ -7016,6 +7194,11 @@
                 event.targetUsername,
                 'người chơi khác'
             );
+
+            if (event.type === rottenEggSkill) { return actor + ' vừa ném trứng thối vào ' + target + '.'; }
+            if (event.type === 'REDISTRIBUTE_SCORE') {
+                return actor + ' vừa chuyển ' + formatScore(event.amount) + ' điểm từ nhóm đầu sang nhóm cuối.';
+            }
 
             if (event.type === 'FREEZE') {
                 return actor + ' vừa đóng băng ' + target + ' trong 3 giây.';
@@ -7442,6 +7625,7 @@
             if (vm.sessionLoginRequired) { return; }
             syncDragonBallCollection();
             syncDragonBallCelebration();
+            syncRottenEggModal();
             expirePasswordGuessView();
             if (lightningMusicActive !== hasGiftLightningMusic()) { syncBattleViewMusic(); }
             updateDemonDefenseView();
@@ -7514,7 +7698,7 @@
                  * tự nộp được server dành một khoảng đệm ngắn để tránh rớt
                  * câu trả lời đúng lúc đồng hồ vừa chuyển về 0.
                  */
-                autoSubmitGuessWordAtTimeout();
+                autoSubmitAnswerAtTimeout();
                 vm.answerLocked =
                     true;
             }
@@ -8622,6 +8806,20 @@
                     } else {
                         event.preventDefault();
                         if (giftModal && giftModal.focus) { giftModal.focus(); }
+                    }
+                }
+                return;
+            }
+            if (vm.rottenEggModalOpen) {
+                if (event.key === 'Tab' || event.keyCode === 9) {
+                    var targetModal = $window.document.getElementById('battle-target-skill-modal');
+                    var targets = targetModal && targetModal.querySelectorAll('button:not([disabled])');
+                    var activeTarget = $window.document.activeElement;
+                    if (!targets || !targets.length) { event.preventDefault(); }
+                    else if (!targetModal.contains(activeTarget) || activeTarget === targetModal ||
+                            activeTarget === (event.shiftKey ? targets[0] : targets[targets.length - 1])) {
+                        event.preventDefault();
+                        (event.shiftKey ? targets[targets.length - 1] : targets[0]).focus();
                     }
                 }
                 return;

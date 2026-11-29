@@ -986,14 +986,14 @@
             </header>
             <div class="battle-online-host-question-controls" ng-include="'question/views/battle_online_match_controls.html?matchControls=20261017_2'"></div>
             <div class="battle-online-host-question-body">
-                <battle-exercise-form exercise="vm.room.currentQuestion.exercise" answers="vm.exerciseAnswers"
+                <battle-exercise-form exercise="vm.room.currentQuestion.exercise" answers="vm.exerciseAnswers" find-mistakes-editor="vm.findMistakesEditor"
                                       disabled="vm.exerciseInputDisabled()" on-answer="vm.submitExercise(false)"></battle-exercise-form>
                 <button type="button" class="btn btn-primary" ng-if="!vm.isSpectator() && vm.room.currentQuestion.exercise.answerMode !== 'SINGLE'"
                         ng-click="vm.submitExercise(false)" ng-disabled="vm.exerciseInputDisabled()">{{vm.answerLocked ? 'ĐÃ NỘP' : 'NỘP ĐÁP ÁN'}}</button>
                 <section class="battle-online-classic-review" ng-if="vm.room.classicAnswerRevealed" role="status"><small>✓ ĐÁP ÁN ĐÚNG</small><strong>{{vm.room.classicCorrectAnswer}}</strong></section>
             </div>
             <footer class="battle-online-video-review-actions">
-                <span>{{!vm.isClassicAuto() ? 'Hết giờ sẽ hiện đáp án. Giáo viên bấm Next câu để tiếp tục video.' : 'Video tự tiếp tục khi tất cả học sinh đã nộp hoặc hết giờ.'}}</span>
+                <span>{{!vm.isClassicAuto() ? 'Đáp án hiện khi tất cả học sinh đã nộp hoặc hết giờ. Giáo viên bấm Next câu để tiếp tục video.' : 'Video tự tiếp tục khi tất cả học sinh đã nộp hoặc hết giờ.'}}</span>
                 <button type="button" class="btn btn-default" ng-click="vm.openHostVideoAnswers()">Xem trả lời</button>
                 <button type="button" class="btn btn-primary" ng-if="!vm.isClassicAuto()" ng-disabled="vm.matchControlBusy || !vm.room.classicAnswerRevealed" ng-click="vm.nextClassicQuestion()">Next câu</button>
             </footer>
@@ -1041,8 +1041,8 @@
     </div>
     <ng-include ng-if="vm.room.status === 'FINISHED' && vm.hostVideoAnswersOpen" src="'question/views/battle_online_video_answers.html?videoAnswers=20261019_1'"></ng-include>
     <div class="battle-online-video-answer-toast" ng-if="vm.videoAnswerToast" role="status" aria-live="polite" aria-atomic="true"
-         ng-class="vm.videoAnswerToast.correct ? 'is-correct' : 'is-incorrect'">
-        <span aria-hidden="true">{{vm.videoAnswerToast.correct ? '✓' : '✕'}}</span> {{vm.videoAnswerToast.label}}
+         ng-class="vm.videoAnswerToast.partial ? 'is-partial' : (vm.videoAnswerToast.correct ? 'is-correct' : 'is-incorrect')">
+        <span aria-hidden="true" ng-if="!vm.videoAnswerToast.partial">{{vm.videoAnswerToast.correct ? '✓' : '✕'}}</span> {{vm.videoAnswerToast.label}}
     </div>
     <ng-include ng-if="vm.room && vm.room.status === 'PLAYING' && vm.isLumNgayMode() && vm.isHost()"
                 src="vm.eggHostTemplate"></ng-include>
@@ -1069,6 +1069,21 @@
             <strong>👼 QUYỀN TRƯỢNG THIÊN SỨ!</strong>
             <small>{{vm.getDemonPlayerName(vm.getMyDemonTeam().holyUsername)}} giáng 50 máu quỷ</small>
         </div>
+    </div>
+
+    <div class="battle-rotten-splat" ng-repeat="splat in vm.activeRottenEggSplats() track by splat.id" aria-hidden="true">
+        <div class="battle-rotten-splat-art">
+            <span class="battle-rotten-stain"></span>
+            <span class="battle-rotten-shell is-left"></span>
+            <span class="battle-rotten-shell is-right"></span>
+            <span class="battle-rotten-fume is-first"></span>
+            <span class="battle-rotten-fume is-second"></span>
+            <span class="battle-rotten-fume is-third"></span>
+            <span class="battle-rotten-fly is-first"></span>
+            <span class="battle-rotten-fly is-second"></span>
+            <span class="battle-rotten-fly is-third"></span>
+        </div>
+        <span class="battle-rotten-splat-progress">Còn {{splat.correctAnswersRemaining}} câu đúng để hết trứng</span>
     </div>
 
     <div class="battle-online-game-layout"
@@ -1395,10 +1410,16 @@
 
 
             <section class="battle-online-exercise" ng-if="vm.room.currentQuestion.exercise && !(vm.isHost() && vm.room.videoSynchronized)" ng-show="vm.videoQuestionOpen()">
+                <p ng-if="vm.room.findMistakesRace" class="battle-exercise-race-progress" role="status"><strong>{{vm.room.findMistakesFinished}} / {{vm.room.findMistakesPlayers}}</strong> học sinh đã sửa đúng hết</p>
+                <div ng-if="vm.room.findMistakesRace && vm.room.findMistakesRank > 0" class="alert alert-success" role="status">
+                    <strong>Bạn đã hoàn thành hạng {{vm.room.findMistakesRank}}.</strong>
+                    <span ng-if="vm.room.findMistakesEggMinimum > 0"> Trứng của bạn từ {{vm.room.findMistakesEggMinimum}} điểm.</span>
+                    <span> Hãy chờ những học sinh còn lại hoặc đến khi hết giờ.</span>
+                </div>
                 <div ng-if="vm.room.currentQuestion.skillType && vm.room.settings.skillsEnabled !== false">⚡ {{vm.getSkillLabel(vm.room.currentQuestion.skillType)}}</div>
                 <div ng-if="vm.room.currentQuestion.scoreMultiplier > 1">✨ LƯỢT MAY MẮN ×{{vm.room.currentQuestion.scoreMultiplier}} ĐIỂM</div>
-                <battle-exercise-form exercise="vm.room.currentQuestion.exercise" answers="vm.exerciseAnswers" disabled="!vm.isClassicHostPreview() && vm.exerciseInputDisabled()" on-answer="!vm.isClassicHostPreview() && vm.submitExercise(false)"></battle-exercise-form>
-                <button type="button" class="btn btn-primary" ng-if="!vm.isClassicHostPreview() && vm.room.currentQuestion.exercise.answerMode !== 'SINGLE'" ng-click="vm.submitExercise(false)" ng-disabled="vm.exerciseInputDisabled()">{{vm.answerLocked ? 'ĐÃ NỘP' : 'NỘP ĐÁP ÁN'}}</button>
+                <battle-exercise-form ng-if="!vm.room.findMistakesRank" exercise="vm.room.currentQuestion.exercise" answers="vm.exerciseAnswers" find-mistakes-editor="vm.findMistakesEditor" disabled="!vm.isClassicHostPreview() && vm.exerciseInputDisabled()" on-answer="!vm.isClassicHostPreview() && vm.submitExercise(false)"></battle-exercise-form>
+                <button type="button" class="btn btn-primary" ng-if="!vm.isClassicHostPreview() && !vm.room.findMistakesRank && (!vm.room.findMistakesRace || !vm.isSpectator()) && vm.room.currentQuestion.exercise.answerMode !== 'SINGLE'" ng-click="vm.submitExercise(false)" ng-disabled="vm.exerciseInputDisabled()">{{vm.answerLocked ? 'ĐÃ NỘP' : 'NỘP ĐÁP ÁN'}}</button>
                 <div class="battle-online-guess-host-actions"
                      ng-if="vm.isGuessWordMode() && vm.isHost() && vm.room.settings.guessAdvanceMode === 'HOST_CONTROL' && vm.room.guessPhase === 'WAITING_HOST'">
                     <button type="button" class="is-reveal" ng-if="!vm.room.guessAnswerRevealed" ng-disabled="vm.revealingGuessAnswer" ng-click="vm.revealGuessAnswer()">💡 HIỆN ĐÁP ÁN ĐÚNG</button>
@@ -1426,7 +1447,7 @@
                         class="battle-online-answer-btn answer-{{$index}}"
                         ng-class="{'is-selected': vm.isClassicHostPreview() && vm.classicPreviewAnswerKey === option.key}"
                         ng-attr-aria-pressed="{{vm.isClassicHostPreview() ? vm.classicPreviewAnswerKey === option.key : undefined}}"
-                        ng-disabled="!vm.isClassicHostPreview() && (vm.answerLocked || vm.claimingGift || vm.giftModalOpen || vm.countdown <= 0 || vm.isMeFrozen() || vm.isWrongAnswerPenaltyActive() || vm.room.pendingSkillType || vm.room.passwordSelectionRequired || vm.room.pendingPasswordGuessTargetUsername || vm.isDemonPlayerEliminated())"
+                        ng-disabled="!vm.isClassicHostPreview() && (vm.answerLocked || vm.claimingGift || vm.giftModalOpen || vm.rottenEggModalOpen || vm.countdown <= 0 || vm.isMeFrozen() || vm.isWrongAnswerPenaltyActive() || vm.room.pendingSkillType || vm.room.passwordSelectionRequired || vm.room.pendingPasswordGuessTargetUsername || vm.isDemonPlayerEliminated())"
                         ng-click="vm.isClassicHostPreview() ? vm.selectClassicPreview(option) : vm.answer(option)">
 
                     <span class="battle-online-answer-key">
@@ -1451,6 +1472,11 @@
                 <small>✓ ĐÁP ÁN ĐÚNG</small><strong>{{vm.room.classicCorrectAnswer}}</strong>
             </section>
 
+            <div class="battle-rotten-count" ng-if="vm.showRottenEggThrow()">
+                <img ng-src="{{vm.getGiftRewardImage(-1)}}" alt="" draggable="false">
+                Trứng thối <b>{{vm.me().rottenEggCount}}/{{vm.rottenEggThrowCost}}</b>
+            </div>
+
             <div class="battle-online-gift-slot"
                  ng-if="vm.isLumNgayMode() && !vm.room.giftOpening && !vm.room.videoSynchronized && vm.room.giftCredits > 0">
                 <button type="button" class="battle-online-gift-open"
@@ -1460,23 +1486,16 @@
             <div class="battle-online-guess-feedback-slot"
                  ng-if="vm.isGuessWordMode() && !vm.room.videoSynchronized">
                 <div class="battle-online-feedback"
-                     ng-class="vm.lastAnswerCorrect === true ? 'is-correct' : 'is-wrong'"
+                     ng-class="vm.lastAnswerPartial ? 'is-partial' : (vm.lastAnswerCorrect === true ? 'is-correct' : 'is-wrong')"
                      ng-if="vm.lastAnswerCorrect !== null">
-                    {{vm.lastAnswerCorrect === true ? '✅' : '❌'}} {{vm.lastAnswerMessage}}
+                    <span ng-if="!vm.lastAnswerPartial">{{vm.lastAnswerCorrect === true ? '✅' : '❌'}}</span> {{vm.lastAnswerMessage}}
                 </div>
             </div>
 
-            <div class="battle-online-feedback is-correct"
-                 ng-if="!vm.room.videoSynchronized && (!vm.isGuessWordMode() || vm.room.currentQuestion.exercise) && vm.lastAnswerCorrect === true">
-
-                ✅ {{vm.lastAnswerMessage}}
-            </div>
-
-
-            <div class="battle-online-feedback is-wrong"
-                 ng-if="!vm.room.videoSynchronized && (!vm.isGuessWordMode() || vm.room.currentQuestion.exercise) && vm.lastAnswerCorrect === false">
-
-                ❌ {{vm.lastAnswerMessage}}
+            <div class="battle-online-feedback"
+                 ng-if="!vm.room.videoSynchronized && !vm.isGuessWordMode() && vm.lastAnswerCorrect !== null"
+                 ng-class="vm.lastAnswerPartial ? 'is-partial' : (vm.lastAnswerCorrect ? 'is-correct' : 'is-wrong')">
+                <span ng-if="!vm.lastAnswerPartial">{{vm.lastAnswerCorrect ? '✅' : '❌'}}</span> {{vm.lastAnswerMessage}}
             </div>
 
 
@@ -2032,7 +2051,7 @@
     </div>
 
     <div class="battle-online-gift-modal-backdrop"
-         ng-if="vm.giftModalOpen && vm.room && vm.room.status === 'PLAYING'"
+         ng-if="vm.giftModalOpen && vm.room && (vm.room.status === 'PLAYING' || (vm.room.findMistakesRace && vm.room.status === 'FINISHED' && vm.lastGiftReward))"
          ng-click="vm.dismissGiftReward()">
         <section id="battle-gift-modal" class="battle-online-gift-modal" role="dialog" aria-modal="true"
                  aria-labelledby="battle-gift-modal-title" tabindex="-1" ng-class="{'is-revealed': vm.lastGiftReward, 'is-rotten': vm.lastGiftReward.level === -1}">
@@ -2052,7 +2071,8 @@
                 🔮 +{{vm.room.giftDrop.dragonBallBoostStars}} điểm % tỉ lệ ra {{vm.room.giftDrop.dragonBallBoostPetLabel || 'pet điểm cao nhất'}} · {{vm.giftDragonBallBoostSeconds()}}s
             </div>
             <div class="battle-online-gift-modal-stage" ng-if="!vm.lastGiftReward">
-                <p class="battle-online-gift-modal-hint" ng-if="vm.room.giftOpening && vm.room.giftCredits > 0">Bạn có {{vm.room.giftCredits}} lượt. Hệ thống đưa thêm 3 quả để lựa chọn; bạn chỉ bóc đúng số lượt đã kiếm được.</p>
+                <p class="battle-online-gift-modal-hint" ng-if="vm.room.findMistakesRace && vm.room.giftCredits > 0">Bạn được bóc 1 quả.<span ng-if="vm.room.findMistakesEggMinimum > 0"> Hạng {{vm.room.findMistakesRank}} được đảm bảo trứng từ {{vm.room.findMistakesEggMinimum}} điểm.</span></p>
+                <p class="battle-online-gift-modal-hint" ng-if="!vm.room.findMistakesRace && vm.room.giftOpening && vm.room.giftCredits > 0">Bạn có {{vm.room.giftCredits}} lượt. Hệ thống đưa thêm 3 quả để lựa chọn; bạn chỉ bóc đúng số lượt đã kiếm được.</p>
                 <p class="battle-online-gift-modal-hint" ng-if="vm.room.giftOpening && vm.room.giftCredits <= 0">Đã dùng hết lượt. Đang chờ những người chơi còn lại…</p>
                 <p class="battle-online-gift-modal-hint" ng-if="!vm.room.giftOpening">Chọn 1 trong 3 quả trứng. Bóc xong bạn sẽ tiếp tục trả lời câu kế tiếp.</p>
                 <div class="battle-online-gift-host-controls" ng-if="vm.isHost() && vm.room.giftOpening">
@@ -2078,9 +2098,11 @@
                 <span ng-if="vm.lastGiftReward.level >= 0 && (vm.lastGiftReward.level < 1001 || vm.lastGiftReward.level > 1007)">Level {{vm.lastGiftReward.level}}</span>
                 <b class="battle-online-gift-points" ng-if="!vm.lastGiftReward.skillType && vm.lastGiftReward.level !== -4">+{{vm.lastGiftReward.points}} ĐIỂM</b>
                 <b class="battle-online-gift-points" ng-if="vm.lastGiftReward.level === -4">CẢ PHÒNG ĐƯỢC HƯỞNG TRONG 30 GIÂY</b>
-                <b class="battle-online-gift-skill-label" ng-if="vm.lastGiftReward.skillType">NHẬN SKILL {{vm.getSkillIcon(vm.lastGiftReward.skillType)}}</b>
+                <b class="battle-online-gift-skill-label" ng-if="vm.lastGiftReward.skillType === 'REDISTRIBUTE_SCORE'">ĐÃ CHUYỂN {{vm.formatScore(vm.lastGiftReward.redistributedPoints)}} ĐIỂM</b>
+                <b class="battle-online-gift-skill-label" ng-if="vm.lastGiftReward.skillType && vm.lastGiftReward.skillType !== 'REDISTRIBUTE_SCORE'">NHẬN SKILL {{vm.getSkillIcon(vm.lastGiftReward.skillType)}}</b>
                 <p ng-if="vm.lastGiftReward.level === -3">Mũ Perry bảo vệ bạn khỏi trứng thối trong 15 giây. Nhặt thêm mũ sẽ reset về 15 giây, không cộng dồn.</p>
-                <p ng-if="vm.lastGiftReward.level !== -4">Điểm đã được cộng cho bạn.</p>
+                <p ng-if="vm.lastGiftReward.skillType === 'REDISTRIBUTE_SCORE'">Điểm của nhóm dẫn đầu đã được chia cho nhóm cuối bảng.</p>
+                <p ng-if="vm.lastGiftReward.level !== -4 && vm.lastGiftReward.skillType !== 'REDISTRIBUTE_SCORE'">Điểm đã được cộng cho bạn.</p>
                 <button type="button" class="battle-online-gift-continue" ng-click="$event.stopPropagation(); vm.dismissGiftReward()">{{vm.room.giftOpening ? (vm.room.giftCredits > 0 ? 'BÓC TIẾP →' : 'ĐÃ BÓC XONG') : 'TIẾP TỤC →'}}</button>
             </div>
             <div class="battle-dragon-gift-collection" ng-include="vm.dragonBallCollectionTemplate"></div>
@@ -2242,24 +2264,26 @@
     </div>
 
     <div class="battle-online-skill-modal-backdrop"
-         ng-if="vm.skillTargetModalOpen && !vm.giftModalOpen && vm.room && vm.room.settings.skillsEnabled !== false && vm.room.pendingSkillType">
+         ng-if="vm.rottenEggModalOpen || (vm.skillTargetModalOpen && !vm.giftModalOpen && vm.room && vm.room.settings.skillsEnabled !== false && vm.room.pendingSkillType)">
 
-        <section class="battle-online-skill-modal"
-                 role="dialog"
-                 aria-modal="true"
-                 aria-label="Chọn người chơi để sử dụng skill">
+        <section id="battle-target-skill-modal" class="battle-online-skill-modal"
+                 role="dialog" aria-modal="true" aria-labelledby="battle-target-skill-title" tabindex="-1">
 
             <div class="battle-online-skill-modal-header">
-                <span>{{vm.getSkillIcon(vm.room.pendingSkillType)}}</span>
+                <span>{{vm.rottenEggModalOpen ? '🥚' : vm.getSkillIcon(vm.room.pendingSkillType)}}</span>
 
                 <div>
                     <small>BẠN VỪA NHẬN SKILL</small>
-                    <h2>{{vm.getSkillLabel(vm.room.pendingSkillType)}}</h2>
+                    <h2 id="battle-target-skill-title">{{vm.rottenEggModalOpen ? 'NÉM TRỨNG THỐI' : vm.getSkillLabel(vm.room.pendingSkillType)}}</h2>
                 </div>
             </div>
 
             <div class="battle-online-skill-modal-body">
-                <div class="battle-online-skill-modal-guide">
+                <div class="battle-online-skill-modal-guide" ng-if="vm.rottenEggModalOpen">
+                    <strong>Chọn một người chơi để ném</strong>
+                    <p>Chọn 1 trong tối đa 4 đối thủ được random bên dưới. Mỗi lượt ném dùng {{vm.rottenEggThrowCost}} trứng thối.</p>
+                </div>
+                <div class="battle-online-skill-modal-guide" ng-if="!vm.rottenEggModalOpen">
                     <strong>
                         🎯 {{vm.room.pendingSkillType === 'MONEY_BEG'
                             ? 'Chọn người để xin tí tiền'
@@ -2274,14 +2298,14 @@
                 </div>
 
                 <div class="battle-online-skill-target-list"
-                     ng-if="vm.availableSkillTargets.length">
+                     ng-if="vm.rottenEggModalOpen || vm.availableSkillTargets.length">
 
                     <button type="button"
                             class="battle-online-skill-target-card"
-                            ng-repeat="player in vm.availableSkillTargets track by player.username"
+                            ng-repeat="player in (vm.rottenEggModalOpen ? vm.rottenEggTargets : vm.availableSkillTargets) track by player.username"
                             ng-class="vm.getPlayerClass(player)"
-                            ng-disabled="vm.usingSkill || !player.connected"
-                            ng-click="vm.useSkill(player)">
+                            ng-disabled="(vm.rottenEggModalOpen ? vm.throwingRottenEgg : vm.usingSkill) || !player.connected"
+                            ng-click="vm.rottenEggModalOpen ? vm.throwRottenEgg(player) : vm.useSkill(player)">
 
                         <span class="battle-online-skill-target-rank">
                             #{{player.rank}}
@@ -2297,13 +2321,13 @@
                         </span>
 
                         <span class="battle-online-skill-target-shoot">
-                            {{vm.room.pendingSkillType === 'MONEY_BEG' ? 'CHỌN' : 'BẮN'}}
+                            {{vm.rottenEggModalOpen ? 'NÉM' : (vm.room.pendingSkillType === 'MONEY_BEG' ? 'CHỌN' : 'BẮN')}}
                         </span>
                     </button>
                 </div>
 
                 <div class="battle-online-skill-target-loading"
-                     ng-if="!vm.availableSkillTargets.length">
+                     ng-if="!vm.rottenEggModalOpen && !vm.availableSkillTargets.length">
                     ⏳ Đang lấy danh sách mục tiêu...
                 </div>
 
@@ -2867,6 +2891,69 @@
     .battle-exercise-search { display:flex; align-items:center; gap:8px; margin:12px 0; }
     .battle-online-gift-open,.battle-online-gift-continue { border:0; border-radius:14px; padding:12px 20px; color:#fff; background:linear-gradient(135deg,#8654ef,#5864ee); font-weight:900; }
     .battle-online-gift-open { margin-left:10px; }
+    .battle-rotten-count { display:inline-flex; align-items:center; gap:5px; margin:12px 0 6px; font-size:13px; font-weight:750; }
+    .battle-rotten-count img { width:27px; height:27px; object-fit:contain; }
+    .battle-rotten-splat, .battle-rotten-splat * { pointer-events:none; }
+    .battle-rotten-splat { position:fixed; inset:0; z-index:1280; display:grid; place-items:center; overflow:hidden; }
+    .battle-rotten-splat-progress {
+        position:absolute; bottom:max(16px, env(safe-area-inset-bottom)); max-width:90%;
+        padding:7px 12px; border-radius:18px; background:#293912e6; color:#f1f7d9;
+        font-size:13px; font-weight:750; text-align:center;
+    }
+    .battle-rotten-splat-art {
+        position:relative; width:min(89vw, 780px); height:min(63vh, 500px);
+        animation:battle-rotten-impact .24s cubic-bezier(.2,.75,.3,1.25) both;
+    }
+    .battle-rotten-stain {
+        position:absolute; inset:5% 0; opacity:.69; transform:rotate(-9deg);
+        background:radial-gradient(ellipse at 45% 44%, #c4b62b 0 15%, #8b981c 31%, #687719 55%, #455c16 83%);
+        clip-path:polygon(2% 33%, 16% 35%, 23% 31%, 10% 9%, 34% 25%, 39% 18%, 41% 0%, 48% 20%, 57% 24%, 73% 6%, 69% 31%, 85% 25%, 95% 31%, 78% 43%, 100% 52%, 79% 56%, 86% 66%, 94% 89%, 72% 72%, 65% 76%, 63% 99%, 56% 79%, 46% 77%, 39% 91%, 34% 72%, 24% 77%, 11% 96%, 16% 72%, 7% 66%, 22% 55%, 0% 48%, 14% 42%);
+    }
+    .battle-rotten-splat-art::before {
+        content:""; position:absolute; inset:0; opacity:.7;
+        background:radial-gradient(ellipse 18px 10px at 8% 26%, #7a8c22 75%, transparent 80%),
+            radial-gradient(ellipse 13px 19px at 85% 17%, #a9ab3b 75%, transparent 80%),
+            radial-gradient(ellipse 15px 11px at 91% 65%, #62701b 75%, transparent 80%),
+            radial-gradient(ellipse 10px 16px at 22% 84%, #7a8c22 75%, transparent 80%),
+            radial-gradient(ellipse 7px 6px at 3% 60%, #667e17 75%, transparent 80%);
+    }
+    .battle-rotten-shell {
+        position:absolute; width:19%; height:22%; opacity:.82;
+        background:radial-gradient(ellipse at 60% 20%, #ddd8aa 6%, #a19b72 62%, #716951 100%);
+        border-radius:20% 30% 70% 65%;
+        clip-path:polygon(0 24%, 15% 10%, 28% 31%, 47% 3%, 62% 33%, 78% 14%, 100% 29%, 91% 68%, 69% 99%, 29% 100%, 9% 71%);
+    }
+    .battle-rotten-shell.is-left { top:55%; left:25%; transform:rotate(30deg); }
+    .battle-rotten-shell.is-right { top:36%; right:22%; transform:rotate(-146deg) scale(.85); }
+    .battle-rotten-fume {
+        position:absolute; top:16%; width:8%; height:27%; opacity:.64; border-left:8px solid #b8d376;
+        border-radius:50%; filter:blur(1.5px);
+        animation:battle-rotten-stink 2s infinite ease-out;
+    }
+    .battle-rotten-fume.is-first { left:38%; }
+    .battle-rotten-fume.is-second { left:48%; animation-delay:-.65s; }
+    .battle-rotten-fume.is-third { left:58%; animation-delay:-1.3s; }
+    .battle-rotten-fly {
+        position:absolute; width:22px; height:26px; opacity:.9;
+        background:radial-gradient(ellipse at 50% 64%, #181a10 0 26%, transparent 28%),
+            radial-gradient(ellipse at 25% 43%, #f4f8df 0 22%, transparent 24%),
+            radial-gradient(ellipse at 75% 43%, #f4f8df 0 22%, transparent 24%);
+        animation:battle-rotten-buzz 1.05s infinite linear; filter:drop-shadow(1px 1px 2px #20230c99);
+    }
+    .battle-rotten-fly.is-first { top:27%; left:30%; }
+    .battle-rotten-fly.is-second { top:33%; right:25%; animation-delay:-.38s; }
+    .battle-rotten-fly.is-third { top:66%; left:48%; animation-delay:-.7s; }
+    @keyframes battle-rotten-impact { from { transform:scale(.46); opacity:.2; } to { transform:scale(1); opacity:1; } }
+    @keyframes battle-rotten-stink { from { transform:translateY(38%) rotate(-15deg) scale(.8); opacity:.68; } to { transform:translateY(-55%) rotate(21deg) scale(1.15); opacity:.16; } }
+    @keyframes battle-rotten-buzz {
+        0%, 100% { transform:translate(-4px, 0) rotate(-28deg); }
+        27% { transform:translate(32px, -19px) rotate(38deg); }
+        55% { transform:translate(19px, 16px) rotate(150deg); }
+        80% { transform:translate(-21px, 14px) rotate(220deg); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+        .battle-rotten-splat-art, .battle-rotten-fume, .battle-rotten-fly { animation:none; }
+    }
     body.battle-gift-modal-open { overflow:hidden; }
     .battle-online-gift-modal-backdrop { position:fixed; inset:0; z-index:1250; display:flex; align-items:center; justify-content:center; background:rgba(19,12,47,.8); backdrop-filter:blur(6px); }
     .battle-online-gift-modal { width:96vw; height:94vh; height:94dvh; display:flex; flex-direction:column; padding:clamp(18px,3vw,42px); border:2px solid #c7b5ff; border-radius:26px; background:radial-gradient(ellipse at top,#fff4df,#faf6ff 48%,#edf8ff); box-shadow:0 24px 100px #09032380; overflow:hidden; color:#3c315e; }
@@ -3366,6 +3453,8 @@
         font-size: 16px; font-weight: 700; pointer-events: none;
     }
     .battle-online-video-answer-toast.is-correct { color: #146c48; background: #e8fbef; border-color: #a8dfbd; }
+    .battle-online-video-answer-toast.is-partial,
+    .battle-online-feedback.is-partial { color: #77521b; background: #fff5dc; border-color: #e6c791; }
     .battle-online-video-answer-toast.is-incorrect { color: #a32e35; background: #fff0f0; border-color: #efb5b8; }
     @media (max-width: 600px) {
         .battle-online-host-question-header { gap: 10px; padding: 12px; }

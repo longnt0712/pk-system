@@ -1,0 +1,91 @@
+.find-mistakes-builder > label,
+.find-mistakes-builder textarea,
+.find-mistakes-option > label,
+.find-mistakes-correction > label {
+    display: block;
+    width: 100%;
+}
+
+.find-mistakes-option {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid #dce2e9;
+    border-radius: 6px;
+}
+
+.find-mistakes-exercise { position: relative; margin: 10px 0 24px; }
+.find-mistakes-anchor { display: block; }
+.find-mistakes-progress { font-weight: 600; }
+
+.find-mistakes-passage {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 2.1;
+}
+
+.find-mistakes-word {
+    display: inline;
+    max-width: 100%;
+    padding: 3px 5px;
+    border: 1px solid #a4afc4;
+    border-radius: 5px;
+    background: #f5f7fb;
+    color: #233954;
+    font: inherit;
+    line-height: 1.4;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.find-mistakes-word:disabled { cursor: default; }
+.find-mistakes-word:hover:not(:disabled),
+.find-mistakes-word.is-active { background: #dcf4f8; border-color: #00758a; }
+.find-mistakes-word.is-saved {
+    background: #d9efff;
+    border-color: #3b7aaf;
+    color: #153c60;
+    font-weight: 700;
+}
+
+.find-mistakes-correction {
+    --correction-surface: #fff;
+    --correction-border: #a4afc4;
+    position: absolute;
+    z-index: 20;
+    visibility: hidden;
+    display: block;
+    box-sizing: border-box;
+    width: min(320px, 100%);
+    padding: 12px;
+    border: 1px solid var(--correction-border);
+    border-radius: 3px;
+    background: var(--correction-surface);
+    box-shadow: 0 8px 22px rgba(28, 46, 76, .16);
+    overflow-wrap: anywhere;
+}
+
+.find-mistakes-correction.is-positioned { visibility: visible; }
+
+.find-mistakes-correction::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: var(--correction-tip, 50%);
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border-top: 1px solid var(--correction-border);
+    border-left: 1px solid var(--correction-border);
+    background: var(--correction-surface);
+    transform: translateX(-50%) rotate(45deg);
+    pointer-events: none;
+}
+
+.idp-contrast-white-black .find-mistakes-correction,
+.idp-contrast-yellow-black .find-mistakes-correction {
+    --correction-surface: #181818;
+    --correction-border: #a4afc4;
+}
+
+.find-mistakes-correction textarea { box-sizing: border-box; width: 100%; margin-top: 6px; resize: vertical; }
+.find-mistakes-actions { display: flex; flex-wrap: wrap; gap: 6px; }

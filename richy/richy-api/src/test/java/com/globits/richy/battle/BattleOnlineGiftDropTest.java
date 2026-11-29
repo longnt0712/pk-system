@@ -39,6 +39,31 @@ public class BattleOnlineGiftDropTest {
     }
     @After public void cleanup() { service.destroy(); }
     private BattleOnlineGiftClaimDto request(String id) { BattleOnlineGiftClaimDto d=new BattleOnlineGiftClaimDto(); d.setGiftId(id); return d; }
+    @Test public void redistributionEggTransfersBetweenTeamsWithoutOpeningATargetModal() {
+        set(room, "giftOpening", false);
+        Object settings = get(room, "settings");
+        set(settings, "skillsEnabled", true);
+        set(settings, "teamCount", 2);
+        set(alice, "teamNumber", 1); set(bob, "teamNumber", 2);
+        set(alice, "score", 120D); set(bob, "score", 10D);
+        set(host, "score", 1000D);
+        set(alice, "giftCredits", 1);
+        final int[] ticket = {0};
+        pool = new GiftDropGame(10, new Random() {
+            @Override public int nextInt(int bound) { return ticket[0]; }
+        }, Arrays.asList("FREEZE", BattleScoreRedistribution.SKILL_TYPE));
+        set(room, "giftDrop", pool);
+        int[] weights = ReflectionTestUtils.invokeMethod(pool, "weightsForEffects", false, false, 0, System.currentTimeMillis());
+        ticket[0] = weights[0];
+        BattleOnlineGiftClaimResultDto result = service.claimGift("GIFTS1", "alice", request(pool.snapshot("alice").gifts.get(0).id));
+        assertEquals(BattleScoreRedistribution.SKILL_TYPE, result.getSkillType());
+        assertEquals(6, result.getRedistributedPoints());
+        assertNull(result.getRoom().getPendingSkillType());
+        assertEquals(114D, (Double) get(alice, "score"), 0D);
+        assertEquals(16D, (Double) get(bob, "score"), 0D);
+        assertEquals(1000D, (Double) get(host, "score"), 0D);
+        assertEquals(BattleScoreRedistribution.SKILL_TYPE, result.getRoom().getRecentEvents().get(0).getType());
+    }
     private int firstHatTicket() {
         GiftDropGame probability = new GiftDropGame(10,new Random(1));
         int[] weights = ReflectionTestUtils.invokeMethod(probability,"weightsForEffects",false,false,0,System.currentTimeMillis());
@@ -56,9 +81,137 @@ public class BattleOnlineGiftDropTest {
         try { service.claimGift("GIFTS1",username,request(id)); fail("Claim must be rejected"); } catch(BattleOnlineException expected) {}
     }
     private BattleOnlineAnswerDto answerRequest() throws Exception {
-        Object q=state("QuestionState"); set(q,"id",7L); set(q,"question","hello"); set(q,"correctKey","A"); set(q,"correctText","xin chào");
-        set(alice,"currentQuestion",q); set(alice,"currentQuestionSequence",1L);
-        BattleOnlineAnswerDto d=new BattleOnlineAnswerDto(); d.setQuestionId(7L); d.setQuestionSequence(1L); d.setAnswerKey("A"); return d;
+        return answerRequest(alice, 1L, "A");
+    }
+
+    private BattleOnlineRoomDto startFindMistakesRace(String... additionalPlayers) throws Exception {
+        set(room, "status", "LOBBY");
+        @SuppressWarnings("unchecked") Map<String, Object> players = (Map<String, Object>) get(room, "players");
+        for (String username : additionalPlayers) { players.put(username, player(username)); }
+        BattleExerciseQuestionsTest.prepareRoomWithExercise(service, room, BattleExerciseQuestionsTest.findMistakesTest());
+        List<Long> ids = Collections.singletonList(100L);
+        Constructor<BattleExercisePreload.Plan> constructor = BattleExercisePreload.Plan.class
+                .getDeclaredConstructor(Long.class, Map.class, List.class, List.class);
+        constructor.setAccessible(true);
+        set(room, "exerciseQuestionPlan", constructor.newInstance(null, Collections.emptyMap(), Collections.emptyList(), ids));
+        BattleOnlineRoomSettingsDto settings = new BattleOnlineRoomSettingsDto();
+        settings.setQuestionSource("COMPREHENSIVE");
+        settings.setExerciseTestIds(ids);
+        settings.setMode("CLASSIC");
+        settings.setCountdownMinutes(2);
+        assertEquals("LUM_NGAY", service.updateSettings("GIFTS1", "host", settings).getSettings().getMode());
+        return service.startMatch("GIFTS1", "host");
+    }
+
+    private BattleOnlineAnswerResultDto submitFindMistakes(String username, boolean complete) {
+        return submitFindMistakes(username, complete, false);
+    }
+
+    private BattleOnlineAnswerResultDto submitFindMistakes(String username, boolean complete, boolean autoSubmitted) {
+        BattleOnlineQuestionDto question = service.getRoom("GIFTS1", username).getCurrentQuestion();
+        BattleOnlineAnswerDto answer = new BattleOnlineAnswerDto();
+        answer.setQuestionId(question.getId());
+        answer.setQuestionSequence(question.getSequence());
+        answer.setAutoSubmitted(autoSubmitted);
+        Map<String, List<String>> values = new LinkedHashMap<>();
+        values.put("103", Collections.singletonList("2|went"));
+        if (complete) {
+            values.put("104", Collections.singletonList("3|bought"));
+            values.put("105", Collections.singletonList("4|two loaves of bread"));
+            values.put("106", Collections.singletonList("5|ran into"));
+        }
+        answer.setExerciseAnswers(values);
+        return service.answer("GIFTS1", username, answer);
+    }
+
+    @Test public void theRaceRanksCompleteSubmissionsAndOpensOneEggPerPlayerTogether() throws Exception {
+        BattleOnlineRoomDto started = startFindMistakesRace("carol", "dave");
+        assertTrue(started.isFindMistakesRace());
+        assertFalse(started.isVideoSynchronized());
+        assertEquals(4, started.getCurrentQuestion().getExercise().items.size());
+        assertEquals(4, started.getFindMistakesPlayers());
+        assertTrue(started.getMatchEndsAt() - started.getServerTime() > 110000L);
+        rejected("alice", "anything");
+        assertFalse(submitFindMistakes("bob", false).isCorrect());
+        assertEquals(Integer.valueOf(0), service.getRoom("GIFTS1", "bob").getFindMistakesRank());
+
+        String[] participants = {"alice", "bob", "carol", "dave"};
+        int[] floors = {40, 30, 10, 0};
+        for (int i = 0; i < participants.length; i++) {
+            BattleOnlineAnswerResultDto finished = submitFindMistakes(participants[i], true);
+            assertTrue(finished.isCorrect());
+            assertEquals(Integer.valueOf(i + 1), finished.getRoom().getFindMistakesRank());
+            assertEquals(floors[i], finished.getRoom().getFindMistakesEggMinimum());
+            assertEquals(i == participants.length - 1, finished.getRoom().isGiftOpening());
+        }
+        for (int i = 0; i < participants.length; i++) {
+            BattleOnlineRoomDto opening = service.getRoom("GIFTS1", participants[i]);
+            assertEquals(Integer.valueOf(1), opening.getGiftCredits());
+            assertNull(opening.getCurrentQuestion());
+            BattleOnlineGiftClaimResultDto egg = service.claimGift("GIFTS1", participants[i], request(opening.getGiftDrop().gifts.get(0).id));
+            assertTrue(egg.getPoints() >= floors[i]);
+        }
+        assertEquals("FINISHED", service.getRoom("GIFTS1", "alice").getStatus());
+    }
+
+    @Test public void theRaceWaitsUntilTheDeadlineAndGivesAnUnfinishedPlayerANormalEgg() throws Exception {
+        startFindMistakesRace();
+        assertTrue(submitFindMistakes("alice", true).isCorrect());
+        assertFalse(service.getRoom("GIFTS1", "alice").isGiftOpening());
+        try { submitFindMistakes("alice", true); fail("Completed player must wait"); } catch (BattleOnlineException expected) {}
+        try { service.finishMatch("GIFTS1", "host"); fail("Timer must remain open"); } catch (BattleOnlineException expected) {}
+        set(room, "matchEndsAt", System.currentTimeMillis() - 2000L);
+        service.finishMatch("GIFTS1", "host");
+        BattleOnlineRoomDto unfinished = service.getRoom("GIFTS1", "bob");
+        assertTrue(unfinished.isGiftOpening());
+        assertEquals(Integer.valueOf(0), unfinished.getFindMistakesRank());
+        assertEquals(0, unfinished.getFindMistakesEggMinimum());
+        assertEquals(Integer.valueOf(1), unfinished.getGiftCredits());
+    }
+
+    @Test public void theRaceGradesTheLastTimedCorrectionBeforeOpeningEggs() throws Exception {
+        startFindMistakesRace();
+        assertTrue(submitFindMistakes("alice", true).isCorrect());
+        set(room, "matchEndsAt", System.currentTimeMillis() - 50L);
+        try { service.finishMatch("GIFTS1", "host"); fail("Await the timed submissions"); } catch (BattleOnlineException expected) {}
+        try { submitFindMistakes("bob", true); fail("Manual submissions are closed"); } catch (BattleOnlineException expected) {}
+
+        BattleOnlineAnswerResultDto result = submitFindMistakes("bob", true, true);
+        assertTrue(result.isCorrect());
+        assertEquals(Integer.valueOf(2), result.getRoom().getFindMistakesRank());
+        assertTrue(result.getRoom().isGiftOpening());
+    }
+
+    @Test public void rankedEggsNeverResolveToLowPointRewardsAndOrdinaryEggsKeepTheirOriginalDraw() {
+        GiftDropGame game = new GiftDropGame(1, new Random() {
+            @Override public int nextInt(int bound) { return 0; }
+        });
+        Map<String, Integer> credits = new LinkedHashMap<>();
+        Map<String, Integer> floors = new LinkedHashMap<>();
+        for (int floor : new int[] {40, 30, 10, 0}) {
+            String player = "min" + floor;
+            credits.put(player, 1);
+            floors.put(player, floor);
+        }
+        game.prepareFinalPools(credits, floors);
+        for (Map.Entry<String, Integer> entry : floors.entrySet()) {
+            String player = entry.getKey();
+            boolean ranked = entry.getValue() > 0;
+            GiftDropGame.Gift reward = game.claim(player, game.snapshot(player).gifts.get(0).id, ranked);
+            if (ranked) {
+                assertTrue(reward.points >= entry.getValue());
+            } else {
+                assertEquals(GiftDropGame.ROTTEN_EGG_LEVEL, reward.rewardLevel);
+            }
+        }
+    }
+    private BattleOnlineAnswerDto answerRequest(Object player, long sequence, String answerKey) throws Exception {
+        Object q = state("QuestionState");
+        set(q, "id", 7L); set(q, "question", "hello"); set(q, "correctKey", "A"); set(q, "correctText", "xin chào");
+        set(player, "currentQuestion", q); set(player, "currentQuestionSequence", sequence);
+        BattleOnlineAnswerDto answer = new BattleOnlineAnswerDto();
+        answer.setQuestionId(7L); answer.setQuestionSequence(sequence); answer.setAnswerKey(answerKey);
+        return answer;
     }
 
     @Test public void answersEarnCreditsAndUpdateStreakButNeverChangeScoreOrGrantQuestionSkills() throws Exception {
@@ -90,9 +243,10 @@ public class BattleOnlineGiftDropTest {
         }
     }
 
-    @Test public void eachSkillEggGrantsItsSkillAndUsingItPreservesTheUnansweredQuestion() throws Exception {
+    @Test public void eachTargetedSkillEggPreservesTheUnansweredQuestion() throws Exception {
         set(get(room,"settings"),"skillsEnabled",true);
         for (final String type : GiftDropGame.SKILL_TYPES) {
+            if (BattleScoreRedistribution.SKILL_TYPE.equals(type)) { continue; }
             set(room,"giftOpening",true);
             pool=new GiftDropGame(10,new Random() { public int nextInt(int bound) { return 0; } },Collections.singletonList(type));
             set(room,"giftDrop",pool); service.getRoom("GIFTS1","alice"); answerRequest();
@@ -252,6 +406,144 @@ public class BattleOnlineGiftDropTest {
         try { json=new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(result); } catch(Exception error) { throw new AssertionError(error); }
         assertTrue(json.contains("\"points\":0.5"));
         rejected("alice",id); assertEquals(4D,(Double)get(alice,"score"),0D); assertEquals(1,get(alice,"giftCredits"));
+    }
+
+    @Test public void throwingRottenEggsCostsThreeAndOnlyMarksTheChosenPlayer() throws Exception {
+        set(room, "giftOpening", false);
+        set(get(room, "settings"), "skillsEnabled", true);
+        pool = new GiftDropGame(10, new Random() { public int nextInt(int bound) { return 0; } });
+        set(room, "giftDrop", pool);
+        set(alice, "giftCredits", 4);
+        BattleOnlineUseSkillDto skill = new BattleOnlineUseSkillDto();
+        skill.setSkillType("ROTTEN_EGG_THROW");
+        skill.setTargetUsername("bob");
+        for (int count = 1; count <= 4; count++) {
+            String id = pool.snapshot("alice").gifts.get(0).id;
+            BattleOnlineGiftClaimResultDto claimed = service.claimGift("GIFTS1", "alice", request(id));
+            assertEquals(GiftDropGame.ROTTEN_EGG_LEVEL, claimed.getRewardLevel());
+            assertEquals(Integer.valueOf(count), giftPlayer(claimed.getRoom(), "alice").getRottenEggCount());
+            if (count < 3) { rejectedThrow(skill); }
+        }
+
+        skill.setTargetUsername("alice");
+        rejectedThrow(skill);
+        skill.setTargetUsername("host");
+        rejectedThrow(skill);
+        skill.setTargetUsername("bob");
+        set(bob, "connected", false);
+        rejectedThrow(skill);
+        set(bob, "connected", true);
+        assertEquals(4, pool.rottenEggCount("alice"));
+
+        Object question = state("QuestionState");
+        set(bob, "currentQuestion", question);
+        set(bob, "score", 7D);
+        BattleOnlineRoomDto sent = service.useSkill("GIFTS1", "alice", skill);
+        assertEquals(Integer.valueOf(1), giftPlayer(sent, "alice").getRottenEggCount());
+        assertNull(giftPlayer(sent, "alice").getRottenEggSplat());
+        GiftDropGame.RottenEggSplat splat = giftPlayer(sent, "bob").getRottenEggSplat();
+        assertEquals(3, splat.correctAnswersRemaining);
+        assertEquals(splat.id, giftPlayer(service.getRoom("GIFTS1", "bob"), "bob").getRottenEggSplat().id);
+        assertSame(question, get(bob, "currentQuestion"));
+        assertEquals(7D, (Double) get(bob, "score"), 0D);
+        assertEquals(0L, get(bob, "frozenUntil"));
+        rejectedThrow(skill);
+        assertEquals(1, pool.rottenEggCount("alice"));
+
+        assertTrue(service.answer("GIFTS1", "alice", answerRequest()).isCorrect());
+        assertEquals(3, pool.rottenEggSplat("bob").correctAnswersRemaining);
+
+        BattleOnlineAnswerDto first = answerRequest(bob, 1L, "A");
+        BattleOnlineAnswerResultDto firstResult = service.answer("GIFTS1", "bob", first);
+        assertTrue(firstResult.isCorrect());
+        GiftDropGame.RottenEggSplat afterFirst = giftPlayer(firstResult.getRoom(), "bob").getRottenEggSplat();
+        assertEquals(splat.id, afterFirst.id);
+        assertEquals(2, afterFirst.correctAnswersRemaining);
+        BattleOnlineAnswerDto wrong = answerRequest(bob, 2L, "B");
+        try {
+            service.answer("GIFTS1", "bob", first);
+            fail("A stale answer must not count again");
+        } catch (BattleOnlineException expected) {
+            assertEquals(2, pool.rottenEggSplat("bob").correctAnswersRemaining);
+        }
+        assertFalse(service.answer("GIFTS1", "bob", wrong).isCorrect());
+        assertEquals(2, pool.rottenEggSplat("bob").correctAnswersRemaining);
+        set(bob, "wrongAnswerPenaltyUntil", 0L);
+        assertTrue(service.answer("GIFTS1", "bob", answerRequest(bob, 3L, "A")).isCorrect());
+        assertEquals(1, pool.rottenEggSplat("bob").correctAnswersRemaining);
+        BattleOnlineAnswerResultDto last = service.answer("GIFTS1", "bob", answerRequest(bob, 4L, "A"));
+        assertTrue(last.isCorrect());
+        assertNull(giftPlayer(last.getRoom(), "bob").getRottenEggSplat());
+        assertNull(giftPlayer(service.getRoom("GIFTS1", "bob"), "bob").getRottenEggSplat());
+        assertEquals(3, splat.correctAnswersRemaining); // Earlier snapshots remain immutable.
+    }
+
+    private BattleOnlinePlayerDto giftPlayer(BattleOnlineRoomDto snapshot, String username) {
+        return snapshot.getPlayers().stream().filter(player -> username.equals(player.getUsername())).findFirst().get();
+    }
+
+    private void collectRottenEggs(int count) {
+        set(room, "giftOpening", false);
+        set(get(room, "settings"), "skillsEnabled", true);
+        pool = new GiftDropGame(10, new Random() { public int nextInt(int bound) { return 0; } });
+        set(room, "giftDrop", pool); set(alice, "giftCredits", count);
+        for (int i = 0; i < count; i++) {
+            service.claimGift("GIFTS1", "alice", request(pool.snapshot("alice").gifts.get(0).id));
+        }
+    }
+
+    @Test @SuppressWarnings("unchecked") public void rottenEggsUseFourStablePrivateTargetsAndRejectOtherPlayers() throws Exception {
+        Map<String,Object> players = (Map<String,Object>) get(room, "players");
+        for (int i = 0; i < 8; i++) { players.put("opponent" + i, player("opponent" + i)); }
+        collectRottenEggs(3);
+        BattleOnlineRoomDto snapshot = service.getRoom("GIFTS1", "alice");
+        List<String> targets = snapshot.getRottenEggTargetUsernames();
+        assertEquals(4, targets.size()); assertEquals(4, new HashSet<>(targets).size());
+        assertFalse(targets.contains("alice")); assertFalse(targets.contains("host"));
+        assertEquals(targets, service.getRoom("GIFTS1", "alice").getRottenEggTargetUsernames());
+        BattleOnlineRoomDto publicRoom = ReflectionTestUtils.invokeMethod(service, "snapshotLocked", room, (String) null);
+        assertTrue(publicRoom.getRottenEggTargetUsernames().isEmpty());
+        assertTrue(service.getRoom("GIFTS1", "bob").getRottenEggTargetUsernames().isEmpty());
+
+        String unlisted = players.keySet().stream().filter(name -> !name.equals("alice") && !name.equals("host")
+                && !targets.contains(name)).findFirst().get();
+        BattleOnlineUseSkillDto skill = new BattleOnlineUseSkillDto(); skill.setSkillType("ROTTEN_EGG_THROW");
+        skill.setTargetUsername(unlisted); rejectedThrow(skill);
+        assertEquals(3, pool.rottenEggCount("alice"));
+        assertEquals(targets, service.getRoom("GIFTS1", "alice").getRottenEggTargetUsernames());
+        skill.setTargetUsername(targets.get(0));
+        BattleOnlineRoomDto sent = service.useSkill("GIFTS1", "alice", skill);
+        assertEquals(0, pool.rottenEggCount("alice")); assertTrue(sent.getRottenEggTargetUsernames().isEmpty());
+        assertNotNull(giftPlayer(sent, targets.get(0)).getRottenEggSplat());
+    }
+
+    @Test @SuppressWarnings("unchecked") public void rottenEggTargetsRefillDisconnectedSlotsAndExcludeTeammates() throws Exception {
+        Map<String,Object> players = (Map<String,Object>) get(room, "players");
+        set(get(room, "settings"), "teamCount", 2); set(alice, "teamNumber", 1); set(bob, "teamNumber", 1);
+        for (int i = 0; i < 7; i++) {
+            Object opponent = player("opponent" + i); set(opponent, "teamNumber", 2); players.put("opponent" + i, opponent);
+        }
+        collectRottenEggs(6);
+        List<String> original = service.getRoom("GIFTS1", "alice").getRottenEggTargetUsernames();
+        assertEquals(4, original.size()); assertFalse(original.contains("bob"));
+        set(players.get(original.get(0)), "connected", false);
+        List<String> refilled = service.getRoom("GIFTS1", "alice").getRottenEggTargetUsernames();
+        assertEquals(4, refilled.size()); assertFalse(refilled.contains(original.get(0)));
+        assertTrue(refilled.containsAll(original.subList(1, original.size())));
+        BattleOnlineUseSkillDto skill = new BattleOnlineUseSkillDto(); skill.setSkillType("ROTTEN_EGG_THROW");
+        skill.setTargetUsername("bob"); rejectedThrow(skill); assertEquals(6, pool.rottenEggCount("alice"));
+        skill.setTargetUsername(refilled.get(0));
+        assertEquals(4, service.useSkill("GIFTS1", "alice", skill).getRottenEggTargetUsernames().size());
+        assertEquals(3, pool.rottenEggCount("alice"));
+    }
+
+    private void rejectedThrow(BattleOnlineUseSkillDto skill) {
+        try {
+            service.useSkill("GIFTS1", "alice", skill);
+            fail("Rotten egg throw must be rejected");
+        } catch (BattleOnlineException expected) {
+            // Failed attempts must not spend eggs.
+        }
     }
 
     @Test public void perryHatScoresExactlyOnePointEvenForTheDoubleCarrierAndKeepsPrivateRewardsHidden() throws Exception {

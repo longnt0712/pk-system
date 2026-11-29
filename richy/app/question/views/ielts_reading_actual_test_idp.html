@@ -631,6 +631,7 @@
                                         </span>
                                     </span>
 
+                                    <find-mistakes-exercise ng-if="item.type == 19" pack="item" editor-state="vm.findMistakesEditor" locked="vm.isLearningReview || vm.isSubmittingTest" on-change="vm.changeFindMistakesAnswer(item)"></find-mistakes-exercise>
                                     <section ng-if="item.type == 18 &amp;&amp; vm.isRuntimeDailyListening(item) &amp;&amp; vm.passageNumber != 4" class="comprehensive-listening-runtime">
                                         <comprehensive-listening-player audio-link="item.pronounce" position="item._listeningAudioTime"></comprehensive-listening-player>
                                         <comprehensive-listening-exercise pack="item" on-change="vm.changeDailyListeningAnswer(item)"></comprehensive-listening-exercise>
@@ -1060,6 +1061,7 @@
                                         </span>
                                     </span>
 
+                                    <find-mistakes-exercise ng-if="item.type == 19" pack="item" editor-state="vm.findMistakesEditor" locked="vm.isLearningReview || vm.isSubmittingTest" on-change="vm.changeFindMistakesAnswer(item)"></find-mistakes-exercise>
                                     <section ng-if="item.type == 18 &amp;&amp; vm.isRuntimeDailyListening(item) &amp;&amp; vm.passageNumber != 4" class="comprehensive-listening-runtime">
                                         <comprehensive-listening-player audio-link="item.pronounce" position="item._listeningAudioTime"></comprehensive-listening-player>
                                         <comprehensive-listening-exercise pack="item" on-change="vm.changeDailyListeningAnswer(item)"></comprehensive-listening-exercise>
@@ -1468,6 +1470,7 @@
                                         </span>
                                     </span>
 
+                                    <find-mistakes-exercise ng-if="item.type == 19" pack="item" editor-state="vm.findMistakesEditor" locked="vm.isLearningReview || vm.isSubmittingTest" on-change="vm.changeFindMistakesAnswer(item)"></find-mistakes-exercise>
                                     <section ng-if="item.type == 18 &amp;&amp; vm.isRuntimeDailyListening(item) &amp;&amp; vm.passageNumber != 4" class="comprehensive-listening-runtime">
                                         <comprehensive-listening-player audio-link="item.pronounce" position="item._listeningAudioTime"></comprehensive-listening-player>
                                         <comprehensive-listening-exercise pack="item" on-change="vm.changeDailyListeningAnswer(item)"></comprehensive-listening-exercise>
@@ -1869,6 +1872,8 @@
             <div class="is-unanswered"><strong>{{vm.studyAnswerCheck.unanswered}}</strong><span>Chưa trả lời</span></div>
         </div>
         <div class="idp-study-check-list">
+            <p role="status" ng-if="vm.studyAnswerCheck.checkingMistakes">Đang kiểm tra các câu Tìm và sửa lỗi…</p>
+            <p role="status" ng-if="vm.studyAnswerCheck.mistakeReviewFailed">Chưa kiểm tra được một số câu Tìm và sửa lỗi. Đóng hộp này rồi bấm Kiểm tra đáp án để thử lại.</p>
             <article class="idp-study-check-row"
                      ng-repeat="row in vm.studyAnswerCheck.rows track by row.ordinalNumber"
                      ng-class="{'is-correct': row.status === 'correct', 'is-incorrect': row.status === 'incorrect', 'is-unanswered': row.status === 'unanswered'}">
@@ -1883,7 +1888,7 @@
                     <p class="idp-study-check-prompt" ng-if="row.prompt">{{row.prompt}}</p>
                     <dl class="idp-study-check-answers">
                         <div><dt>Bạn chọn</dt><dd>{{row.studentAnswer}}</dd></div>
-                        <div><dt>Đáp án đúng</dt><dd>{{row.correctAnswer}}</dd></div>
+                        <div><dt>Đáp án đúng</dt><dd>{{row.correctAnswer || 'Đang kiểm tra…'}}</dd></div>
                     </dl>
                 </div>
                 <button type="button" class="idp-study-check-jump" ng-click="vm.openStudyAnswerQuestion(row)">

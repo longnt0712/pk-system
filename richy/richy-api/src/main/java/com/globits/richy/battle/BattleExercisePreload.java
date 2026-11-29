@@ -3,6 +3,7 @@ package com.globits.richy.battle;
 import com.globits.richy.dto.AnswerDto;
 import com.globits.richy.dto.QuestionAnswerDto;
 import com.globits.richy.dto.QuestionDto;
+import com.globits.richy.question.ComprehensiveFindMistakes;
 import com.globits.richy.service.BattleOnlineException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -50,10 +51,18 @@ public class BattleExercisePreload {
             throw invalid("Tối đa 5000 câu hỏi trong một phòng.");
         }
 
+        List<Long> raceTestIds = new ArrayList<>();
+        Set<Long> testsWithMistakes = new LinkedHashSet<>();
+        for (Object[] row : rows) {
+            if ((Integer) row[4] == ComprehensiveFindMistakes.TYPE) { testsWithMistakes.add((Long) row[0]); }
+        }
+        for (Long id : testIds) { if (testsWithMistakes.contains(id)) { raceTestIds.add(id); } }
+
         Map<Long, List<QuestionRef>> questionsByTest = new HashMap<>();
         Long previousPart = null;
         Long previousGroup = null;
         Long firstQuestion = null;
+        QuestionRef lastRef = null;
         int partPosition = -1;
         int questionIndex = 0;
         for (Object[] row : rows) {
@@ -62,6 +71,7 @@ public class BattleExercisePreload {
             String videoUrl = (String) row[2];
             Long groupId = (Long) row[3];
             int type = (Integer) row[4];
+            if (!raceTestIds.isEmpty() && type != ComprehensiveFindMistakes.TYPE) { continue; }
             Long questionId = (Long) row[6];
             if (questionId == null) {
                 if (type != 16 && type != 17) {
@@ -78,25 +88,33 @@ public class BattleExercisePreload {
                 firstQuestion = questionId;
                 questionIndex = 0;
             }
+            if (type == ComprehensiveFindMistakes.TYPE && questionIndex > 0) {
+                lastRef.groupedQuestionIds.add(questionId);
+                continue;
+            }
             Integer videoTime = videoUrl == null || videoUrl.trim().isEmpty() ? null
                     : (Integer) row[type == 1 ? 7 : 5];
-            questionsByTest.computeIfAbsent(testId, id -> new ArrayList<>())
-                    .add(new QuestionRef(testId, partId, groupId, questionId, firstQuestion,
-                            type, questionIndex++, partPosition, videoTime));
+            lastRef = new QuestionRef(testId, partId, groupId, questionId, firstQuestion,
+                    type, questionIndex++, partPosition, videoTime);
+            if (type == ComprehensiveFindMistakes.TYPE) { lastRef.groupedQuestionIds.add(questionId); }
+            questionsByTest.computeIfAbsent(testId, id -> new ArrayList<>()).add(lastRef);
         }
 
         List<QuestionRef> questions = new ArrayList<>(rows.size());
         for (Long testId : testIds) {
             List<QuestionRef> testQuestions = questionsByTest.get(testId);
             if (testQuestions == null || testQuestions.isEmpty()) {
+                if (!raceTestIds.isEmpty()) { continue; }
                 throw invalid("Đề tổng hợp chưa có câu hỏi.");
             }
             // A stable sort keeps the original question order for equal video times.
-            testQuestions.sort(Comparator.comparingInt((QuestionRef ref) -> ref.partPosition)
-                    .thenComparing(ref -> ref.videoTime, Comparator.nullsLast(Comparator.naturalOrder())));
+            if (raceTestIds.isEmpty()) {
+                testQuestions.sort(Comparator.comparingInt((QuestionRef ref) -> ref.partPosition)
+                        .thenComparing(ref -> ref.videoTime, Comparator.nullsLast(Comparator.naturalOrder())));
+            }
             questions.addAll(testQuestions);
         }
-        return new Plan(hostId, tests, questions);
+        return new Plan(hostId, tests, questions, raceTestIds);
     }
 
     public List<BattleExerciseQuestions.Turn> loadBatch(Plan plan, int offset, int limit) {
@@ -108,6 +126,8 @@ public class BattleExercisePreload {
             nodeIds.add(ref.groupId);
             nodeIds.add(ref.questionId);
             answerQuestionIds.add(ref.questionId);
+            nodeIds.addAll(ref.groupedQuestionIds);
+            answerQuestionIds.addAll(ref.groupedQuestionIds);
             if (ref.usesFirstQuestion()) {
                 nodeIds.add(ref.firstQuestionId);
             }
@@ -137,8 +157,15 @@ public class BattleExercisePreload {
             if (group.getType() != ref.type) {
                 throw changedTest();
             }
-            turns.add(BattleExerciseQuestions.fromQuestion(ref.testId, plan.tests.get(ref.testId).title,
-                    part, group, source, ref.questionIndex, first, random));
+            if (!ref.groupedQuestionIds.isEmpty()) {
+                List<QuestionDto> groupedQuestions = new ArrayList<>(ref.groupedQuestionIds.size());
+                for (Long id : ref.groupedQuestionIds) { groupedQuestions.add(requireNode(nodes, id, ref.groupId)); }
+                group.setSubQuestions(groupedQuestions);
+            }
+            turns.add(plan.isFindMistakesRace()
+                    ? BattleExerciseQuestions.findMistakesRacePart(ref.testId, plan.tests.get(ref.testId).title, group, source)
+                    : BattleExerciseQuestions.fromQuestion(ref.testId, plan.tests.get(ref.testId).title,
+                            part, group, source, ref.questionIndex, first, random));
         }
         return turns;
     }
@@ -176,7 +203,7 @@ public class BattleExercisePreload {
     private Map<Long, QuestionDto> readNodes(Set<Long> ids) {
         List<Object[]> rows = manager.createQuery(
                 "select q.id, parent.id, q.question, q.ordinalNumber, q.type, q.title, q.pronounce,"
-                + " q.motherTongue, q.videoUrl, q.videoTimeSeconds"
+                + " q.motherTongue, q.videoUrl, q.videoTimeSeconds, q.videoAnswerSeconds"
                 + " from Question q left join q.parent parent where q.id in :ids", Object[].class)
                 .setParameter("ids", ids)
                 .setHint("javax.persistence.query.timeout", QUERY_TIMEOUT_MS)
@@ -196,6 +223,7 @@ public class BattleExercisePreload {
             node.setMotherTongue((String) row[7]);
             node.setVideoUrl((String) row[8]);
             node.setVideoTimeSeconds((Integer) row[9]);
+            node.setVideoAnswerSeconds((Integer) row[10]);
             node.setQuestionAnswers(new ArrayList<>());
             nodes.put(node.getId(), node);
         }
@@ -248,14 +276,18 @@ public class BattleExercisePreload {
         private final Long hostId;
         private final Map<Long, TestHeader> tests;
         private final List<QuestionRef> questions;
+        private final List<Long> raceTestIds;
 
-        private Plan(Long hostId, Map<Long, TestHeader> tests, List<QuestionRef> questions) {
+        private Plan(Long hostId, Map<Long, TestHeader> tests, List<QuestionRef> questions, List<Long> raceTestIds) {
             this.hostId = hostId;
             this.tests = tests;
             this.questions = questions;
+            this.raceTestIds = raceTestIds;
         }
 
         public int size() { return questions.size(); }
+        public boolean isFindMistakesRace() { return !raceTestIds.isEmpty(); }
+        public List<Long> findMistakesTestIds() { return new ArrayList<>(raceTestIds); }
 
         public List<String> titles() {
             List<String> titles = new ArrayList<>(tests.size());
@@ -280,6 +312,7 @@ public class BattleExercisePreload {
 
     private static final class QuestionRef {
         private final Long testId, partId, groupId, questionId, firstQuestionId;
+        private final List<Long> groupedQuestionIds = new ArrayList<>();
         private final int type, questionIndex, partPosition;
         private final Integer videoTime;
 

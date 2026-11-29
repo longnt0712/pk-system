@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="theme-color" content="#731519">
+    <title>Sổ việc Xứ đoàn | TNTT Phùng Khoang</title>
+    <link rel="stylesheet" href="styles.css?v=8">
+    <script type="module" src="app.js?v=8"></script>
+</head>
+<body>
+    <div class="page">
+        <header class="site-header">
+            <a class="brand" href="./index.html" aria-label="Sổ việc Xứ đoàn">
+                <span class="brand-mark" aria-hidden="true">✣</span>
+                <span><strong>Sổ việc Xứ đoàn</strong><small>TNTT Phùng Khoang</small></span>
+            </a>
+            <button class="button google-button" id="sign-in" type="button" disabled>
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" height="20" alt="">
+                <span>Đăng nhập bằng Google</span>
+            </button>
+            <div class="account" id="account" hidden>
+                <span class="account-name" id="account-name"></span>
+                <span class="role-pill" id="account-role"></span>
+                <button class="button button-subtle" id="sign-out" type="button">Đăng xuất</button>
+            </div>
+        </header>
+
+        <main>
+            <p class="status" id="login-status" role="status" hidden></p>
+            <p class="notice" id="login-error" role="alert" hidden></p>
+            <p class="notice" id="access-denied" role="status" hidden>Bạn chưa được cấp quyền, vui lòng liên hệ Trưởng xứ đoàn.</p>
+            <div class="setup" id="setup" hidden>
+                <strong>Thiết lập Firebase</strong>
+                <p>Điền cấu hình trong <code>firebase-config.js</code> và cài Security Rules.</p>
+                <a href="HUONG-DAN.md" target="_blank" rel="noopener">Mở hướng dẫn từng bước ↗</a>
+            </div>
+
+            <section class="workspace" aria-label="Sổ việc Xứ đoàn">
+                <nav class="workspace-nav" id="workspace-nav" aria-label="Sổ việc" hidden>
+                    <button class="button button-subtle" id="show-tasks" type="button" aria-pressed="true" aria-controls="tasks-view">Công việc</button>
+                    <button class="button button-subtle" id="show-members" type="button" aria-pressed="false" aria-controls="members-view">Thành viên</button>
+                </nav>
+                <section id="tasks-view" aria-labelledby="tasks-heading">
+                    <header class="workspace-heading">
+                        <h1 id="tasks-heading">Công việc</h1>
+                        <div class="task-actions" id="task-actions" hidden>
+                            <button class="button button-subtle" id="open-task-import" type="button" hidden>Nhập CSV công việc</button>
+                            <button class="button button-primary" id="add-task" type="button">+ Thêm công việc</button>
+                        </div>
+                    </header>
+                    <p class="notice" id="tasks-error" role="alert" hidden></p>
+                    <p class="status" id="tasks-status" role="status" hidden></p>
+                    <form class="task-filters" id="task-filters" role="search" aria-label="Lọc công việc" hidden>
+                        <label>Tìm công việc
+                            <input name="keyword" type="search" placeholder="Tên việc, người phụ trách hoặc ghi chú" autocomplete="off">
+                        </label>
+                        <div class="task-filter-fields">
+                            <div><label for="task-filter-status">Trạng thái</label><select id="task-filter-status" name="status"><option value="">Tất cả trạng thái</option><option>Chưa làm</option><option>Đang làm</option><option>Xong</option><option>Cha đã duyệt</option></select></div>
+                            <div><label for="task-filter-assignee">Người phụ trách</label><select id="task-filter-assignee" name="assignee"><option value="">Tất cả người phụ trách</option></select></div>
+                            <div><label for="task-filter-department">Ban phụ trách</label><select id="task-filter-department" name="department"><option value="">Tất cả ban</option></select></div>
+                            <div><label for="task-filter-campaign">Đợt</label><select id="task-filter-campaign" name="campaign"><option value="">Tất cả đợt</option></select></div>
+                            <label>Từ ngày<input name="firstDate" type="date"></label>
+                            <label>Đến ngày<input name="lastDate" type="date"></label>
+                            <label>Từ giờ<input name="firstTime" type="time"></label>
+                            <label>Đến giờ<input name="lastTime" type="time"></label>
+                        </div>
+                        <p class="filter-error" id="task-filter-error" role="status" hidden></p>
+                    </form>
+                    <div class="task-list-bar">
+                        <p class="muted" id="task-count" role="status">Đang tải công việc…</p>
+                        <button class="button button-subtle" id="reset-task-filters" type="button" hidden>Xóa bộ lọc</button>
+                    </div>
+                    <div class="tasks-grid" id="tasks"></div>
+                </section>
+                <section id="members-view" hidden aria-labelledby="workspace-heading">
+                    <header class="workspace-heading">
+                        <div><h1 id="workspace-heading">Thành viên</h1><p id="workspace-description">Danh sách những người được mở và cập nhật sổ việc.</p></div>
+                        <button class="button button-primary" id="add-member" type="button" hidden>+ Thêm thành viên</button>
+                    </header>
+                    <p class="notice" id="workspace-error" role="alert" hidden></p>
+                    <p class="status" id="workspace-status" role="status" aria-live="polite"></p>
+                    <div class="members-panel">
+                        <div class="panel-heading"><span id="member-count" class="muted"></span></div>
+                        <div id="members" class="members" aria-live="polite"></div>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="member-dialog" aria-labelledby="member-dialog-heading">
+        <form id="member-form">
+            <header class="dialog-heading"><h2 id="member-dialog-heading">Thêm thành viên</h2><button class="close-button" type="button" id="close-member-dialog" aria-label="Đóng">×</button></header>
+            <p class="muted">Email Google sẽ được liên kết với người này trong danh sách nhân sự.</p>
+            <label>Họ tên<input name="hoTen" autocomplete="name" maxlength="120" required></label>
+            <label>Tên gọi khi giao việc<input name="tenGoi" maxlength="50" placeholder="Ví dụ Tùng Long" required></label>
+            <label>Email Google<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label class="checkbox"><input name="laQuanTri" type="checkbox"><span>Cấp quyền quản trị<small>Được quản lý thành viên, xóa việc và sửa danh mục.</small></span></label>
+            <p class="notice" id="member-error" role="alert" hidden></p>
+            <footer class="dialog-actions"><button class="button button-subtle" type="button" id="cancel-member">Hủy</button><button class="button button-primary" type="submit" id="save-member">Thêm thành viên</button></footer>
+        </form>
+    </dialog>
+    <dialog id="task-dialog" aria-labelledby="task-dialog-heading">
+        <form id="task-form">
+            <header class="dialog-heading">
+                <h2 id="task-dialog-heading">Thêm công việc</h2>
+                <button class="close-button" id="close-task-dialog" type="button" aria-label="Đóng">×</button>
+            </header>
+            <p class="muted">Thông tin công việc và ghi chú sẽ hiển thị công khai.</p>
+            <fieldset class="task-editor-fields" id="task-editor-fields">
+                <label class="task-field-wide">Tên công việc<input name="tieuDe" maxlength="300" required></label>
+                <label class="task-field-wide">Ngày<input name="ngay" type="date" max="9999-12-31"></label>
+                <label>Từ giờ<input name="gio" type="time"></label>
+                <label>Đến giờ<input name="gioKetThuc" type="time"></label>
+                <div><label for="task-editor-status">Trạng thái</label><select id="task-editor-status" name="trangThai"><option>Chưa làm</option><option>Đang làm</option><option>Xong</option><option>Cha đã duyệt</option></select></div>
+                <label>Ban phụ trách<input name="ban" maxlength="120"></label>
+                <label class="task-field-wide">Người phụ trách<input name="nguoiPhuTrach" placeholder="Ví dụ Mai Lan, Phương Anh"></label>
+                <label class="task-field-wide">Đợt<input name="dot" maxlength="150"></label>
+                <label class="task-field-wide">Ghi chú<textarea name="ghiChu" rows="4" maxlength="10000"></textarea></label>
+            </fieldset>
+            <p class="notice" id="task-save-error" role="alert" hidden></p>
+            <footer class="dialog-actions">
+                <button class="button button-subtle" id="cancel-task" type="button">Hủy</button>
+                <button class="button button-primary" id="save-task" type="submit">Lưu công việc</button>
+            </footer>
+        </form>
+    </dialog>
+    <dialog id="task-import-dialog" aria-labelledby="task-import-heading">
+        <form id="task-import-form">
+            <header class="dialog-heading">
+                <h2 id="task-import-heading">Nhập CSV công việc</h2>
+                <button class="close-button" id="close-task-import" type="button" aria-label="Đóng">×</button>
+            </header>
+            <p class="muted">Chọn file CSV có dòng tiêu đề bắt đầu bằng “Việc”. Có thể thêm cột “Từ giờ” (hoặc “Giờ”) và “Đến giờ” theo dạng HH:mm.</p>
+            <p class="muted">Các cột công việc trong file, gồm cả người phụ trách và ghi chú, sẽ hiển thị công khai.</p>
+            <label>File CSV<input id="task-csv-file" name="csv" type="file" accept=".csv,text/csv" required></label>
+            <p class="status" id="task-import-preview-status" role="status" hidden></p>
+            <ol class="task-preview" id="task-import-preview" hidden></ol>
+            <p class="notice" id="task-import-error" role="alert" hidden></p>
+            <footer class="dialog-actions">
+                <button class="button button-subtle" id="cancel-task-import" type="button">Hủy</button>
+                <button class="button button-primary" id="save-task-import" type="submit" disabled>Nhập công việc</button>
+            </footer>
+        </form>
+    </dialog>
+    <noscript><p class="notice">Bạn cần bật JavaScript để xem sổ việc.</p></noscript>
+</body>
+</html>

@@ -14,6 +14,7 @@ function setup(username = 'alice') {
         module() { return {controller(name, fn) { Controller = fn; }}; },
         forEach(items, fn) { (items || []).forEach(fn); },
         copy(value) { return JSON.parse(JSON.stringify(value)); }, fromJson: JSON.parse,
+        isFunction(value) { return typeof value === 'function'; },
         noop() {}, element() { return {on() {}, off() {}}; }
     };
     const source = fs.readFileSync(path.join(__dirname, '../question/controllers/BattleQuizOnlineController.js'), 'utf8');
@@ -299,7 +300,7 @@ test('skill setting defaults on and is sent for every mode without being overwri
 
 test('all skills start selected; host can exclude and restore them independently in every mode', () => {
     const h = setup('host'); h.vm.room = h.room(); h.vm.room.status = 'LOBBY';
-    assert.equal(h.vm.skillOptions.length, 8);
+    assert.equal(h.vm.skillOptions.length, 9);
     assert.equal(h.vm.skillOptions.every(skill => h.vm.isHostSkillSelected(skill.type)), true);
     h.vm.toggleHostSkill('FREEZE'); h.vm.toggleHostSkill('UNFREEZE');
     assert.equal(h.vm.isHostSkillSelected('FREEZE'), false);
@@ -329,6 +330,23 @@ test('only the host can change skill choices and master off preserves the indivi
     assert.equal(h.vm.isHostSkillSelected('FIRE_UP'), true);
     const student = setup(); student.vm.room = student.room(); student.vm.toggleHostSkill('FREEZE');
     assert.equal(student.vm.hostSkillsDirty, false); assert.equal(student.vm.isHostSkillSelected('FREEZE'), true);
+});
+
+test('Diệt Quỷ Ngu omits Cướp điểm but supports Chia điểm', () => {
+    const h = setup('host');
+    h.vm.room = h.room();
+    h.vm.hostSettings.mode = 'DEMON_DEFENSE';
+    const skills = () => Array.from(h.vm.getHostSkillOptions(), skill => skill.type);
+    assert.equal(skills().includes('STEAL_SCORE'), false);
+    assert.equal(skills().includes('REDISTRIBUTE_SCORE'), true);
+    h.vm.toggleHostSkill('STEAL_SCORE');
+    assert.equal(h.vm.hostSkillsDirty, false);
+    assert.equal(h.vm.isGameSkillEnabled('STEAL_SCORE'), false);
+    assert.equal(h.vm.isGameSkillEnabled('REDISTRIBUTE_SCORE'), true);
+
+    h.vm.hostSettings.mode = h.vm.room.settings.mode = 'COUNTDOWN';
+    assert.equal(skills().includes('STEAL_SCORE'), true);
+    assert.equal(h.vm.isGameSkillEnabled('STEAL_SCORE'), true);
 });
 
 test('individual exclusions reject stale rescue and pending skill requests in the browser', () => {

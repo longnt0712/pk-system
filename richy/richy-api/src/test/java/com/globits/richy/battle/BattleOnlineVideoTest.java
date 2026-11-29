@@ -25,23 +25,26 @@ public class BattleOnlineVideoTest {
         assertEquals("LIGHTNING",finalEggs.getLumLuckyAppearance());
         verify(config,times(1)).getLumLuckyAppearance();
     }
-    @Test public void manualClassicVideoHoldsTheCueUntilDeadlineAndHostNextWithoutLeakingAnswers() throws Exception {
+    @Test public void manualClassicVideoRevealsAfterAllAnswersEvenWhenPausedAndWaitsForHostNext() throws Exception {
         setup("CLASSIC");service.setClassicAutoAdvance("VIDEO1","host",false);
         BattleOnlineRoomDto opened=service.videoEvent("VIDEO1","host",event("CUE",1,5));
         assertNull(opened.getClassicCorrectAnswer());
         assertTrue(opened.getClassicStudentAnswers().isEmpty());
-        service.answer("VIDEO1","alice",answer());service.answer("VIDEO1","bob",answer());
+        service.answer("VIDEO1","alice",answer());
         assertEquals("ANSWERING",service.getRoom("VIDEO1","host").getVideoPhase());
         assertFalse(service.getRoom("VIDEO1","host").isClassicAnswerRevealed());
         assertTrue(service.getRoom("VIDEO1","host").getClassicStudentAnswers().isEmpty());
-        long deadline=System.currentTimeMillis()-1L;set(room,"questionEndsAt",deadline);
-        ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",0);
+        BattleOnlineTimerControlDto paused=new BattleOnlineTimerControlDto();paused.setPaused(true);
+        assertTrue(service.controlQuestionTimer("VIDEO1","host",paused).isQuestionTimerPaused());
+        service.answer("VIDEO1","bob",answer());
         BattleOnlineRoomDto review=service.getRoom("VIDEO1","host");
+        long deadline=review.getQuestionEndsAt();
+        assertTrue(deadline < opened.getQuestionEndsAt());
+        assertFalse(review.isQuestionTimerPaused());
         assertTrue(review.isClassicAnswerRevealed());assertTrue(review.getClassicCorrectAnswer().contains("yes"));
         assertEquals("ANSWERING",review.getVideoPhase());
         assertEquals(2,review.getClassicStudentAnswers().size());
         assertTrue(review.getClassicStudentAnswers().stream().allMatch(r->r.isAnswered() && r.isCorrect() && r.getAnswer().contains("yes")));
-        BattleOnlineTimerControlDto paused=new BattleOnlineTimerControlDto();paused.setPaused(true);
         rejected(()->service.controlQuestionTimer("VIDEO1","host",paused));
         BattleOnlineRoomDto next=service.nextClassicQuestion("VIDEO1","host",1L,deadline);
         assertEquals("WATCHING",next.getVideoPhase());assertEquals(2,next.getCurrentQuestionIndex());assertNull(next.getClassicCorrectAnswer());
@@ -49,7 +52,7 @@ public class BattleOnlineVideoTest {
         rejected(()->service.nextClassicQuestion("VIDEO1","host",1L,deadline));
         BattleOnlineVideoDto reopen=event("REOPEN",2,5);reopen.targetQuestionSequence=1;reopen.videoSourceId=next.getCurrentQuestion().getExercise().videoSourceId;
         assertTrue(service.videoEvent("VIDEO1","host",reopen).getClassicStudentAnswers().isEmpty());
-        set(room,"questionEndsAt",System.currentTimeMillis()-1L);ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",0);
+        set(room,"questionEndsAt",System.currentTimeMillis()-2000L);ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",0);
         assertTrue(service.getRoom("VIDEO1","host").getClassicStudentAnswers().stream().noneMatch(BattleOnlineClassicAnswerDto::isAnswered));
     }
     private BattleOnlineServiceImpl service;
@@ -82,13 +85,16 @@ public class BattleOnlineVideoTest {
         part.getSubQuestions().add(group); test.getSubQuestions().add(part); return test;
     }
     @SuppressWarnings("unchecked") private void setup(String mode) throws Exception {
+        setup(mode, test());
+    }
+    @SuppressWarnings("unchecked") private void setup(String mode, QuestionDto source) throws Exception {
         service = new BattleOnlineServiceImpl(); set(service,"messagingTemplate",mock(SimpMessagingTemplate.class));
         room = state("RoomState"); set(room,"code","VIDEO1"); set(room,"status","LOBBY"); set(room,"hostUsername","host");
         Object settings = get(room,"settings"); set(settings,"mode",mode); set(settings,"skillsEnabled",false); set(settings,"questionCount",2);
         set(settings,"shuffleExerciseQuestions",true); set(settings,"teamCount",2);
         alice=player("alice",false,1); Object bob=player("bob",false,2), host=player("host",true,1); set(host,"host",true);
         Map<String,Object> players=(Map<String,Object>)get(room,"players"); players.put("host",host); players.put("alice",alice); players.put("bob",bob);
-        BattleExerciseQuestionsTest.prepareRoomWithExercise(service, room, test());
+        BattleExerciseQuestionsTest.prepareRoomWithExercise(service, room, source);
         ((Map<String,Object>)get(service,"rooms")).put("VIDEO1",room);
         service.startMatch("VIDEO1","host");
         // Money mode still has its usual password setup; complete it before testing answer pacing.
@@ -109,6 +115,40 @@ public class BattleOnlineVideoTest {
     }
     private void rejected(Runnable action) { try { action.run(); fail("Must reject"); } catch(BattleOnlineException expected) {} }
 
+    @Test public void partialFindMistakesEarnsPointsAndDoesNotRevealTheKeyDuringTheVideoWindow() throws Exception {
+        for (String mode : Arrays.asList("CLASSIC", "GUESS_WORD", "COUNTDOWN")) {
+            QuestionDto source = BattleExerciseQuestionsTest.findMistakesTest();
+            QuestionDto part = source.getSubQuestions().get(0);
+            part.setVideoUrl("https://youtu.be/dQw4w9WgXcQ");
+            part.getSubQuestions().get(0).setVideoTimeSeconds(5);
+            setup(mode, source);
+            service.videoEvent("VIDEO1", "host", event("CUE", 1, 5));
+            BattleOnlineRoomDto roomBefore = service.getRoom("VIDEO1", "alice");
+            BattleOnlineQuestionDto question = roomBefore.getCurrentQuestion();
+            BattleOnlineAnswerDto submission = new BattleOnlineAnswerDto();
+            submission.setQuestionId(question.getId());
+            submission.setQuestionSequence(question.getSequence());
+            submission.setVideoQuestionRound(roomBefore.getVideoQuestionRound());
+            submission.setAnswerKey("EXERCISE");
+            Map<String, List<String>> values = new LinkedHashMap<>();
+            values.put("103", Collections.singletonList("4|two loaves of bread"));
+            values.put("104", Collections.singletonList("2|went"));
+            submission.setExerciseAnswers(values);
+
+            BattleOnlineAnswerResultDto result = service.answer("VIDEO1", "alice", submission);
+            assertTrue(mode, result.isAccepted());
+            assertFalse(mode, result.isCorrect());
+            assertEquals(mode, Integer.valueOf(2), result.getFindMistakesCorrect());
+            assertEquals(mode, Integer.valueOf(4), result.getFindMistakesTotal());
+            assertEquals(mode, 2D, result.getScore(), 0.01D);
+            assertTrue(result.getMessage().contains("2/4"));
+            assertNull(service.getRoom("VIDEO1", "bob").getClassicCorrectAnswer());
+            rejected(() -> service.answer("VIDEO1", "alice", submission));
+            service.destroy();
+            service = null;
+        }
+    }
+
     @Test public void allModesPreloadHideAndKeepAnswerWindowOpenWhileAStudentHasNotSubmitted() throws Exception {
         for (String mode : Arrays.asList("CLASSIC","GUESS_WORD","COUNTDOWN","MONEY_BEG","ESCAPE_DUMB_DEMON","DEMON_DEFENSE","LUM_NGAY")) {
             setup(mode);
@@ -128,10 +168,11 @@ public class BattleOnlineVideoTest {
             rejected(() -> service.answer("VIDEO1","alice",request));
             ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",0);
             assertEquals(1,service.getRoom("VIDEO1","host").getCurrentQuestionIndex());
-            set(room,"questionEndsAt",System.currentTimeMillis()-1);
+            set(room,"questionEndsAt",System.currentTimeMillis()-2000L);
             ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",0);
             BattleOnlineRoomDto next=service.getRoom("VIDEO1","alice");
             assertEquals("WATCHING",next.getVideoPhase()); assertEquals(2,next.getCurrentQuestionIndex());
+            assertEquals(0D, next.getVideoPositionSeconds(), 0D);
             assertFalse(next.getPlayers().stream().filter(p->"alice".equals(p.getUsername())).findFirst().get().isAnsweredCurrentQuestion());
             rejected(() -> service.videoEvent("VIDEO1","host",event("CUE",1,10)));
             long before=System.currentTimeMillis(); BattleOnlineRoomDto second=service.videoEvent("VIDEO1","host",event("CUE",2,10));
@@ -199,6 +240,27 @@ public class BattleOnlineVideoTest {
         assertEquals(2,service.getRoom("VIDEO1","host").getCurrentQuestionIndex());
     }
 
+    @Test public void videoResumesTenSecondsBeforeTheCompletedCue() throws Exception {
+        QuestionDto source = test();
+        List<QuestionDto> questions = source.getSubQuestions().get(0).getSubQuestions().get(0).getSubQuestions();
+        questions.get(0).setVideoTimeSeconds(35);
+        questions.get(1).setVideoTimeSeconds(41);
+        setup("COUNTDOWN", source);
+
+        BattleOnlineRoomDto opened = service.videoEvent("VIDEO1", "host", event("CUE", 1, 36));
+        assertEquals(35D, opened.getVideoPositionSeconds(), 0D);
+        BattleOnlineAnswerDto submission = answer();
+        service.answer("VIDEO1", "alice", submission);
+        service.answer("VIDEO1", "bob", submission);
+
+        BattleOnlineRoomDto resumed = service.getRoom("VIDEO1", "host");
+        assertEquals("WATCHING", resumed.getVideoPhase());
+        assertEquals(2, resumed.getCurrentQuestionIndex());
+        assertEquals(25D, resumed.getVideoPositionSeconds(), 0D);
+        rejected(() -> service.videoEvent("VIDEO1", "host", event("CUE", 1, 35)));
+        assertEquals("ANSWERING", service.videoEvent("VIDEO1", "host", event("CUE", 2, 41)).getVideoPhase());
+    }
+
     @Test public void leavingTheLastUnansweredStudentResumesVideoForTheRemainingClass() throws Exception {
         setup("COUNTDOWN");
         service.videoEvent("VIDEO1","host",event("CUE",1,5));
@@ -209,12 +271,12 @@ public class BattleOnlineVideoTest {
 
     @Test public void finalQuestionEndsTheMatchWithoutWaitingForTheRemainingVideoOrAMatchTimer() throws Exception {
         setup("COUNTDOWN"); service.videoEvent("VIDEO1","host",event("CUE",1,5));
-        set(room,"questionEndsAt",System.currentTimeMillis()-1); ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",0);
+        set(room,"questionEndsAt",System.currentTimeMillis()-2000L); ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",0);
         service.videoEvent("VIDEO1","host",event("PROGRESS",2,8));
         assertEquals(8D,service.getRoom("VIDEO1","host").getVideoPositionSeconds(),0D);
         service.videoEvent("VIDEO1","host",event("CUE",2,10));
         BattleOnlineAnswerDto finalAnswer=answer();
-        set(room,"questionEndsAt",System.currentTimeMillis()-1); ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",1);
+        set(room,"questionEndsAt",System.currentTimeMillis()-2000L); ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",1);
         assertEquals("FINISHED",service.getRoom("VIDEO1","host").getStatus());
         assertEquals(0L,service.getRoom("VIDEO1","host").getMatchEndsAt());
         rejected(() -> service.answer("VIDEO1","alice",finalAnswer));
@@ -255,7 +317,7 @@ public class BattleOnlineVideoTest {
         service.videoEvent("VIDEO1","host",event("CUE",1,5));
         long active=ReflectionTestUtils.invokeMethod(service,"demonGameTime",room,now);
         assertEquals(active+1000L,(long)ReflectionTestUtils.invokeMethod(service,"demonGameTime",room,now+1000L));
-        set(room,"questionEndsAt",System.currentTimeMillis()-1);
+        set(room,"questionEndsAt",System.currentTimeMillis()-2000L);
         ReflectionTestUtils.invokeMethod(service,"advanceClassicQuestion","VIDEO1",0);
         long second=ReflectionTestUtils.invokeMethod(service,"demonGameTime",room,now);
         assertEquals(second,(long)ReflectionTestUtils.invokeMethod(service,"demonGameTime",room,now+60000L));
