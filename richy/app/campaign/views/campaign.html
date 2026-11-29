@@ -157,10 +157,18 @@
             </p>
             <p ng-if="vm.studentMode && !vm.canEditAnyFlowerDay()" class="campaign-muted campaign-no-print">Em tích những việc đã làm trong ngày hôm nay.</p>
             <p ng-if="vm.checkError" class="campaign-alert campaign-no-print" role="alert">{{vm.checkError}}</p>
-            <p ng-if="vm.saveNotice" class="campaign-muted campaign-no-print" role="status">{{vm.saveNotice}}</p>
+            <p ng-if="vm.saveNotice === 'Đang lưu…'" class="campaign-muted campaign-no-print" role="status">{{vm.saveNotice}}</p>
             <div class="campaign-advent-paper">
                 <img class="campaign-advent-art" ng-src="{{vm.adventWeek.image}}" width="1654" height="1166"
                     alt="Phiếu tuần {{vm.weekIndex + 1}}. {{vm.adventWeek.title}}. Viết một lời cầu nguyện với Chúa Hài Đồng." draggable="false">
+                <div ng-if="vm.studentMode && vm.student" aria-hidden="true">
+                    <span class="campaign-advent-identity campaign-advent-name"
+                        campaign-advent-identity="((vm.student.saintName || '') + ' ' + (vm.student.fullName || '')).trim()"><span></span></span>
+                    <span class="campaign-advent-identity campaign-advent-class"
+                        campaign-advent-identity="vm.student.classes.join(', ') || 'Chưa xếp lớp'"
+                        campaign-advent-identity-lines="2"><span></span></span>
+                </div>
+                <span class="campaign-advent-identity campaign-advent-parish" aria-label="Giáo xứ Phùng Khoang"><span>Phùng Khoang</span></span>
                 <div class="campaign-advent-marks" ng-if="vm.studentMode" role="group" aria-label="Các việc Hoa Thiêng">
                     <div class="campaign-advent-row" ng-repeat="item in vm.adventItems track by item.itemKey">
                         <label class="campaign-advent-cell" ng-repeat="day in vm.weekDays track by day.date">
@@ -210,6 +218,12 @@
         </section>
     </article>
 </main>
+</div>
+<div ng-if="vm.adventWeek" class="campaign-check-toast-layer campaign-no-print" role="status" aria-live="polite" aria-atomic="true">
+    <div ng-if="vm.checkToast" class="campaign-check-toast" ng-class="{'campaign-check-toast-error': !vm.checkToast.saved}">
+        <i class="fa" ng-class="vm.checkToast.saved ? 'fa-check' : 'fa-exclamation-circle'" aria-hidden="true"></i>
+        <span ng-bind="vm.checkToast.text"></span>
+    </div>
 </div>
 <section ng-if="vm.flowerPrayer" class="campaign-prayer-overlay campaign-no-print" campaign-prayer-dialog role="dialog" aria-modal="true" aria-labelledby="campaign-prayer-heading" ng-attr-aria-describedby="{{vm.flowerPrayer.intention ? 'campaign-prayer-invitation campaign-prayer-text' : 'campaign-prayer-text'}}">
     <div class="campaign-prayer-card">

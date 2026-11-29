@@ -10,7 +10,13 @@ nodeVm.runInNewContext(fs.readFileSync(path.join(__dirname, '../campaign/rosary2
 function setup({campaignsEnabled = true, manager = false, admin = false, credentials = false, id = null, campaign = null, studentMode = false, token = 'a'.repeat(43), entries = [], clock = null, serverTime = Date.UTC(2026,9,1,5), windowExtras = {}, campaignId = null, campaignCode = null, activeCampaigns = null, getError = null, classes = ['Thiếu Nhi 1'], prayerRandom = Math.random} = {}) {
     let Controller;
     const settings = {campaignsEnabled, permissionsLoaded: true, isEducationManagerment: manager, isAdmin: admin};
-    const calls = [], watches = [], events = {};
+    const calls = [], watches = [], events = {}, timers = new Map();
+    const timeout = (callback, delay) => {
+        const handle = Symbol();
+        timers.set(handle, {callback, delay});
+        return handle;
+    };
+    timeout.cancel = handle => timers.delete(handle);
     let dayCallback, dayDelay, destroyed, digests = 0;
     const service = {
         list: async (q, page) => ({data: {content: [], totalPages: 0, totalElements: 0}}),
@@ -40,8 +46,8 @@ function setup({campaignsEnabled = true, manager = false, admin = false, credent
     const ClockDate = clock ? class extends Date { static now() { return clock.now; } } : Date;
     const sandbox = nodeVm.createContext({Date: ClockDate, Math: Object.assign(Object.create(Math), {random: prayerRandom}), angular: {module: () => ({controller: (name, fn) => { Controller = fn; }, directive() {}}), copy: structuredClone, extend: Object.assign}});
     nodeVm.runInContext(source, sandbox);
-    const vm = new Controller({$root: {}, $watch: (...args) => watches.push(args), $evalAsync: fn => {digests++;if(fn)fn();}, $on: (event, fn) => {events[event]=fn;if(event==='$destroy')destroyed = fn;}}, state, {id, studentMode, campaignId, campaignCode}, {URL, location: {hash: '#' + token}, print() {calls.push(['print']);}, confirm:()=>true, ...windowExtras, ...(clock ? {setTimeout(fn, delay) {dayCallback=fn; dayDelay=delay; return 1;}, clearTimeout() {dayCallback=null;}} : {})}, settings, service, {success() {}, error() {}}, {hash(value) {if(windowExtras.history){windowExtras.history.replaceState(null,'','/hoa-thieng'+(campaignCode?'/c/'+campaignCode:campaignId?'/'+campaignId:'')+(value?'#'+value:''));}return this;}, replace() {return this;}}, {hasCredentials: () => credentials});
-    return {vm, settings, calls, apiCalls, service, watches, events, getDayDelay: () => dayDelay, midnight: () => dayCallback(), getDigests: () => digests, destroy: () => destroyed(), hasDayTimer: () => !!dayCallback};
+    const vm = new Controller({$root: {}, $watch: (...args) => watches.push(args), $evalAsync: fn => {digests++;if(fn)fn();}, $on: (event, fn) => {events[event]=fn;if(event==='$destroy')destroyed = fn;}}, state, {id, studentMode, campaignId, campaignCode}, {URL, location: {hash: '#' + token}, print() {calls.push(['print']);}, confirm:()=>true, ...windowExtras, ...(clock ? {setTimeout(fn, delay) {dayCallback=fn; dayDelay=delay; return 1;}, clearTimeout() {dayCallback=null;}} : {})}, settings, service, {success() {}, error() {}}, {hash(value) {if(windowExtras.history){windowExtras.history.replaceState(null,'','/hoa-thieng'+(campaignCode?'/c/'+campaignCode:campaignId?'/'+campaignId:'')+(value?'#'+value:''));}return this;}, replace() {return this;}}, {hasCredentials: () => credentials}, timeout);
+    return {vm, settings, calls, apiCalls, service, watches, events, timers, getDayDelay: () => dayDelay, midnight: () => dayCallback(), getDigests: () => digests, destroy: () => destroyed(), hasDayTimer: () => !!dayCallback};
 }
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
@@ -329,6 +335,33 @@ test('prayer choices never repeat consecutively and Amen or unchecking never iss
         h.vm.checks[key]=false;await h.vm.toggleFlower(item,day);assert.equal(h.vm.flowerPrayer,null);assert.equal(h.vm.savedChecks[key],false);
     }
     assert.equal(h.calls.filter(c=>c[0]==='check').length,50);
+});
+
+test('Advent confirms a saved check and shows a failure toast when unchecking fails', async () => {
+    const campaign = {...adventWindow.AdventCampaign2026.draft(), id: 25};
+    const serverTime = Date.UTC(2026, 10, 29, 4);
+    const h = setup({campaign, studentMode: true, serverTime, clock: {now: serverTime}, windowExtras: adventWindow});
+    await tick();
+    const item = campaign.flowerItems[0], day = h.vm.weekDays[0], key = item.itemKey + ':' + day.date;
+    let complete;
+    h.service.checkFlower = () => new Promise(resolve => { complete = resolve; });
+    h.vm.checks[key] = true;
+    const saving = h.vm.toggleFlower(item, day);
+    assert.equal(h.vm.checkToast, null);
+    complete({data: {completed: true}});
+    await saving;
+    assert.equal(h.vm.checkToast.text, 'Đã lưu hoa thiêng.');
+    assert.ok(h.vm.flowerPrayer);
+    h.vm.closeFlowerPrayer();
+    h.service.checkFlower = async () => { throw {status: 500}; };
+    h.vm.checks[key] = false;
+    await h.vm.toggleFlower(item, day);
+    assert.equal(h.vm.checks[key], true);
+    assert.equal(h.vm.checkToast.text, 'Chưa lưu được hoa thiêng.');
+    assert.equal(h.timers.size, 1);
+    h.destroy();
+    assert.equal(h.timers.size, 0);
+    assert.equal(h.vm.checkToast, null);
 });
 test('each of the eleven confirmed prayer intentions uses its matching deployed illustration',async()=>{
     const images=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/images/flower-prayers-2026/prompts.json'),'utf8')).images;

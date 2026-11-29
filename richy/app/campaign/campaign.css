@@ -249,6 +249,67 @@ html.campaign-garden-open, body.campaign-garden-open { overflow:hidden!important
 .campaign-advent-tools { justify-content:space-between; margin-bottom:12px; }
 .campaign-advent-weeks .btn[aria-pressed="true"] { background:#5f4fa2; border-color:#5f4fa2; color:#fff; }
 .campaign-advent-paper { position:relative; container-type:inline-size; }
+/* Neo chữ ở đầu dưới của từng dòng dọc trên mẫu in. */
+.campaign-advent-identity {
+    position:absolute;
+    height:1.8cqw;
+    transform:rotate(-90deg);
+    transform-origin:bottom left;
+    color:#302586;
+    font:600 1.44cqw / 1.65cqw Arial,sans-serif;
+    white-space:nowrap;
+}
+.campaign-advent-identity > span { display:inline-block; width:max-content; transform-origin:left center; }
+.campaign-advent-name { left:10.2%; bottom:38.5%; width:31.2%; }
+.campaign-advent-class {
+    left:13.75%;
+    bottom:16%;
+    width:8.5%;
+    height:2.56cqw;
+    display:flex;
+    align-items:flex-end;
+    font-size:1.18cqw;
+    line-height:1.28cqw;
+}
+.campaign-advent-class > span { flex:none; white-space:normal; overflow-wrap:anywhere; text-wrap:balance; }
+.campaign-advent-parish { left:13.75%; bottom:51.8%; width:21.8%; }
+.campaign-check-toast-layer {
+    position:fixed;
+    inset:0;
+    z-index:10041;
+    display:flex;
+    align-items:flex-start;
+    justify-content:flex-end;
+    padding:14px;
+    pointer-events:none;
+}
+.campaign-check-toast {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    max-width:100%;
+    padding:10px 14px;
+    border-radius:10px;
+    background:#246447;
+    color:#fff;
+    box-shadow:0 4px 18px #192b3e33;
+    font-weight:600;
+}
+.campaign-check-toast-error { background:#9c3730; }
+@media screen and (max-width:900px) and (orientation:portrait), screen and (hover:none) and (pointer:coarse) and (orientation:portrait) {
+    .campaign-viewport:not(.campaign-scan-view) .campaign-check-toast-layer {
+        position:absolute;
+        inset:auto;
+        top:100%;
+        left:0;
+        width:100vh;
+        width:100dvh;
+        height:100vw;
+        height:100dvw;
+        transform:rotate(-90deg);
+        transform-origin:top left;
+    }
+}
 .campaign-advent-prayer {
     position:absolute;
     left:21.6%;

@@ -1,8 +1,8 @@
 (function () {
     'use strict';
     angular.module('Hrm.Campaign').controller('CampaignController', CampaignController);
-    CampaignController.$inject = ['$scope', '$state', '$stateParams', '$window', 'settings', 'CampaignService', 'toastr', '$location', 'AuthSession'];
-    function CampaignController($scope, $state, $stateParams, $window, settings, service, toastr, $location, auth) {
+    CampaignController.$inject = ['$scope', '$state', '$stateParams', '$window', 'settings', 'CampaignService', 'toastr', '$location', 'AuthSession', '$timeout'];
+    function CampaignController($scope, $state, $stateParams, $window, settings, service, toastr, $location, auth, $timeout) {
         var vm = this;
         vm.settings = settings;
         vm.homeState = function () {
@@ -14,6 +14,7 @@
         }
         var requestNumber = 0;
         var studentRequest = 0;
+        var checkToastTimer;
         var advent = $window.AdventCampaign2026;
         vm.adventWeekNumbers = advent ? advent.weeks.map(function (_, index) { return index + 1; }) : [];
         var prayerIntentions = [
@@ -32,6 +33,19 @@
         var lastPrayer;
         vm.flowerPrayer = null;
         vm.closeFlowerPrayer = function () { vm.flowerPrayer = null; vm.flowerPrayerTrigger = null; };
+        function clearCheckToast() {
+            if (checkToastTimer) { $timeout.cancel(checkToastTimer); checkToastTimer = null; }
+            vm.checkToast = null;
+        }
+        function showCheckToast(saved) {
+            if (!vm.adventWeek) { return; }
+            clearCheckToast();
+            vm.checkToast = {saved: saved, text: saved ? 'Đã lưu hoa thiêng.' : 'Chưa lưu được hoa thiêng.'};
+            checkToastTimer = $timeout(function () {
+                checkToastTimer = null;
+                vm.checkToast = null;
+            }, saved ? 3000 : 4500);
+        }
         function showFlowerPrayer(returnFocus, item) {
             // One reminder for overlapping successful saves; never interrupt another campaign view.
             if (vm.flowerPrayer || vm.sheetLoading || vm.rosaryGuideOpen || vm.gardenOpen || !vm.student) { return; }
@@ -402,6 +416,7 @@
         }
         function loadStudentSheet(id, week) {
             vm.closeFlowerPrayer();
+            clearCheckToast();
             var request = ++studentRequest;
             vm.sheetLoading = true; vm.error = ''; vm.checkError = ''; vm.saveNotice = '';
             return service.studentSheet(studentToken, id, week).then(function (response) {
@@ -444,6 +459,7 @@
         };
         vm.scanAnotherStudent = function () {
             vm.closeFlowerPrayer();
+            clearCheckToast();
             ++gardenExportRequest; vm.gardenExportBusy = false; vm.gardenExportError = ''; vm.gardenEraseMode = false;
             ++gardenRequest; gardenEntries = []; vm.gardenOpen = false; vm.garden = null; vm.gardenDay = null; vm.gardenBusy = false; vm.gardenLoading = false; vm.gardenResetConfirm = false;
             ++studentRequest; vm.student = null; vm.campaign = null; vm.campaigns = []; studentToken = '';
@@ -525,14 +541,26 @@
             pending[pendingKey] = true; vm.checkError = ''; vm.saveNotice = 'Đang lưu…';
             var saveCheck = vm.canEditAnyFlowerDay() ? service.checkFlowerAsAdmin : service.checkFlower;
             return saveCheck(token, campaignId, day.date, item.itemKey, completed).then(function (response) {
-                checks[key] = response.data.completed === true;
+                var result = response && response.data && response.data.completed;
+                checks[key] = typeof result === 'boolean' ? result : previouslySaved;
                 if (current()) {
-                    vm.savedChecks[key] = checks[key]; vm.saveNotice = 'Đã lưu hoa thiêng.';
+                    vm.savedChecks[key] = checks[key];
+                    if (result !== completed) {
+                        vm.checkError = 'Máy chủ chưa xác nhận thay đổi. Em thử lại nhé.';
+                        vm.saveNotice = '';
+                        showCheckToast(false);
+                        return;
+                    }
+                    vm.saveNotice = 'Đã lưu hoa thiêng.';
+                    showCheckToast(true);
                     if (completed && checks[key] && !previouslySaved) { showFlowerPrayer(returnFocus, item); }
                 }
             }, function (error) {
                 checks[key] = previouslySaved;
-                if (current()) { vm.checkError = errorMessage(error); vm.saveNotice = ''; }
+                if (current()) {
+                    vm.checkError = errorMessage(error); vm.saveNotice = '';
+                    showCheckToast(false);
+                }
             }).finally(function () { delete pending[pendingKey]; });
         };
         vm.create = function () {
@@ -642,8 +670,45 @@
         if (hasTarget) { loadTargetCampaign(); }
         else if (vm.studentMode) { loadStudentLanding(); }
         else if ($stateParams.id || $stateParams.campaignCode) { loadDetail(); } else { vm.load(1); }
-        if ($scope.$on) { $scope.$on('$destroy', function () { vm.closeFlowerPrayer(); ++studentRequest; ++gardenRequest; ++gardenExportRequest; if (dayTimer) { $window.clearTimeout(dayTimer); } if ($window.removeEventListener) { $window.removeEventListener('beforeunload', beforeUnload); } }); }
+        if ($scope.$on) { $scope.$on('$destroy', function () { vm.closeFlowerPrayer(); clearCheckToast(); ++studentRequest; ++gardenRequest; ++gardenExportRequest; if (dayTimer) { $window.clearTimeout(dayTimer); } if ($window.removeEventListener) { $window.removeEventListener('beforeunload', beforeUnload); } }); }
     }
+    angular.module('Hrm.Campaign').directive('campaignAdventIdentity', ['$window', function ($window) {
+        return {restrict: 'A', link: function (scope, element, attrs) {
+            var field = element[0], text = field.firstElementChild;
+            function fit() {
+                text.style.width = '';
+                text.style.transform = '';
+                var available = field.clientWidth, needed = text.offsetWidth;
+                if (!available || needed <= available) { return; }
+                if (attrs.campaignAdventIdentityLines === '2') {
+                    var maximumHeight = text.offsetHeight * 2;
+                    var minimumWidth = available, maximumWidth = needed;
+                    // Tìm độ rộng nhỏ nhất để tên lớp xuống dòng mà vẫn vừa dòng kẻ.
+                    while (minimumWidth < maximumWidth) {
+                        var candidate = Math.floor((minimumWidth + maximumWidth) / 2);
+                        text.style.width = candidate + 'px';
+                        if (text.offsetHeight <= maximumHeight) { maximumWidth = candidate; }
+                        else { minimumWidth = candidate + 1; }
+                    }
+                    text.style.width = minimumWidth + 'px';
+                    needed = minimumWidth;
+                }
+                if (needed > available) { text.style.transform = 'scaleX(' + available / needed + ')'; }
+            }
+            scope.$watch(attrs.campaignAdventIdentity, function (value) {
+                text.textContent = value || '';
+                fit();
+            });
+            // Giữ nội dung trong đúng chiều dài dòng kẻ khi xoay máy hoặc đổi khổ in.
+            var observer = $window.ResizeObserver && new $window.ResizeObserver(fit);
+            if (observer) { observer.observe(field); }
+            $window.addEventListener('beforeprint', fit);
+            scope.$on('$destroy', function () {
+                if (observer) { observer.disconnect(); }
+                $window.removeEventListener('beforeprint', fit);
+            });
+        }};
+    }]);
     angular.module('Hrm.Campaign').directive('campaignAdventPrayer', ['$window', function ($window) {
         return {restrict: 'A', require: 'ngModel', link: function (scope, element, attrs, model) {
             var advent = $window.AdventCampaign2026;
