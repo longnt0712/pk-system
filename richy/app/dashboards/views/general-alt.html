@@ -792,16 +792,27 @@
                 <span class="learning-blob learning-blob-1"></span><span class="learning-blob learning-blob-2"></span>
             </a>
         </div>
-        <!-- HOA THIÊNG -->
-        <div class="learning-tile-wrap" ng-if="settings.campaignsEnabled === true">
-            <a ui-sref="campaigns" href="campaigns" class="learning-tile learning-tile-flower">
+        <!-- HOA THIÊNG: bấm để xổ ra "Chiến dịch" và "Slide hướng dẫn" (bộ slide công khai, không cần đăng nhập) -->
+        <div class="learning-tile-wrap learning-tile-dropdown" ng-if="settings.campaignsEnabled === true"
+             ng-class="{'is-open': vm.flowerMenuOpen}" ng-keydown="$event.key === 'Escape' && (vm.flowerMenuOpen = false)">
+            <button type="button" class="learning-tile learning-tile-flower" ng-click="vm.flowerMenuOpen = !vm.flowerMenuOpen"
+                    aria-haspopup="true" aria-controls="flower-tile-menu" aria-expanded="{{!!vm.flowerMenuOpen}}">
                 <span class="learning-tile-icon"><i class="fa fa-leaf" aria-hidden="true"></i></span>
                 <span class="learning-tile-title">HOA THIÊNG</span>
-                <span class="learning-tile-desc">Chiến dịch và thực hành mỗi ngày</span>
-                <span class="learning-tile-go"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+                <span class="learning-tile-desc">Chiến dịch và slide hướng dẫn</span>
+                <span class="learning-tile-go"><i class="fa" ng-class="vm.flowerMenuOpen ? 'fa-chevron-up' : 'fa-chevron-down'" aria-hidden="true"></i></span>
                 <span class="learning-blob learning-blob-1"></span>
                 <span class="learning-blob learning-blob-2"></span>
-            </a>
+            </button>
+            <div class="learning-tile-menu-backdrop" ng-if="vm.flowerMenuOpen" ng-click="vm.flowerMenuOpen = false" aria-hidden="true"></div>
+            <div class="learning-tile-menu" id="flower-tile-menu" ng-if="vm.flowerMenuOpen">
+                <a ui-sref="campaigns" href="campaigns" ng-click="vm.flowerMenuOpen = false">
+                    <i class="fa fa-leaf" aria-hidden="true"></i><span><b>Chiến dịch</b><small>Phiếu và vườn hoa thiêng</small></span>
+                </a>
+                <a href="https://claude.ai/artifact/R5DbHCBMDxvPUu89WfBpCu" target="_blank" rel="noopener" ng-click="vm.flowerMenuOpen = false">
+                    <i class="fa fa-play-circle" aria-hidden="true"></i><span><b>Slide hướng dẫn</b><small>Cách làm phiếu Hoa thiêng</small></span>
+                </a>
+            </div>
         </div>
 
         <div class="learning-tile-wrap" ng-if="vm.isTnttDomain && vm.myUser.id">
@@ -1500,6 +1511,27 @@
     }
 
     .learning-tile-flower { background:linear-gradient(135deg,#247b5d,#389884); }
+    /* Ô Hoa thiêng mở menu xổ xuống (ô có overflow:hidden nên menu nằm cạnh ô, không bên trong). */
+    .learning-tile-dropdown { position:relative; }
+    .learning-tile-dropdown.is-open { z-index:30; }
+    button.learning-tile { border:0; font:inherit; text-align:left; cursor:pointer; }
+    .learning-tile-menu-backdrop { position:fixed; inset:0; z-index:1; background:transparent; }
+    .learning-tile-menu { position:absolute; z-index:2; left:0; right:0; top:calc(100% + 8px); padding:6px;
+        border-radius:16px; background:#fff; border:1px solid #d9e8e1; box-shadow:0 16px 34px rgba(36,63,52,.22);
+        animation:learning-tile-menu-in .16s ease-out both; }
+    .learning-tile-menu a { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px;
+        color:#1f4d3d; text-decoration:none !important; }
+    .learning-tile-menu a + a { margin-top:2px; }
+    .learning-tile-menu a:hover, .learning-tile-menu a:focus { background:#e8f4ee; }
+    .learning-tile-menu a > i { flex:none; width:30px; height:30px; display:flex; align-items:center; justify-content:center;
+        border-radius:10px; background:linear-gradient(135deg,#247b5d,#389884); color:#fff; font-size:14px; }
+    .learning-tile-menu b { display:block; font-size:13px; font-weight:800; line-height:1.2; }
+    .learning-tile-menu small { display:block; margin-top:2px; font-size:11px; color:#5d7a6e; line-height:1.25; }
+    @keyframes learning-tile-menu-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+    .global-dark-mode .learning-tile-menu { background:#1f2a33; border-color:#33505f; }
+    .global-dark-mode .learning-tile-menu a { color:#d7efe4; }
+    .global-dark-mode .learning-tile-menu a:hover, .global-dark-mode .learning-tile-menu a:focus { background:#27404a; }
+    .global-dark-mode .learning-tile-menu small { color:#9cbcae; }
 
     .learning-tile-work-register { background:linear-gradient(135deg,#36578b,#4c4482); }
 
