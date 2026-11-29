@@ -30,7 +30,16 @@ for (const viewport of [
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         await page.route('**/*', route => route.abort());
-        await page.setContent('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + shell + '</body></html>');
+        await page.route('http://header-layout.test/**', route => {
+            if (route.request().isNavigationRequest()) {
+                return route.fulfill({contentType: 'text/html', body: '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + shell + '</body></html>'});
+            }
+            if (route.request().url() === 'http://header-layout.test/api/system/server-restart' && route.request().method() === 'GET') {
+                return route.fulfill({json: {available: false}});
+            }
+            return route.abort();
+        });
+        await page.goto('http://header-layout.test/');
         for (const css of ['external/bootstrap.min.css', 'components-md.min.css', 'plugins-md.min.css', 'layout-hoz.min.css', 'default.min.css', 'custom.css']) {
             await page.addStyleTag({path: path.join(app, 'assets/css', css)});
         }
@@ -39,14 +48,16 @@ for (const viewport of [
             await page.addScriptTag({path: path.join(app, 'assets/scripts/external', script)});
         }
         await page.evaluate(nav => {
-            window.Hrm = angular.module('HeaderLayoutTest', []).value('$state', {});
+            const settings = {permissionsLoaded: true, ieltsRoom: true, salesEnabled: false, isAdmin: true, isViewer: true,
+                campaignsEnabled: true, fairsEnabled: true, assetsPath: 'assets', api: {baseUrl: '/', apiV1Url: 'api/'}};
+            window.Hrm = angular.module('HeaderLayoutTest', []).value('$state', {}).value('settings', settings).value('toastr', {});
             window.Layout = {initContent() {}};
             window.headerErrors = [];
             Hrm.value('$exceptionHandler', error => headerErrors.push(error.message));
             Hrm.run(['$rootScope', '$templateCache', (root, templates) => {
                 root.appVersion = 'header-layout-test';
                 templates.put('common/views/navs/header-hoz.html?v=' + root.appVersion, nav);
-                root.settings = {permissionsLoaded: true, ieltsRoom: true, salesEnabled: false, isAdmin: true, isViewer: true, campaignsEnabled: true, fairsEnabled: true, assetsPath: 'assets', api: {baseUrl: '/'}};
+                root.settings = settings;
                 root.currentUser = {person: {lastName: 'NGUYỄN', firstName: 'NGƯỜI DÙNG THỬ NGHIỆM'}, username: 'long.tablet.account', hasPhoto: false};
                 root.canManageOwnProfile = () => true;
                 root.$state = {current: {name: 'application.dashboard'}, includes: () => false};
@@ -97,6 +108,22 @@ for (const viewport of [
             assert.ok(geometry.x >= nav.x && geometry.x + geometry.width <= nav.x + nav.width + 1, 'hamburger stays inside navbar');
             await page.locator('.navbar-toggle').click();
             await page.waitForFunction(() => document.querySelector('#bs-example-navbar-collapse-1').classList.contains('in') && !document.querySelector('#bs-example-navbar-collapse-1').classList.contains('collapsing'));
+        }
+        if (viewport.width === 390 || viewport.width === 1920) {
+            await page.evaluate(() => {
+                const root = angular.element(document.body).scope();
+                root.$apply(() => { root.settings.salesEnabled = true; });
+            });
+            const flower = page.locator('.flower-nav');
+            assert.equal(await flower.evaluate(item => item.previousElementSibling.querySelector('a').getAttribute('href')), 'product');
+            await flower.locator(':scope > a').click();
+            assert.deepEqual(await flower.locator('.dropdown-menu a:visible').evaluateAll(links =>
+                links.map(link => link.getAttribute('href'))), ['campaigns', '/campaign/advent2026/guide.html']);
+            await flower.locator(':scope > a').click();
+            await page.evaluate(() => {
+                const root = angular.element(document.body).scope();
+                root.$apply(() => { root.settings.salesEnabled = false; });
+            });
         }
         await page.locator('.global-theme-toggle').click();
         assert.equal(await page.evaluate(() => document.documentElement.classList.contains('global-dark-mode')), true, 'unlabelled theme control still enables dark mode');

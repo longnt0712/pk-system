@@ -325,6 +325,15 @@ html.campaign-garden-open, body.campaign-garden-open { overflow:hidden!important
 }
 .campaign-advent-prayer:focus-visible { outline:2px solid #7563b1; outline-offset:6px; border-radius:4px; }
 .campaign-advent-prayer::placeholder { color:#62558d; opacity:.65; }
+.campaign-advent-prayer-preview, .campaign-advent-prayer-editor { display:none; }
+@media screen and (max-width:767px), screen and (any-pointer:coarse) {
+    textarea.campaign-advent-prayer { display:none; }
+    .campaign-advent-prayer-preview { display:block; white-space:pre-wrap; cursor:text; }
+    .campaign-advent-prayer-preview.is-empty { color:#62558d; }
+    .campaign-advent-prayer-editor { display:block; margin-top:14px; }
+    /* Keep the mobile editor at a readable size before keyboard focus on iOS. */
+    .campaign-advent-prayer-editor textarea { font-size:16px; }
+}
 .campaign-advent-prayer-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:14px 0; }
 .campaign-advent-prayer-actions p { flex:1 1 300px; margin:0; }
 .campaign-advent-garden { background:linear-gradient(#f3eaf8 0%,#fffaf0 44%,#e1ecd6 100%); }
