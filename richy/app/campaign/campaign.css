@@ -228,6 +228,7 @@ html.campaign-garden-open, body.campaign-garden-open { overflow:hidden!important
 .campaign-garden-picker-card p { font-size:14px; line-height:1.5; margin:12px 0; }
 .campaign-garden-large-flower { display:block; width:min(270px,80vw); height:auto; margin:12px auto; }
 .campaign-garden-large-flower path { cursor:pointer; touch-action:manipulation; }
+.campaign-garden-prayer-petal { stroke:#6b4385; stroke-width:2.5; stroke-dasharray:5 3; }
 .campaign-garden-large-flower path:focus-visible { stroke:#286BAF; stroke-width:3px; outline:none; }
 .campaign-garden-large-flower path[aria-disabled=true] { cursor:default; }
 .campaign-garden-palette { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; }

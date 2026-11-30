@@ -201,7 +201,7 @@
                     aria-describedby="campaign-weekly-prayer-help" placeholder="Lạy Chúa Hài Đồng,…"></textarea>
             </div>
             <div ng-if="vm.studentMode" class="campaign-advent-prayer-actions campaign-no-print">
-                <p id="campaign-weekly-prayer-help" class="campaign-muted">{{vm.prayerWordCount()}}/25 từ · {{vm.weeklyPrayer.text.length}}/120 ký tự · Mỗi tuần viết lời nguyện được 1 lượt tô.</p>
+                <p id="campaign-weekly-prayer-help" class="campaign-muted">{{vm.prayerWordCount()}}/25 từ · {{vm.weeklyPrayer.text.length}}/120 ký tự · Mỗi tuần viết một lời nguyện. Lưu xong, em có thể tự tô cánh thứ 6 của hoa Chúa nhật tuần này.</p>
                 <button type="button" class="btn btn-default" ng-click="vm.saveWeeklyPrayer()" ng-disabled="!vm.canEditWeeklyPrayer() || vm.weeklyPrayer.saving || !vm.hasUnsavedPrayer()">{{vm.weeklyPrayer.saving ? 'Đang lưu…' : 'Lưu lời nguyện'}}</button>
                 <button type="button" class="btn campaign-garden-button" ng-if="vm.gardenEnabled()" ng-click="vm.openGarden()" ng-disabled="vm.sheetLoading || vm.weeklyPrayer.saving || vm.saveNotice === 'Đang lưu…'">Tô vườn hoa 🌼</button>
                 <button type="button" class="btn btn-default" ng-if="vm.isGuestAdventSheet()" ng-click="vm.scanAnotherStudent()" ng-disabled="vm.weeklyPrayer.saving">Quét thẻ học sinh khác</button>
@@ -290,7 +290,7 @@
             <button type="button" class="btn btn-default" ng-click="vm.closeGarden()" ng-disabled="vm.gardenBusy">Về Hoa thiêng</button>
         </header>
         <p class="campaign-garden-help" ng-if="!vm.isAdventGarden()">Mỗi ngày một bông hoa. Tích một việc đã làm để nhận một lượt tô cho ngày đó, rồi chọn bông hoa, chọn màu và chạm vào cánh muốn tô.</p>
-        <p class="campaign-garden-help" ng-if="vm.isAdventGarden()">Tham dự Thánh lễ được 2 lượt tô, mỗi việc khác được 1 lượt. Viết lời nguyện được 1 lượt cho ngày lưu đầu tiên trong tuần. Em chọn bông hoa của ngày đó, rồi chọn màu và chạm vào cánh muốn tô.</p>
+        <p class="campaign-garden-help" ng-if="vm.isAdventGarden()">Tham dự Thánh lễ được 2 lượt tô, mỗi việc khác được 1 lượt. Lưu lời nguyện của tuần để mở cánh thứ 6 của hoa Chúa nhật. Em chọn màu rồi chạm vào cánh muốn tô.</p>
         <p role="status" ng-if="vm.gardenLoading">Đang mở vườn hoa…</p>
         <div ng-if="vm.gardenError" class="campaign-alert" role="alert">{{vm.gardenError}} <button class="btn btn-default" ng-click="vm.loadGarden()" ng-disabled="vm.gardenBusy">Tải lại</button></div>
         <div ng-if="vm.garden && !vm.gardenLoading">
@@ -303,7 +303,7 @@
                     <svg viewBox="-80 -80 160 205" aria-hidden="true" focusable="false">
                         <path d="M 0 35 L 0 115" fill="none" stroke="#33713B" stroke-width="7"/>
                         <path d="M 0 95 Q -55 82 -51 49 Q -9 53 0 95 M 0 103 Q 55 91 50 59 Q 9 65 0 103" fill="#73B950" stroke="#305630" stroke-width="3"/>
-                        <path ng-repeat="petal in flower.petals track by petal.key" ng-attr-d="{{petal.path}}" ng-attr-fill="{{petal.color}}" stroke="#513E32" stroke-width="2.5"/>
+                        <path ng-repeat="petal in flower.petals track by petal.key" ng-attr-d="{{petal.path}}" ng-attr-fill="{{petal.color}}" stroke="#513E32" stroke-width="2.5" ng-class="{'campaign-garden-prayer-petal': petal.isPrayer}"/>
                         <circle r="19" fill="#F6C654" stroke="#9D6B24" stroke-width="2.5"/>
                         <text y="6" text-anchor="middle" fill="#5A3B1F" font-size="19" font-weight="700">{{flower.day}}</text>
                     </svg>
@@ -321,8 +321,9 @@
             <header><h2 id="campaign-garden-day-heading" tabindex="-1">Bông hoa ngày {{vm.formatDate(vm.gardenDay.date)}}</h2><button type="button" class="btn btn-default" ng-click="vm.gardenDay = null" ng-disabled="vm.gardenBusy">Đóng</button></header>
             <p ng-if="!vm.gardenDay.future">Được {{vm.gardenDay.earned}} lượt tô · Còn <strong>{{vm.gardenDay.available}} lượt tô</strong>. Em có thể đổi màu cánh đã tô.</p>
             <p ng-if="vm.gardenDay.future">Bông hoa này dành cho ngày sắp tới. Em hãy quay lại vào ngày đó nhé!</p>
+            <p ng-if="vm.gardenDay.prayerPetal && !vm.gardenDay.future">{{vm.gardenDay.prayerPetal.locked ? 'Lưu lời nguyện của tuần này để mở cánh có viền nét đứt.' : 'Cánh có viền nét đứt dành cho lời nguyện của tuần này.'}}</p>
             <svg class="campaign-garden-large-flower" viewBox="-85 -85 170 170" role="group" aria-label="Chọn cánh hoa muốn tô">
-                <path ng-repeat="petal in vm.gardenDay.petals track by petal.key" ng-attr-d="{{petal.path}}" ng-attr-fill="{{petal.color}}" stroke="#513E32" stroke-width="1.5" role="button" tabindex="0" aria-label="{{vm.gardenEraseMode ? 'Xóa màu cánh ' : 'Tô cánh '}}{{petal.number}}" ng-attr-aria-disabled="{{vm.gardenBusy || vm.gardenDay.future}}" ng-click="vm.paintGardenPetal(petal)" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && vm.paintGardenPetal(petal); $event.key === ' ' && $event.preventDefault()"><title>Cánh {{petal.number}}</title></path>
+                <path ng-repeat="petal in vm.gardenDay.petals track by petal.key" ng-attr-d="{{petal.path}}" ng-attr-fill="{{petal.color}}" stroke="#513E32" stroke-width="1.5" ng-class="{'campaign-garden-prayer-petal': petal.isPrayer}" role="button" tabindex="0" aria-label="{{vm.gardenEraseMode ? 'Xóa màu cánh ' : 'Tô cánh '}}{{petal.number}}{{petal.isPrayer ? ' – Lời nguyện' : ''}}" ng-attr-aria-disabled="{{vm.gardenBusy || vm.gardenDay.future || petal.locked}}" ng-click="vm.paintGardenPetal(petal)" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && vm.paintGardenPetal(petal); $event.key === ' ' && $event.preventDefault()"><title>Cánh {{petal.number}}{{petal.isPrayer ? ' – Lời nguyện' : ''}}</title></path>
                 <circle r="18" fill="#F6C654" stroke="#9D6B24" stroke-width="1.5"/>
                 <text y="5" text-anchor="middle" fill="#5A3B1F" font-size="17" font-weight="700" aria-hidden="true">{{vm.gardenDay.day}}</text>
             </svg>

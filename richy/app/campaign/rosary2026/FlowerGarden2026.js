@@ -26,27 +26,38 @@
     }
     function build(campaign, entries, today) {
         var advent = isAdvent(campaign) ? root.AdventCampaign2026 : null;
-        var items = advent ? advent.petalItems(campaign) : campaign.flowerItems || [], byDate = {}, earnedTotal = 0, usedTotal = 0;
+        var byDate = {}, earnedTotal = 0, usedTotal = 0, availableTotal = 0;
         (entries || []).forEach(function (entry) { (byDate[entry.date] || (byDate[entry.date] = {}))[entry.itemKey] = entry; });
         var flowers = [];
         for (var day = 1; day <= (advent ? 35 : 31); day++) {
             var date = advent ? new Date(Date.parse(campaign.startDate + 'T00:00:00Z') + (day - 1) * 86400000).toISOString().slice(0, 10) : '2026-10-' + ('0' + day).slice(-2);
-            var values = byDate[date] || {}, earned = 0, used = 0;
+            var items = advent ? advent.petalItems(campaign, date) : campaign.flowerItems || [];
+            var values = byDate[date] || {}, earned = 0, used = 0, prayerPetal = null;
             var petals = items.map(function (item, index) {
                 var entry = values[item.itemKey] || {}, color = palette.some(function (p) { return p.color === entry.paintColor; }) ? entry.paintColor : null;
-                earned += advent ? advent.credit(campaign, entry) : (entry.completed === true ? 1 : 0);
+                var credit = advent ? advent.credit(campaign, entry) : (entry.completed === true ? 1 : 0);
+                var isPrayer = !!advent && item.itemKey === advent.prayerKey;
+                if (isPrayer && !credit) { color = null; }
+                earned += credit;
                 if (color) { used++; }
-                return {key: item.itemKey, name: item.name, number: index + 1, path: petalPath(index, items.length), color: color || '#FFFFFF'};
+                var petal = {key: item.itemKey, name: item.name, number: index + 1, path: petalPath(index, items.length),
+                    color: color || '#FFFFFF', isPrayer: isPrayer, locked: isPrayer && !credit};
+                if (isPrayer) { prayerPetal = petal; }
+                return petal;
             });
+            var prayerAvailable = prayerPetal && !prayerPetal.locked && prayerPetal.color === '#FFFFFF' ? 1 : 0;
+            var practiceAvailable = Math.max(0, earned - used - prayerAvailable);
+            var available = practiceAvailable + prayerAvailable;
             var row = Math.floor((day - 1) / 5), col = (day - 1) % 5;
             if (!advent && day >= 26) { row = 5; col = day - 26; }
             if (advent) { row = Math.floor((day - 1) / 7); col = (day - 1) % 7; }
             var columns = advent ? 7 : row === 5 ? 6 : 5, x = 82 + col * (776 / (columns - 1)), y = 775 + row * (advent ? 180 : 148);
-            flowers.push({date: date, day: Number(date.slice(-2)), dateLabel: date.slice(8) + '/' + date.slice(5, 7), column: col, columns: columns, petals: petals, earned: earned, used: used, available: Math.max(0, earned - used),
+            flowers.push({date: date, day: Number(date.slice(-2)), dateLabel: date.slice(8) + '/' + date.slice(5, 7), column: col, columns: columns, petals: petals,
+                earned: earned, used: used, available: available, practiceAvailable: practiceAvailable, prayerPetal: prayerPetal,
                 future: date > today, left: (x / 940 * 100) + '%', top: (y / 1672 * 100) + '%'});
-            earnedTotal += earned; usedTotal += used;
+            earnedTotal += earned; usedTotal += used; availableTotal += available;
         }
-        return {flowers: flowers, earned: earnedTotal, used: usedTotal, available: Math.max(0, earnedTotal - usedTotal)};
+        return {flowers: flowers, earned: earnedTotal, used: usedTotal, available: availableTotal};
     }
     function svgMarkup(campaign, entries) {
         var advent = isAdvent(campaign);

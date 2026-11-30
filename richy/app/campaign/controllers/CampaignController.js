@@ -168,7 +168,10 @@
             if (vm.gardenBusy || vm.gardenLoading || !vm.gardenDay || vm.gardenDay.future) { return; }
             var erase = vm.gardenEraseMode;
             if (erase && petal.color === '#FFFFFF') { return; }
-            if (!erase && petal.color === '#FFFFFF' && !vm.gardenDay.available) { vm.gardenNotice = 'Ngày này đã hết lượt tô. Em hãy tích những việc đã thực hiện để nhận thêm lượt nhé.'; return; }
+            if (petal.locked) { vm.gardenNotice = 'Em hãy viết và lưu lời nguyện của tuần này để mở cánh thứ 6.'; return; }
+            if (!erase && !petal.isPrayer && petal.color === '#FFFFFF' && !vm.gardenDay.practiceAvailable) {
+                vm.gardenNotice = 'Ngày này đã hết lượt tô cho các việc Hoa thiêng. Em hãy tích thêm việc đã thực hiện nhé.'; return;
+            }
             var token = studentToken, id = vm.campaign.id, date = vm.gardenDay.date, request = ++gardenRequest;
             vm.gardenBusy = true; vm.gardenError = ''; vm.gardenNotice = erase ? 'Đang xóa màu cánh hoa…' : 'Đang lưu màu…';
             var change = erase ? service.eraseFlowerPetal(token, id, date, petal.key) : service.paintFlower(token, id, date, petal.key, vm.gardenColor);

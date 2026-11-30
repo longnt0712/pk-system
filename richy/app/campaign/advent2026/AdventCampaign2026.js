@@ -126,11 +126,12 @@
         return text;
     }
 
-    function petalItems(campaign) {
-        return (campaign.flowerItems || []).concat([
-            {itemKey: massBonusKey, name: 'Lượt thêm khi tham dự Thánh lễ'},
-            {itemKey: prayerKey, name: 'Viết lời nguyện trong tuần'}
-        ]);
+    function petalItems(campaign, date) {
+        var items = (campaign.flowerItems || []).concat({itemKey: massBonusKey, name: 'Lượt thêm khi tham dự Thánh lễ'});
+        if (new Date(date + 'T00:00:00Z').getUTCDay() === 0) {
+            items.push({itemKey: prayerKey, name: 'Lời nguyện trong tuần'});
+        }
+        return items;
     }
 
     function credit(campaign, entry) {
