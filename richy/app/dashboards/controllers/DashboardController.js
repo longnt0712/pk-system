@@ -31,6 +31,23 @@
 
         var vm = this;
 
+        vm.openFlowerDialog = function () {
+            var dialog = $window.document.getElementById('dashboard-flower-dialog');
+            if (dialog && !dialog.open) { dialog.showModal(); }
+        };
+
+        vm.closeFlowerDialog = function (event) {
+            var dialog = $window.document.getElementById('dashboard-flower-dialog');
+            if (!dialog || !dialog.open) { return; }
+            if (event) {
+                if (event.target !== dialog) { return; }
+                var bounds = dialog.getBoundingClientRect();
+                if (event.clientX >= bounds.left && event.clientX <= bounds.right &&
+                        event.clientY >= bounds.top && event.clientY <= bounds.bottom) { return; }
+            }
+            dialog.close();
+        };
+
         vm.isTnttDomain = /^(www\.)?tnttphungkhoang\.com$/i.test(($window.location || {}).hostname || '');
 
         vm.currentUser = {};
