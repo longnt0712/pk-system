@@ -50,6 +50,7 @@ export function createTaskWorkspace({byId, element, showMessage}) {
     let saving = false;
     let editingTask = null;
     let allTasks = [];
+    const savingStatuses = new Set();
     const canImport = () => profile?.laQuanTri === true;
 
     function resetPreview() {
@@ -98,6 +99,21 @@ export function createTaskWorkspace({byId, element, showMessage}) {
         select.value = previous;
     }
 
+    function renderTaskStatus(task) {
+        const className = 'task-status ' + (statusStyles[task.trangThai] || '');
+        if (!profile) { return element('span', className, task.trangThai); }
+
+        const picker = element('div', className + ' task-status-picker');
+        const select = element('select');
+        select.setAttribute('aria-label', 'Trạng thái công việc ' + task.tieuDe);
+        select.append(...Object.keys(statusStyles).map(status => element('option', '', status)));
+        select.value = task.trangThai;
+        select.disabled = savingStatuses.has(task.id);
+        select.addEventListener('change', () => saveTaskStatus(task, select));
+        picker.append(select);
+        return picker;
+    }
+
     function renderTasks() {
         if (filters.hidden) { return; }
         const values = Object.fromEntries(new FormData(filters));
@@ -115,8 +131,7 @@ export function createTaskWorkspace({byId, element, showMessage}) {
         const cards = matching.map(task => {
             const card = element('article', 'task-card');
             const heading = element('header', 'task-card-heading');
-            heading.append(element('h2', '', task.tieuDe),
-                element('span', 'task-status ' + (statusStyles[task.trangThai] || ''), task.trangThai));
+            heading.append(element('h2', '', task.tieuDe), renderTaskStatus(task));
             const meta = element('dl', 'task-meta');
             for (const [label, value] of [
                 ['Ngày', formatTaskDate(task.ngay)],
@@ -229,6 +244,28 @@ export function createTaskWorkspace({byId, element, showMessage}) {
         editingTask = null;
         taskForm.reset();
         taskDialog.close();
+    }
+
+    async function saveTaskStatus(task, select) {
+        const status = select.value;
+        if (!profile || !Object.hasOwn(statusStyles, status) || status === task.trangThai || savingStatuses.has(task.id)) { return; }
+        const activeSession = session;
+        savingStatuses.add(task.id);
+        select.disabled = true;
+        showMessage('tasks-error', '');
+        showMessage('tasks-status', 'Đang lưu trạng thái…');
+        try {
+            await firebase.saveTask({...task, trangThai: status}, normalizeEmail(profile.email), task);
+            if (activeSession === session) { showMessage('tasks-status', 'Đã cập nhật trạng thái.'); }
+        } catch (error) {
+            if (activeSession === session) {
+                showMessage('tasks-status', '');
+                showMessage('tasks-error', errorMessage(error));
+            }
+        } finally {
+            savingStatuses.delete(task.id);
+            renderTasks();
+        }
     }
 
     async function removeTask(task, button) {
@@ -369,5 +406,9 @@ export function createTaskWorkspace({byId, element, showMessage}) {
         }
     });
 
-    return {connect, clearProfile, setProfile, get importing() { return importing; }, get saving() { return saving; }};
+    return {
+        connect, clearProfile, setProfile,
+        get importing() { return importing; },
+        get saving() { return saving || savingStatuses.size > 0; }
+    };
 }
