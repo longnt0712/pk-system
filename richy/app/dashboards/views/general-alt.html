@@ -810,10 +810,11 @@
                         <i class="fa fa-times" aria-hidden="true"></i>
                     </button>
                 </header>
-                <a ui-sref="campaigns" href="campaigns" ng-click="vm.closeFlowerDialog()">
+                <!-- Use same-tab document navigation for both public pages. -->
+                <a href="/campaigns" target="_self">
                     <i class="fa fa-leaf" aria-hidden="true"></i><span><b>Chiến dịch</b><small>Phiếu và vườn hoa thiêng</small></span>
                 </a>
-                <a href="/campaign/advent2026/guide.html" target="_blank" rel="noopener" ng-click="vm.closeFlowerDialog()">
+                <a href="/campaign/advent2026/guide.html" target="_self">
                     <i class="fa fa-play-circle" aria-hidden="true"></i><span><b>Slide hướng dẫn</b><small>Cách làm phiếu Hoa thiêng</small></span>
                 </a>
             </dialog>
