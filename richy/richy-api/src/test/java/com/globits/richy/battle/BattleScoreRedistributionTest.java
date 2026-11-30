@@ -47,14 +47,14 @@ public class BattleScoreRedistributionTest {
         assertEquals(7, BattleScoreRedistribution.skillCount(10, new Random(1)));
     }
 
-    @Test public void eggsAreWeightedRelativeToFreezeAndHaveAnOrdinaryFallback() {
+    @Test public void eggsMatchFreezeOddsAndHaveAnOrdinaryFallback() {
         int[] ticket = {0};
         GiftDropGame game = new GiftDropGame(10, new Random() {
             @Override public int nextInt(int bound) { return ticket[0]; }
         }, Arrays.asList("FREEZE", BattleScoreRedistribution.SKILL_TYPE));
         long now = System.currentTimeMillis();
         int[] weights = ReflectionTestUtils.invokeMethod(game, "weightsForEffects", false, false, 0, now);
-        assertEquals(weights[0] * 0.7D, weights[1], 2D);
+        assertEquals(weights[0], weights[1]);
         ticket[0] = weights[0];
         String eligible = game.snapshot("eligible").gifts.get(0).id;
         String tied = game.snapshot("tied").gifts.get(0).id;

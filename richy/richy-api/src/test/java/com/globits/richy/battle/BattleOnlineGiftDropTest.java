@@ -39,31 +39,98 @@ public class BattleOnlineGiftDropTest {
     }
     @After public void cleanup() { service.destroy(); }
     private BattleOnlineGiftClaimDto request(String id) { BattleOnlineGiftClaimDto d=new BattleOnlineGiftClaimDto(); d.setGiftId(id); return d; }
-    @Test public void redistributionEggTransfersBetweenTeamsWithoutOpeningATargetModal() {
+    private BattleOnlineUseSkillDto redistributionRequest(String eggId, String source, String target) {
+        BattleOnlineUseSkillDto request = new BattleOnlineUseSkillDto();
+        request.setSkillType(BattleScoreRedistribution.SKILL_TYPE); request.setEggId(eggId);
+        request.setSourceUsername(source); request.setTargetUsername(target);
+        return request;
+    }
+
+    @Test @SuppressWarnings("unchecked")
+    public void redistributionEggWaitsForOneEligibleDonorAndRecipient() throws Exception {
         set(room, "giftOpening", false);
-        Object settings = get(room, "settings");
-        set(settings, "skillsEnabled", true);
-        set(settings, "teamCount", 2);
-        set(alice, "teamNumber", 1); set(bob, "teamNumber", 2);
-        set(alice, "score", 120D); set(bob, "score", 10D);
+        set(get(room, "settings"), "skillsEnabled", true);
+        set(alice, "score", 100D); set(bob, "score", 20D);
         set(host, "score", 1000D);
         set(alice, "giftCredits", 1);
+        Map<String, Object> players = (Map<String, Object>) get(room, "players");
+        double[] scores = {120D, 90D, 80D, 70D, 60D, 10D};
+        for (int i = 0; i < scores.length; i++) {
+            String name = "student" + i;
+            Object student = player(name);
+            set(student, "score", scores[i]);
+            players.put(name, student);
+        }
         final int[] ticket = {0};
         pool = new GiftDropGame(10, new Random() {
             @Override public int nextInt(int bound) { return ticket[0]; }
         }, Arrays.asList("FREEZE", BattleScoreRedistribution.SKILL_TYPE));
         set(room, "giftDrop", pool);
         int[] weights = ReflectionTestUtils.invokeMethod(pool, "weightsForEffects", false, false, 0, System.currentTimeMillis());
-        ticket[0] = weights[0];
-        BattleOnlineGiftClaimResultDto result = service.claimGift("GIFTS1", "alice", request(pool.snapshot("alice").gifts.get(0).id));
-        assertEquals(BattleScoreRedistribution.SKILL_TYPE, result.getSkillType());
-        assertEquals(6, result.getRedistributedPoints());
-        assertNull(result.getRoom().getPendingSkillType());
+        ticket[0] = weights[0] + weights[1] / 2;
+        BattleOnlineGiftClaimResultDto gift = service.claimGift("GIFTS1", "alice", request(pool.snapshot("alice").gifts.get(0).id));
+        assertEquals(BattleScoreRedistribution.SKILL_TYPE, gift.getSkillType());
+        BattleOnlineRoomDto.RedistributionChoice choice = gift.getRoom().getRedistributionChoice();
+        assertEquals(new LinkedHashSet<>(Arrays.asList("student0", "alice")), choice.donors.keySet());
+        assertEquals(Arrays.asList("bob", "student5"), choice.recipients);
+        assertEquals(100D, (Double) get(alice, "score"), 0D);
+        assertNull(service.getRoom("GIFTS1", "bob").getRedistributionChoice());
+
+        try {
+            service.useSkill("GIFTS1", "alice", redistributionRequest(choice.eggId, "student1", "bob"));
+            fail("A player outside the top group cannot be charged");
+        } catch (BattleOnlineException expected) { assertNotNull(service.getRoom("GIFTS1", "alice").getRedistributionChoice()); }
+        BattleOnlineUseSkillDto use = redistributionRequest(choice.eggId, "alice", "bob");
+        BattleOnlineRoomDto result = service.useSkill("GIFTS1", "alice", use);
+        assertNull(result.getPendingSkillType());
+        assertEquals(95D, (Double) get(alice, "score"), 0D);
+        assertEquals(25D, (Double) get(bob, "score"), 0D);
+        assertEquals(120D, (Double) get(players.get("student0"), "score"), 0D);
+        assertEquals(10D, (Double) get(players.get("student5"), "score"), 0D);
+        Map<String, Double> changes = result.getRecentEvents().get(0).getScoreChanges();
+        assertEquals(2, changes.size());
+        assertEquals(-5D, changes.get("alice"), 0D);
+        assertEquals(5D, changes.get("bob"), 0D);
+        try {
+            service.useSkill("GIFTS1", "alice", use);
+            fail("The same egg cannot transfer points twice");
+        } catch (BattleOnlineException expected) { assertEquals(95D, (Double) get(alice, "score"), 0D); }
+    }
+
+    @Test public void theLastFinalEggWaitsForSelectionBeforeResultsAreSaved() {
+        set(room, "giftOpening", false);
+        set(get(room, "settings"), "skillsEnabled", true);
+        set(alice, "score", 120D);
+        set(bob, "score", 10D);
+        set(alice, "giftCredits", 1);
+
+        GiftDropGame odds = new GiftDropGame(10, new Random(1), GiftDropGame.SKILL_TYPES);
+        int[] weights = ReflectionTestUtils.invokeMethod(odds, "weightsForEffects", false, false, 0, System.currentTimeMillis());
+        int redistributionTicket = weights[0] + weights[1] + weights[2] + weights[3] / 2;
+        set(service, "random", new Random() {
+            @Override public int nextInt(int bound) { return bound == 1000000 ? redistributionTicket : 0; }
+        });
+        ReflectionTestUtils.invokeMethod(service, "finishMatchLocked", room);
+        BattleOnlineRoomDto opening = service.getRoom("GIFTS1", "alice");
+        assertTrue(opening.isGiftOpening());
+
+        BattleOnlineGiftClaimResultDto last = service.claimGift("GIFTS1", "alice", request(opening.getGiftDrop().gifts.get(0).id));
+        assertEquals(BattleScoreRedistribution.SKILL_TYPE, last.getSkillType());
+        assertEquals("PLAYING", last.getRoom().getStatus());
+        assertEquals(Integer.valueOf(0), last.getRoom().getGiftCredits());
+        assertEquals(120D, (Double) get(alice, "score"), 0D);
+        BattleOnlineRoomDto finished = service.useSkill("GIFTS1", "alice",
+                redistributionRequest(last.getRoom().getRedistributionChoice().eggId, "alice", "bob"));
+        assertEquals("FINISHED", finished.getStatus());
+        Map<String, Double> changes = finished.getRecentEvents().get(0).getScoreChanges();
+        assertEquals(2, changes.size());
+        assertEquals(-6D, changes.get("alice"), 0D);
+        assertEquals(6D, changes.get("bob"), 0D);
+        assertNull(finished.getPendingSkillType());
         assertEquals(114D, (Double) get(alice, "score"), 0D);
         assertEquals(16D, (Double) get(bob, "score"), 0D);
-        assertEquals(1000D, (Double) get(host, "score"), 0D);
-        assertEquals(BattleScoreRedistribution.SKILL_TYPE, result.getRoom().getRecentEvents().get(0).getType());
     }
+
     private int firstHatTicket() {
         GiftDropGame probability = new GiftDropGame(10,new Random(1));
         int[] weights = ReflectionTestUtils.invokeMethod(probability,"weightsForEffects",false,false,0,System.currentTimeMillis());

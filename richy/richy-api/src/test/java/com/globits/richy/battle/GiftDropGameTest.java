@@ -5,6 +5,30 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class GiftDropGameTest {
+    @Test public void redistributionAndFreezeHaveTheSameNumberOfTicketsAfterModifiers() {
+        GiftDropGame game = new GiftDropGame(10, new Random(1), GiftDropGame.SKILL_TYPES);
+        for (boolean lightning : new boolean[] {false, true}) {
+            for (boolean perry : new boolean[] {false, true}) {
+                for (int stars : new int[] {0, 3, 7}) {
+                    int[] weights = org.springframework.test.util.ReflectionTestUtils.invokeMethod(game,
+                            "weightsForEffects", lightning, perry, stars, System.currentTimeMillis());
+                    assertTrue(weights[0] > 0);
+                    assertEquals(weights[0], weights[3]);
+                    assertEquals(1000000, Arrays.stream(weights).sum());
+                }
+            }
+        }
+    }
+
+    @Test public void finalEggsReplaceSkillsThatRequireTargetSelectionWithAPet() {
+        TicketRandom random = new TicketRandom();
+        GiftDropGame game = new GiftDropGame(10, random, Arrays.asList("FREEZE", BattleScoreRedistribution.SKILL_TYPE));
+        game.prepareFinalPools(Collections.singletonMap("alice", 1));
+        GiftDropGame.Gift egg = game.claim("alice", game.snapshot("alice").gifts.get(0).id);
+        assertNull(egg.skillType);
+        assertTrue(egg.points > 0);
+    }
+
     private int firstBoostedTicket(GiftDropGame game, TicketRandom random, int level) {
         int low=0, high=1000000;
         while(low<high){int middle=low+(high-low)/2;random.ticket=middle;String user="boost-"+middle;

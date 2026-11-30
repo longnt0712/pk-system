@@ -295,12 +295,14 @@
             ).then(function (response) { return response.data; });
         };
 
-        self.useSkill = function (roomCode, targetUsername, skillType) {
+        self.useSkill = function (roomCode, targetUsername, skillType, sourceUsername, eggId) {
             return $http.post(
                 apiUrl + '/rooms/' + normalizeRoomCode(roomCode) + '/skill',
                 {
                     targetUsername: targetUsername,
-                    skillType: skillType || null
+                    skillType: skillType || null,
+                    sourceUsername: sourceUsername,
+                    eggId: eggId
                 }
             ).then(function (response) { return response.data; });
         };
