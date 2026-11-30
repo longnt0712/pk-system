@@ -5275,7 +5275,6 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         return room.settings.skillsEnabled && type != null &&
                 (!MODE_LUM_NGAY.equals(room.settings.mode) || GiftDropGame.SKILL_TYPES.contains(type)) &&
                 (!MODE_DEMON_DEFENSE.equals(room.settings.mode) || !SKILL_STEAL_SCORE.equals(type)) &&
-                (!SKILL_REDISTRIBUTE_SCORE.equals(type) || !room.settings.disabledSkillTypes.contains(SKILL_FREEZE)) &&
                 !room.settings.disabledSkillTypes.contains(type);
     }
 
@@ -5302,7 +5301,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
                     blocked.add(position);
                 }
             }
-            addRedistributionToSkillPlanLocked(room, total);
+            addRedistributionToSkillPlanLocked(room, total, Math.max(1, (int) Math.round(total * rates[0])));
             return;
         }
         int[] skillCounts = getCountdownSkillCounts(
@@ -5427,13 +5426,12 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             room.countdownSkillPlan.put(position, SKILL_MONEY_BEG);
         }
         room.countdownSkillPlan.values().removeAll(room.settings.disabledSkillTypes);
-        addRedistributionToSkillPlanLocked(room, total);
+        addRedistributionToSkillPlanLocked(room, total, skillCounts[0]);
     }
 
-    private void addRedistributionToSkillPlanLocked(RoomState room, int total) {
+    private void addRedistributionToSkillPlanLocked(RoomState room, int total, int defaultFreezeCount) {
         if (!isSkillEnabledLocked(room, SKILL_REDISTRIBUTE_SCORE)) { return; }
-        int freezes = Collections.frequency(room.countdownSkillPlan.values(), SKILL_FREEZE);
-        int count = BattleScoreRedistribution.skillCount(freezes, random);
+        int count = BattleScoreRedistribution.skillCount(defaultFreezeCount, random);
         for (Integer position : buildBalancedSkillPositions(total, count, room.countdownSkillPlan.keySet())) {
             room.countdownSkillPlan.put(position, SKILL_REDISTRIBUTE_SCORE);
         }

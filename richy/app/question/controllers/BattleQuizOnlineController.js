@@ -868,7 +868,6 @@
             return !!vm.room && vm.room.settings.skillsEnabled !== false &&
                 (vm.room.settings.mode !== 'LUM_NGAY' || eggSkillTypes.indexOf(type) >= 0) &&
                 (vm.room.settings.mode !== 'DEMON_DEFENSE' || type !== 'STEAL_SCORE') &&
-                (type !== 'REDISTRIBUTE_SCORE' || (vm.room.settings.disabledSkillTypes || []).indexOf('FREEZE') < 0) &&
                 (vm.room.settings.disabledSkillTypes || []).indexOf(type) < 0;
         };
         vm.claimingGift = false;

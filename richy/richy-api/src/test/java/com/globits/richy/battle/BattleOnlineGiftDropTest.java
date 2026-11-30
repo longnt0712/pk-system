@@ -47,9 +47,10 @@ public class BattleOnlineGiftDropTest {
     }
 
     @Test @SuppressWarnings("unchecked")
-    public void redistributionEggWaitsForOneEligibleDonorAndRecipient() throws Exception {
+    public void redistributionEggWorksWithoutFreezeAndWaitsForOneEligibleDonorAndRecipient() throws Exception {
         set(room, "giftOpening", false);
         set(get(room, "settings"), "skillsEnabled", true);
+        set(get(room, "settings"), "disabledSkillTypes", Arrays.asList("FREEZE", "INVERT", "STEAL_SCORE"));
         set(alice, "score", 100D); set(bob, "score", 20D);
         set(host, "score", 1000D);
         set(alice, "giftCredits", 1);
@@ -61,13 +62,10 @@ public class BattleOnlineGiftDropTest {
             set(student, "score", scores[i]);
             players.put(name, student);
         }
-        final int[] ticket = {0};
         pool = new GiftDropGame(10, new Random() {
-            @Override public int nextInt(int bound) { return ticket[0]; }
-        }, Arrays.asList("FREEZE", BattleScoreRedistribution.SKILL_TYPE));
+            @Override public int nextInt(int bound) { return 0; }
+        }, Collections.singletonList(BattleScoreRedistribution.SKILL_TYPE));
         set(room, "giftDrop", pool);
-        int[] weights = ReflectionTestUtils.invokeMethod(pool, "weightsForEffects", false, false, 0, System.currentTimeMillis());
-        ticket[0] = weights[0] + weights[1] / 2;
         BattleOnlineGiftClaimResultDto gift = service.claimGift("GIFTS1", "alice", request(pool.snapshot("alice").gifts.get(0).id));
         assertEquals(BattleScoreRedistribution.SKILL_TYPE, gift.getSkillType());
         BattleOnlineRoomDto.RedistributionChoice choice = gift.getRoom().getRedistributionChoice();
@@ -100,13 +98,14 @@ public class BattleOnlineGiftDropTest {
     @Test public void theLastFinalEggWaitsForSelectionBeforeResultsAreSaved() {
         set(room, "giftOpening", false);
         set(get(room, "settings"), "skillsEnabled", true);
+        set(get(room, "settings"), "disabledSkillTypes", Collections.singletonList("FREEZE"));
         set(alice, "score", 120D);
         set(bob, "score", 10D);
         set(alice, "giftCredits", 1);
 
-        GiftDropGame odds = new GiftDropGame(10, new Random(1), GiftDropGame.SKILL_TYPES);
+        GiftDropGame odds = new GiftDropGame(10, new Random(1), Arrays.asList("STEAL_SCORE", "INVERT", BattleScoreRedistribution.SKILL_TYPE));
         int[] weights = ReflectionTestUtils.invokeMethod(odds, "weightsForEffects", false, false, 0, System.currentTimeMillis());
-        int redistributionTicket = weights[0] + weights[1] + weights[2] + weights[3] / 2;
+        int redistributionTicket = weights[0] + weights[1] + weights[2] / 2;
         set(service, "random", new Random() {
             @Override public int nextInt(int bound) { return bound == 1000000 ? redistributionTicket : 0; }
         });
@@ -707,7 +706,7 @@ public class BattleOnlineGiftDropTest {
         assertNull(service.restartMatch("GIFTS1","host").getGiftDrop()); assertEquals(0,get(alice,"giftCredits"));
         config.setSkillsEnabled(true); config.setDisabledSkillTypes(Arrays.asList("FREEZE","STEAL_SCORE"));
         service.updateSettings("GIFTS1","host",config); set(alice,"ready",true); set(bob,"ready",true); service.startMatch("GIFTS1","host");
-        assertEquals(Collections.singletonList("INVERT"),get(get(room,"giftDrop"),"skillTypes"));
+        assertEquals(Arrays.asList("INVERT", BattleScoreRedistribution.SKILL_TYPE),get(get(room,"giftDrop"),"skillTypes"));
         assertTrue(((Map<?,?>)get(room,"countdownSkillPlan")).isEmpty());
     }
 

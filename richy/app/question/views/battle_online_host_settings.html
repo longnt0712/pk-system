@@ -260,7 +260,7 @@
                         <small>{{vm.isHostSkillSelected(skill.type) ? 'BẬT' : 'TẮT'}}</small>
                     </button>
                 </div>
-                <p ng-if="vm.hostSettings.mode === 'LUM_NGAY'">Lụm ngay chỉ cấp Đóng băng, Cướp điểm và Đảo lộn khi bóc trúng trứng skill. Dùng skill đang có trước khi bóc tiếp.</p>
+                <p ng-if="vm.hostSettings.mode === 'LUM_NGAY'">Dùng skill đang có trước khi bóc tiếp. Bạn có thể bật Chia điểm riêng trong cài đặt phòng.</p>
             </div>
 
             <!-- CLASSIC -->
@@ -374,7 +374,7 @@
                         <input ng-attr-id="battle-gift-base-points-{{$id}}" class="form-control" type="number" min="1" max="10000" ng-disabled="vm.savingSettings" ng-model="vm.hostSettings.giftBasePoints" ng-change="vm.hostSkillsDirty = true">
                     </div>
                 </div>
-                <p>Mỗi người có pool riêng với 3 trứng sẵn có, bóc xong bổ sung ngay. Trả lời đúng chỉ nhận 1 lượt bóc; bóc trứng mới có điểm hoặc skill. Chia điểm có cùng tỉ lệ với Đóng băng và có thể xuất hiện ở vòng bóc cuối. Khi trúng, chọn một người ở nhóm đầu để chuyển điểm cho một người ở nhóm cuối. Trứng thối luôn cho 0,5 điểm. Khi bật skill, dùng 3 trứng thối để ném vào một người chơi khác. Hiệu ứng hết khi người đó trả lời đúng 3 câu. Quà thường = điểm cơ bản × (level + 1). Sau Jerry, mỗi loài pet mới giảm tiếp 0,01 điểm phần trăm ở từng dạng trứng nguyên, trứng nứt và pet đã nở; tỉ lệ thấp nhất là 0,01%.</p>
+                <p>Mỗi người có pool riêng với 3 trứng sẵn có, bóc xong bổ sung ngay. Trả lời đúng chỉ nhận 1 lượt bóc; bóc trứng mới có điểm hoặc skill. Chia điểm dùng cùng mức tỉ lệ gốc với Đóng băng và có thể xuất hiện ở vòng bóc cuối. Khi trúng, chọn một người ở nhóm đầu để chuyển điểm cho một người ở nhóm cuối. Trứng thối luôn cho 0,5 điểm. Khi bật skill, dùng 3 trứng thối để ném vào một người chơi khác. Hiệu ứng hết khi người đó trả lời đúng 3 câu. Quà thường = điểm cơ bản × (level + 1). Sau Jerry, mỗi loài pet mới giảm tiếp 0,01 điểm phần trăm ở từng dạng trứng nguyên, trứng nứt và pet đã nở; tỉ lệ thấp nhất là 0,01%.</p>
             </div>
 
             <div class="battle-online-mode-settings is-guess-word"

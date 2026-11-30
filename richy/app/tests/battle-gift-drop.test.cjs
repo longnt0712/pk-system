@@ -289,10 +289,15 @@ test('only an active player with credit can pick during the final egg phase',()=
 test('egg mode offers its supported skills and a claimed skill appears without adding prize points',async()=>{
  const h=setup('host');h.vm.hostSettings.mode='LUM_NGAY';
  assert.deepEqual(plain(h.vm.getHostSkillOptions().map(skill=>skill.type)),['FREEZE','STEAL_SCORE','INVERT','REDISTRIBUTE_SCORE']);
- const player=setup();const enabled=player.room();enabled.settings.skillsEnabled=true;player.hooks.applyRoom(enabled,false);
+ const player=setup();const enabled=player.room();enabled.settings.skillsEnabled=true;
+ enabled.settings.disabledSkillTypes=['REDISTRIBUTE_SCORE'];player.hooks.applyRoom(enabled,false);
+ assert.equal(player.vm.isGameSkillEnabled('FREEZE'),true);assert.equal(player.vm.isGameSkillEnabled('REDISTRIBUTE_SCORE'),false);
+ const withoutFreeze=player.room(1,2);withoutFreeze.settings.skillsEnabled=true;
+ withoutFreeze.settings.disabledSkillTypes=['FREEZE'];player.hooks.applyRoom(withoutFreeze,false);
+ assert.equal(player.vm.isGameSkillEnabled('FREEZE'),false);assert.equal(player.vm.isGameSkillEnabled('REDISTRIBUTE_SCORE'),true);
  assert.equal(player.vm.isGameSkillEnabled('FIRE_UP'),false);assert.equal(player.vm.isGameSkillEnabled('INVERT'),true);
  player.vm.openGiftModal();const pending=player.vm.claimGift({id:'gift1'});
- const next=player.room(1,2);next.settings.skillsEnabled=true;next.pendingSkillType='INVERT';next.pendingSkillTargetUsernames=[];
+ const next=player.room(1,3);next.settings.skillsEnabled=true;next.settings.disabledSkillTypes=['FREEZE'];next.pendingSkillType='INVERT';next.pendingSkillTargetUsernames=[];
  player.resolve({rewardLevel:-2,skillType:'INVERT',points:0,room:next});await pending;
  assert.equal(player.vm.lastGiftReward.skillType,'INVERT');assert.equal(player.vm.lastGiftReward.points,0);
  assert.match(player.vm.getGiftRewardLabel(-2,'INVERT'),/^Trứng ĐẢO LỘN/);

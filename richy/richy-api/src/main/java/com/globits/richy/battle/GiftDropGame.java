@@ -169,8 +169,7 @@ public class GiftDropGame {
         if (basePoints <= 0) { throw new IllegalArgumentException("Gift settings required"); }
         this.basePoints = basePoints; this.random = random;
         for (String type : SKILL_TYPES) {
-            if (enabledSkills != null && enabledSkills.contains(type) &&
-                    (!BattleScoreRedistribution.SKILL_TYPE.equals(type) || enabledSkills.contains("FREEZE"))) {
+            if (enabledSkills != null && enabledSkills.contains(type)) {
                 skillTypes.add(type);
             }
         }
@@ -360,8 +359,8 @@ public class GiftDropGame {
     }
     private void equalizeRedistributionTickets(int[] weights) {
         int redistribution = skillTypes.indexOf(BattleScoreRedistribution.SKILL_TYPE);
-        if (redistribution < 0) { return; }
         int freeze = skillTypes.indexOf("FREEZE");
+        if (redistribution < 0 || freeze < 0) { return; }
         // All skill eggs start with equal weights. Put any rounding ticket in an ordinary pet.
         int delta = weights[redistribution] - weights[freeze];
         if (delta == 0) { return; }

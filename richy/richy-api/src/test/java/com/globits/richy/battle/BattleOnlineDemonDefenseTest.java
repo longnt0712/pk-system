@@ -538,7 +538,7 @@ public class BattleOnlineDemonDefenseTest {
 
     @Test @SuppressWarnings("unchecked") public void plansNeverIncludeAnExcludedSkillAndAllCanBeExcluded() {
         Object settings = get(room,"settings"); set(room,"totalLessonWords",160);
-        List<String> types = java.util.Arrays.asList("FREEZE","INVERT","BREAK_STREAK","UNFREEZE","STEAL_SCORE","FIRE_UP","MONEY_BEG","RESET_PASSWORD");
+        List<String> types = (List<String>) ReflectionTestUtils.getField(BattleOnlineServiceImpl.class, "SKILL_TYPES");
         Map<Integer,String> plan = (Map<Integer,String>) get(room,"countdownSkillPlan");
         for (String mode : new String[] {"COUNTDOWN","MONEY_BEG","ESCAPE_DUMB_DEMON","DEMON_DEFENSE","LUM_NGAY"}) {
             set(settings,"mode",mode);
