@@ -653,4 +653,73 @@ public class ComprehensiveTopicSearchTest {
         assertEquals(2L, first.getTotalElements()); assertEquals(2L, second.getTotalElements());
         assertNotEquals(first.getContent().get(0).getId(), second.getContent().get(0).getId());
     }
+
+    @Test public void readingLibrarySortsNumberedTitlesBeforePagingAndOnlyLoadsCardFields() {
+        TestFolder folder = new TestFolder();
+        folder.setName("VOL 1"); folder.setTestMode("READING"); folder.setOwner(owner);
+        manager.persist(folder);
+        Question ten = question("Library Test 10", 7, "READING");
+        Question two = question("Library Test 2", 7, "READING");
+        ten.setTestFolder(folder); two.setTestFolder(folder);
+        ten.setPronounce("unused.mp3");
+        two.setDescription("Passage text that belongs to the opened test.");
+        link(ten, topic);
+        question("Library Test 1", 6, "READING").setTestFolder(folder);
+        question("Library Test 3", 7, "LISTENING").setTestFolder(folder);
+        manager.flush();
+        manager.clear();
+        com.globits.richy.service.impl.TestFolderServiceImpl folderService = mock(com.globits.richy.service.impl.TestFolderServiceImpl.class);
+        when(folderService.descendantIds(folder.getId(), true)).thenReturn(Collections.singletonList(folder.getId()));
+        ReflectionTestUtils.setField(service, "testFolderService", folderService);
+
+        QuestionDto dto = filter(7);
+        dto.setTestFormat(null); dto.setListeningTest(false); dto.setReadingLibrary(true);
+        dto.setTestFolderId(folder.getId()); dto.setTextSearch("Library Test"); dto.setFindExactWord(false);
+        dto.setTestSort("NAME_ASC");
+        org.hibernate.stat.Statistics statistics = factory.getStatistics();
+        statistics.setStatisticsEnabled(true);
+        statistics.clear();
+        try {
+            Page<QuestionForTestsDto> first = service.getPageObjectForTests(dto, 1, 1);
+            Page<QuestionForTestsDto> second = service.getPageObjectForTests(dto, 2, 1);
+            assertEquals(2L, first.getTotalElements());
+            assertEquals(two.getId(), first.getContent().get(0).getId());
+            QuestionForTestsDto card = second.getContent().get(0);
+            assertEquals(ten.getId(), card.getId());
+            assertEquals("VOL 1", card.getTestFolder().getName());
+            assertEquals(owner.getUsername(), card.getTestFolder().getOwnerName());
+            assertEquals(1, card.getTopics().size());
+            assertEquals("Animals", card.getTopics().get(0).getName());
+            assertNull(card.getTopics().get(0).getTopicCategory());
+            assertNull(card.getPronounce());
+            dto.setTestSort("NAME_DESC");
+            assertEquals(ten.getId(), service.getPageObjectForTests(dto, 1, 1).getContent().get(0).getId());
+            assertTrue(service.getPageObjectForTests(dto, 3, 1).getContent().isEmpty());
+            assertEquals(0L, statistics.getEntityLoadCount());
+        } finally {
+            statistics.setStatisticsEnabled(false);
+        }
+    }
+
+    @Test public void readingLibrarySortsByModificationDateWithCreationAsFallback() {
+        Question edited = question("Library Order 1", 7, "READING");
+        Question untouched = question("Library Order 2", 7, "READING");
+        manager.flush();
+        org.joda.time.LocalDateTime january = new org.joda.time.LocalDateTime(2026, 1, 1, 0, 0);
+        manager.createQuery("update Question set createDate = :created, modifyDate = :modified where id = :id")
+                .setParameter("created", january).setParameter("modified", january.plusMonths(2))
+                .setParameter("id", edited.getId()).executeUpdate();
+        manager.createQuery("update Question set createDate = :created, modifyDate = null where id = :id")
+                .setParameter("created", january.plusMonths(1)).setParameter("id", untouched.getId()).executeUpdate();
+        manager.clear();
+
+        QuestionDto dto = filter(7);
+        dto.setTestFormat(null); dto.setListeningTest(false); dto.setReadingLibrary(true);
+        dto.setTextSearch("Library Order"); dto.setFindExactWord(false);
+        dto.setTestSort("MODIFIED_DESC");
+        assertEquals(edited.getId(), service.getPageObjectForTests(dto, 1, 1).getContent().get(0).getId());
+        assertEquals(untouched.getId(), service.getPageObjectForTests(dto, 2, 1).getContent().get(0).getId());
+        dto.setTestSort("MODIFIED_ASC");
+        assertEquals(untouched.getId(), service.getPageObjectForTests(dto, 1, 1).getContent().get(0).getId());
+    }
 }

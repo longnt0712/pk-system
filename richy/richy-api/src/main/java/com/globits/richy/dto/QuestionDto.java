@@ -50,6 +50,12 @@ public class QuestionDto implements Serializable  {
 	private TestFolderDto testFolder;
 	private boolean withoutTestFolder;
 	private boolean includeSubfolders = true;
+	private boolean readingLibrary;
+	private String testSort;
+	public boolean isReadingLibrary() { return readingLibrary; }
+	public void setReadingLibrary(boolean value) { readingLibrary = value; }
+	public String getTestSort() { return testSort; }
+	public void setTestSort(String value) { testSort = value; }
 	public Long getTestFolderId() { return testFolderId; }
 	public void setTestFolderId(Long value) { testFolderId = value; }
 	public TestFolderDto getTestFolder() { return testFolder; }

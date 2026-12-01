@@ -166,6 +166,37 @@
 .ielts-test-library-page .reading-test-search input::placeholder { color: var(--library-muted); opacity: .8; }
 .ielts-test-library-page .reading-test-search button { display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 122px; border-radius: 999px; color: var(--library-on-accent); background: var(--library-accent); box-shadow: 0 4px 10px #253b6012, inset 0 1px 0 #ffffff40; font-family: inherit; font-size: 12px; font-weight: 600; }
 .ielts-test-library-page .reading-test-search button:hover { filter: brightness(.94); }
+.ielts-test-library-page.is-reading-library .reading-library-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.ielts-test-library-page.is-reading-library .reading-library-filter-bar > .reading-test-search {
+    flex: 1 1 290px;
+    margin-bottom: 0;
+}
+.reading-library-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 0 auto;
+    color: var(--library-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+.reading-library-sort select {
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--library-edge);
+    border-radius: 999px;
+    color: var(--library-ink);
+    background: var(--library-glass);
+    font: inherit;
+}
+.reading-library-sort select:focus-visible { outline: 2px solid var(--library-accent); outline-offset: 2px; }
+.global-dark-mode .reading-library-sort select { color-scheme: dark; }
 .ielts-test-library-page .test-folder-explorer { margin: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; }
 .ielts-test-library-page .test-explorer-toolbar { gap: 8px; padding: 8px 0 18px; border-bottom: 1px solid var(--library-divider); background: transparent; }
 .ielts-test-library-page .test-explorer-toolbar button { min-height: 40px; padding: 9px 13px; border-radius: 999px; color: var(--library-muted); font-family: inherit; font-size: 12px; }
@@ -365,6 +396,8 @@
     .ielts-test-library-page .reading-test-catalog__count { margin-top: 0; padding: 8px 10px; font-size: 10px; }
     .ielts-test-library-page .reading-test-catalog__count > i { display: none; }
     .ielts-test-library-page .reading-test-search { margin-bottom: 12px; height: 54px; }
+    .ielts-test-library-page.is-reading-library .reading-library-filter-bar { margin-bottom: 12px; }
+    .reading-library-sort select { font-size: 16px; }
     .ielts-test-library-page .reading-test-search input { padding: 0 10px; font-size: 16px; }
     .ielts-test-library-page .reading-test-search button { min-width: 40px; }
     .ielts-test-library-page .reading-test-search button > span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

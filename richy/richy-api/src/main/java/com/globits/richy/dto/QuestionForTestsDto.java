@@ -65,6 +65,12 @@ public class QuestionForTestsDto implements Serializable  {
 	public QuestionForTestsDto() {
 		super();
 	}
+	public QuestionForTestsDto(Long id, String title, int status, Long folderId, String folderName, String folderOwner) {
+		this.id = id;
+		this.title = title;
+		this.status = status;
+		if (folderId != null) { this.testFolder = new TestFolderDto(folderId, folderName, folderOwner); }
+	}
 	public QuestionForTestsDto(Question domain) {
 		this.id = domain.getId();
 		this.title = domain.getTitle();

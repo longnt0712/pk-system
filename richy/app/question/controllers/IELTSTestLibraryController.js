@@ -52,6 +52,8 @@
             pageIndex: 1,
             status: 7,
             questionType: {id: 11},
+            readingLibrary: vm.folderTestMode === 'READING',
+            testSort: '',
             listeningTest: vm.isComprehensiveMode || vm.isWritingMode || vm.isDailyListeningMode ? null : vm.isListeningMode,
             testFormat: vm.isDailyListeningMode ? 'DAILY_LISTENING' : (vm.isWritingMode ? 'WRITING' : (vm.isComprehensiveMode ? 'COMPREHENSIVE' : null))
         };
