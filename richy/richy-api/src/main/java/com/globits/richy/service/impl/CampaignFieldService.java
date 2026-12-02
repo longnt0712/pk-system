@@ -5,9 +5,11 @@ import java.text.Normalizer;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import com.globits.richy.domain.*;
 import com.globits.richy.dto.*;
 import com.globits.richy.repository.*;
@@ -26,6 +28,33 @@ public class CampaignFieldService {
     @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
     public CampaignFieldDto managed(Long id, Long classId, String search, String cursor, int size) {
         return read(id,classId,search,cursor,size,true,false,false);
+    }
+    @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
+    public CampaignFieldDto.Sheet participantSheet(Long id, Long participantId, Integer week) {
+        Campaign campaign = campaign(id);
+        if (participantId == null || participantId < 1 || !field.containsParticipant(participantId)) {
+            throw new ParticipantNotFoundException();
+        }
+        LocalDate today = LocalDate.now(clock);
+        CampaignFlowerService.SheetWeek dates = new CampaignFlowerService.SheetWeek(campaign, week, today);
+        CampaignFieldDto.Sheet sheet = new CampaignFieldDto.Sheet();
+        sheet.week = dates.index;
+        sheet.weekCount = dates.count;
+        for (LocalDate day = dates.first; !day.isAfter(dates.last); day = day.plusDays(1)) {
+            sheet.dates.add(day.toString());
+        }
+        Set<String> validKeys = new HashSet<>(itemKeys(campaign));
+        List<CampaignFlowerEntry> values = entries.findByCampaignIdAndStudentIdAndDateBetween(
+                id, participantId, dates.first.toString(), dates.last.toString());
+        for (CampaignFlowerEntry entry : values) {
+            if (!entry.isCompleted() || !validKeys.contains(entry.getItemKey())) { continue; }
+            CampaignFieldDto.Check check = new CampaignFieldDto.Check();
+            check.date = entry.getDate();
+            check.itemKey = entry.getItemKey();
+            sheet.checks.add(check);
+        }
+        if (AdventFlowerRules.matches(campaign)) { sheet.prayerWritten = CampaignFlowerService.hasWeeklyPrayer(values); }
+        return sheet;
     }
     @Secured({"ROLE_ADMIN"})
     public CampaignFieldDto exportGardens(Long id, Long classId, String cursor, int size) {
@@ -62,8 +91,7 @@ public class CampaignFieldService {
             if(!cursor.matches("[0-9]{1,10}:[1-9][0-9]{0,18}")){throw invalid();}
             try {String[] parts=cursor.split(":"); afterCount=Long.valueOf(parts[0]); afterId=Long.valueOf(parts[1]);} catch(NumberFormatException error){throw invalid();}
         }
-        List<String> keys=new ArrayList<>();
-        for(int i=0;i<campaign.getFlowerItems().size();i++){keys.add(CampaignDto.itemKey(campaign,campaign.getFlowerItems().get(i),i));}
+        List<String> keys=itemKeys(campaign);
         CampaignFieldDto dto=new CampaignFieldDto(); dto.campaign=new CampaignDto(campaign,true); dto.serverTime=System.currentTimeMillis();
         if(keys.isEmpty()){return dto;}
         String end=LocalDate.now(clock).toString();
@@ -100,6 +128,15 @@ public class CampaignFieldService {
         if(dto.hasMore) {CampaignFieldDto.Garden last=dto.gardens.get(dto.gardens.size()-1); dto.nextCursor=last.completedCount+":"+last.id;}
         return dto;
     }
+    private static List<String> itemKeys(Campaign campaign) {
+        List<String> keys = new ArrayList<>();
+        for (int i = 0; i < campaign.getFlowerItems().size(); i++) {
+            keys.add(CampaignDto.itemKey(campaign, campaign.getFlowerItems().get(i), i));
+        }
+        return keys;
+    }
+    @ResponseStatus(value = HttpStatus.NOT_FOUND, reason = "Không tìm thấy phiếu Hoa Thiêng.")
+    public static class ParticipantNotFoundException extends RuntimeException { }
     private static CampaignService.InvalidCampaignException invalid(){return new CampaignService.InvalidCampaignException("Bộ lọc cánh đồng hoa không hợp lệ.");}
     private static String clean(Object value){return value==null ? "" : value.toString().trim();}
     private static long number(Object value){return ((Number)value).longValue();}

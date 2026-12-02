@@ -36,7 +36,9 @@
 .field-art-advent { background:#f7f0fa url('../assets/images/advent-2026/prayers/toa-sang-tin-mung.webp') no-repeat center 11% / 64% auto; }
 .field-art>img { display:block; width:100%; height:auto; }.field-art>svg { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
 .field-art>img.field-art-logo { position:absolute; top:1.125%; right:2%; width:11%; height:auto; border-radius:50%; opacity:.88; pointer-events:none; z-index:1; }
-.field-card-export { margin-top:14px; width:100%; }.field-export-button { background:#275882; border-color:#275882; }
+.field-card-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.field-card-actions .field-button { flex:1 1 auto; }
+.field-export-button { background:#275882; border-color:#275882; }
 .field-export-classes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 12px; max-height:40vh; overflow:auto; margin:10px 0 14px; }
 .field-export-choice { display:flex; align-items:center; gap:10px; min-height:44px; padding:8px; margin:0; font-weight:400; font-size:14px; border:1px solid #dfd9c8; border-radius:8px; overflow-wrap:anywhere; }
 .field-export-choice input { width:18px; height:18px; flex:none; margin:0; accent-color:#32764b; }.field-export-all { font-weight:700; }
@@ -46,6 +48,19 @@
 .field-more { min-height:100px; padding:30px 0; text-align:center; color:#627566; font-size:14px; }.field-footer { padding:25px 0; text-align:center; border-top:1px solid #d4decd; color:#6e7d66; font-size:12px; }
 .campaign-field-page.field-dialog-open { overflow:hidden; }.field-dialog { position:fixed; inset:0; z-index:3; background:#16281ecc; overflow:auto; overscroll-behavior:contain; padding:22px 12px; }
 .field-dialog-card { max-width:620px; padding:18px; margin:0 auto; background:#fffdfa; border-radius:20px; color:#294439; }.field-dialog-card header { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:15px; }.field-dialog-card h2 { font-size:20px; font-weight:700; margin:0 0 7px; line-height:1.4; }.field-dialog-card p { margin:0; font-size:13px; }.field-dialog-card .field-button { flex:none; }
+.field-dialog-actions { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+.field-sheet-dialog { max-width:760px; }
+.field-sheet h3 { font-size:17px; margin:18px 0 12px; }
+.field-sheet-weeks { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+.field-sheet-weeks .field-button { padding:8px 10px; }
+.field-sheet-scroll { overflow:auto; border:1px solid #b5c5bb; border-radius:10px; }
+.field-sheet-table { width:100%; border-collapse:collapse; font-size:13px; }
+.field-sheet-table th,.field-sheet-table td { border-bottom:1px solid #b5c5bb; padding:9px 6px; text-align:center; white-space:nowrap; }
+.field-sheet-table th:first-child { text-align:left; white-space:normal; min-width:100px; }
+.field-sheet-table thead { background:#e9f3eb; color:#254734; }
+.field-sheet-table tbody tr:last-child > * { border-bottom:0; }
+.field-sheet-table .field-sheet-checked { background:#def1df; color:#145a37; font-weight:700; }
+.field-dialog-card .field-sheet-prayer { margin-top:14px; }
 .global-dark-mode .campaign-field-page { background:linear-gradient(#1c2938,#1e2c25); color:#e0eadf; }.global-dark-mode .field-heading h1 { color:#9fcbed; }.global-dark-mode .field-subtitle { color:#efb7ca; }.global-dark-mode .field-filters,.global-dark-mode .field-garden-card,.global-dark-mode .field-dialog-card { background:#25382e; border-color:#53624f; color:#e0eadf; }.global-dark-mode .field-filters label,.global-dark-mode .field-garden-card h2 { color:#e0eadf; }.global-dark-mode .field-intro,.global-dark-mode .field-results-heading,.global-dark-mode .field-garden-card header p,.global-dark-mode .field-header nav span { color:#b3c5b6; }.global-dark-mode .field-filters input,.global-dark-mode .field-filters select { background:#1e2c25; border-color:#647960; color:#fff; }.global-dark-mode .field-header nav a { color:#efb7ca; }
 @media(max-width:950px) { .field-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }.field-shell { padding:22px 20px 0; } }
 @media(max-width:600px) { .field-shell { padding:12px 14px 0; }.field-header nav { align-items:flex-start; padding-bottom:20px; font-size:10px; gap:12px; }.field-header nav span { max-width:140px; padding-top:8px; }.field-heading { gap:10px; }.field-symbol { font-size:44px; }.field-heading h1 { font-size:26px; }.field-subtitle { font-size:14px; }.field-eyebrow { font-size:9px; }.field-intro { font-size:13px; margin:18px auto; }.field-filters { flex-wrap:wrap; padding:14px; gap:12px; border-radius:13px; }.field-filters label:first-child { flex:1 1 100%; }.field-filters label { flex:1 1 100%; }.field-filters .field-button { width:100%; }.field-results-heading { font-size:11px; margin-top:18px; }.field-grid { grid-template-columns:minmax(0,1fr); gap:20px; }.field-garden-card { padding:16px; border-radius:17px; }.field-garden-card header { min-height:0; }.field-dialog { padding:8px; }.field-dialog-card { padding:12px; }.field-dialog-card h2 { font-size:17px; } }

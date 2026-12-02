@@ -9,7 +9,7 @@
             vm.gardens = []; vm.classes = []; vm.query = ''; vm.classId = null; vm.hasMore = false;
             if (settings.campaignsEnabled !== true) { $state.go('login', {showHome: true}, {location: 'replace'}); return; }
             vm.canSeeManagers = function () {
-                return !deniedManaged && auth.hasCredentials() && settings.permissionsLoaded === true &&
+                return !destroyed && !deniedManaged && auth.hasCredentials() && settings.permissionsLoaded === true &&
                     (settings.isAdmin === true || settings.isEducationManagerment === true || settings.isStudentManagerment === true);
             };
             vm.canExport = function () { return !destroyed && !deniedManaged && auth.hasCredentials() && settings.permissionsLoaded === true && settings.isAdmin === true; };
@@ -103,17 +103,53 @@
                     }).finally(function () { if (!destroyed && request === generation) { vm.loading = false; } });
             };
             vm.reload = function () {
-                $timeout.cancel(timer); ++generation; seen = {}; vm.gardens = []; vm.selected = null;
+                $timeout.cancel(timer); ++generation; seen = {}; vm.gardens = []; vm.closeGarden();
                 vm.cursor = ''; vm.hasMore = true; vm.loading = false; vm.error = '';
                 return vm.loadMore();
             };
             vm.searchChanged = function () {
                 // Invalidate immediately so old search results cannot arrive during debounce.
-                $timeout.cancel(timer); ++generation; vm.loading = false; vm.hasMore = false; vm.selected = null; vm.gardens = [];
+                $timeout.cancel(timer); ++generation; vm.loading = false; vm.hasMore = false; vm.closeGarden(); vm.gardens = [];
                 timer = $timeout(vm.reload, 400);
             };
-            vm.openGarden = function (garden) { vm.selected = garden; };
-            vm.closeGarden = function () { vm.selected = null; };
+            vm.closeSheet = function () { vm.sheet = null; };
+            vm.openGarden = function (garden) { vm.closeSheet(); vm.selected = garden; };
+            vm.closeGarden = function () { vm.closeSheet(); vm.selected = null; };
+            vm.loadSheet = function (week) {
+                if (!vm.canSeeManagers() || !vm.selected || !vm.campaign) { return; }
+                var weekCount = vm.sheet && vm.sheet.weekCount;
+                var request = vm.sheet = {week: week, weekCount: weekCount, loading: true};
+                return service.fieldSheet(vm.campaign.id, vm.selected.id, week).then(function (response) {
+                    if (request !== vm.sheet || !vm.canSeeManagers()) { return; }
+                    var data = response.data;
+                    request.week = data.week;
+                    request.weekCount = data.weekCount;
+                    request.days = data.dates.map(function (date) {
+                        var weekday = new Date(date + 'T00:00:00Z').getUTCDay();
+                        return {date: date, label: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][weekday],
+                            shortDate: date.slice(8) + '/' + date.slice(5, 7)};
+                    });
+                    var checks = Object.create(null);
+                    data.checks.forEach(function (check) { checks[check.itemKey + ':' + check.date] = true; });
+                    request.rows = vm.campaign.flowerItems.map(function (item) {
+                        return {key: item.itemKey, name: item.name, checks: request.days.map(function (day) {
+                            return !!checks[item.itemKey + ':' + day.date];
+                        })};
+                    });
+                    request.prayerWritten = data.prayerWritten;
+                }, function (error) {
+                    if (request !== vm.sheet || !vm.canSeeManagers()) { return; }
+                    if (error.status === 401 || error.status === 403) {
+                        deniedManaged = true; vm.closeExport(); vm.reload(); return;
+                    }
+                    request.error = (error.data && error.data.message) || 'Chưa tải được phiếu Hoa Thiêng. Vui lòng thử lại.';
+                }).finally(function () { request.loading = false; });
+            };
+            vm.openSheet = function (garden) {
+                if (!vm.canSeeManagers()) { return; }
+                vm.openGarden(garden);
+                return vm.loadSheet();
+            };
             vm.back = function () { $state.go('campaigns'); };
             var stopPermissions = $scope.$watch(vm.canSeeManagers, function (allowed, previous) {
                 if (allowed !== previous && vm.campaign) { vm.reload(); }
@@ -135,7 +171,7 @@
                 }).catch(function (error) { if (!destroyed) { vm.startError = errorMessage(error); } })
                     .finally(function () { if (!destroyed) { vm.starting = false; } });
             };
-            $scope.$on('$destroy', function () { destroyed = true; vm.closeExport(); ++generation; $timeout.cancel(timer); stopPermissions(); stopExportPermissions(); stopExpiry(); stopLogout(); vm.selected = null; vm.gardens = []; });
+            $scope.$on('$destroy', function () { destroyed = true; vm.closeExport(); ++generation; $timeout.cancel(timer); stopPermissions(); stopExportPermissions(); stopExpiry(); stopLogout(); vm.closeGarden(); vm.gardens = []; });
             vm.start();
         }]);
 
@@ -174,7 +210,7 @@
             function key(event) {
                 if (event.key === 'Escape') { scope.$evalAsync(scope.vm.exportDialog ? scope.vm.closeExport : scope.vm.closeGarden); }
                 if (event.key === 'Tab') {
-                    var items = Array.prototype.filter.call(element[0].querySelectorAll('button:not([disabled]),input:not([disabled])'), function (item) { return item.getClientRects().length; });
+                    var items = Array.prototype.filter.call(element[0].querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex="0"]'), function (item) { return item.getClientRects().length; });
                     if (!items.length) { return; }
                     var first = items[0], last = items[items.length - 1], current = $window.document.activeElement;
                     if (event.shiftKey && (current === first || items.indexOf(current) < 0)) { event.preventDefault(); last.focus(); }

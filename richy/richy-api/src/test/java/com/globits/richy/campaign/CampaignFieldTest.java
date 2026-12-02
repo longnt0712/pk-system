@@ -233,6 +233,63 @@ public class CampaignFieldTest {
         assertFalse(json.contains("prayerText"));
         verify(entries, never()).save(any(CampaignFlowerEntry.class));
     }
+    @Test public void weeklySheetRequiresManagementAndRestrictsParticipantScope() throws Exception {
+        String path = "/api/campaigns/5/field/participants/1/sheet";
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RestCampaignFieldController.class)).build();
+        for (String role : Arrays.asList("ROLE_STUDENT", "ROLE_STAFF")) {
+            login(role);
+            try { service.participantSheet(5L, 1L, null); fail("Expected management role"); }
+            catch (AccessDeniedException expected) { }
+        }
+        SecurityContextHolder.clearContext();
+        try { service.participantSheet(5L, 1L, null); fail("Expected authenticated viewer"); }
+        catch (org.springframework.security.core.AuthenticationException expected) { }
+        verify(entries, never()).findByCampaignIdAndStudentIdAndDateBetween(anyLong(), anyLong(), anyString(), anyString());
+
+        for (String role : Arrays.asList("ROLE_ADMIN", "ROLE_EDUCATION_MANAGEMENT", "ROLE_STUDENT_MANAGEMENT")) {
+            login(role);
+            mvc.perform(get(path)).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store, max-age=0"));
+        }
+        for (long participantId : Arrays.asList(6L, 8L, 9L, 999L)) {
+            mvc.perform(get("/api/campaigns/5/field/participants/" + participantId + "/sheet")).andExpect(status().isNotFound());
+        }
+        mvc.perform(get(path).param("week", "5")).andExpect(status().isBadRequest());
+        mvc.perform(post(path)).andExpect(status().isMethodNotAllowed());
+        mvc.perform(get(path.replace("/api/", "/public/"))).andExpect(status().isNotFound());
+        assertEquals(Arrays.asList("2026-10-29", "2026-10-30", "2026-10-31"), service.participantSheet(5L, 1L, 4).dates);
+    }
+
+    @Test public void adventSheetLoadsCurrentWeekAndPublishesOnlyPracticeChecksAndPrayerStatus() throws Exception {
+        campaign.setName("Hoa Thiêng Mùa Vọng – Giáng Sinh 2026");
+        campaign.setStartDate("2026-11-29");
+        campaign.setEndDate("2027-01-03");
+        ReflectionTestUtils.setField(service, "clock", Clock.fixed(Instant.parse("2026-12-07T05:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
+        check(1, "2026-12-07", key, true);
+        check(1, "2026-12-08", key, false);
+        check(1, "2026-12-07", "retired", true);
+        check(1, "2026-12-07", "advent-weekly-prayer", true);
+        List<CampaignFlowerEntry> week = colors.subList(colors.size() - 4, colors.size());
+        week.get(3).setPrayerText("Lời nguyện riêng của em");
+        when(entries.findByCampaignIdAndStudentIdAndDateBetween(5L, 1L, "2026-12-06", "2026-12-12")).thenReturn(week);
+        login("ROLE_STUDENT_MANAGEMENT");
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RestCampaignFieldController.class)).build();
+        String json = mvc.perform(get("/api/campaigns/5/field/participants/1/sheet")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        com.fasterxml.jackson.databind.JsonNode sheet = new com.fasterxml.jackson.databind.ObjectMapper().readTree(json);
+        assertEquals(1, sheet.path("week").asInt());
+        assertEquals(5, sheet.path("weekCount").asInt());
+        assertEquals("2026-12-06", sheet.path("dates").get(0).asText());
+        assertEquals(1, sheet.path("checks").size());
+        assertEquals(key, sheet.path("checks").get(0).path("itemKey").asText());
+        assertTrue(sheet.path("prayerWritten").asBoolean());
+        assertFalse(json.contains("prayerText"));
+        assertFalse(json.contains("token"));
+        assertFalse(json.contains("studentCode"));
+        CampaignFieldDto.Sheet lastWeek = service.participantSheet(5L, 1L, 4);
+        assertEquals("2027-01-02", lastWeek.dates.get(6));
+        assertEquals(Boolean.FALSE, lastWeek.prayerWritten);
+    }
+
     @Test public void classExportRequiresAdminAndIncludesManagersAndZeroGardens() {
         for(String role:Arrays.asList("ROLE_STUDENT","ROLE_STAFF","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT")){
             login(role);try{service.exportGardens(5L,12L,"",12);fail("Export must require Admin");}catch(AccessDeniedException expected){}

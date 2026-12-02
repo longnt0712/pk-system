@@ -24,6 +24,17 @@ public class CampaignFieldDto {
         public String itemKey;
         public String paintColor;
     }
+    public static class Sheet {
+        public int week;
+        public int weekCount;
+        public List<String> dates = new ArrayList<>();
+        public List<Check> checks = new ArrayList<>();
+        public Boolean prayerWritten;
+    }
+    public static class Check {
+        public String date;
+        public String itemKey;
+    }
     public static class ClassOption {
         public Long id;
         public String name;

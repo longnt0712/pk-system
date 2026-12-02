@@ -24,6 +24,11 @@ public class CampaignFieldRepository {
         return "u.active=1 and u.account_non_locked=1 and u.account_non_expired=1 and " + school + " and " + roles;
     }
 
+    public boolean containsParticipant(Long id) {
+        return !entityManager.createNativeQuery("select u.id from tbl_user u left join tbl_person p on p.user_id=u.id"
+                + " where u.id=:id and " + scope(true)).setParameter("id", id).getResultList().isEmpty();
+    }
+
     @SuppressWarnings("unchecked")
     public List<Object[]> page(Long campaignId, List<String> keys, String start, String end, Long classId,
             String search, Long afterCount, Long afterId, int limit, boolean managers, boolean unassigned, boolean byId) {

@@ -83,25 +83,39 @@ public class CampaignFlowerService {
     @Transactional(readOnly = true)
     public CampaignFlowerDto.Sheet sheet(String token, Long campaignId, int week) {
         User student = access(token, false).getStudent(); Campaign campaign = campaign(campaignId);
-        LocalDate start = LocalDate.parse(campaign.getStartDate()), end = LocalDate.parse(AdventFlowerRules.lastPracticeDate(campaign));
-        long count = (ChronoUnit.DAYS.between(start, end) + 7) / 7;
-        if (week < 0 || week >= count) { throw new CampaignService.InvalidCampaignException("Tuần hoa thiêng không hợp lệ."); }
-        LocalDate first = start.plusDays(week * 7L), last = first.plusDays(6);
-        if (last.isAfter(end)) { last = end; }
+        SheetWeek dates = new SheetWeek(campaign, week, today());
         CampaignFlowerDto.Sheet dto = new CampaignFlowerDto.Sheet();
         dto.serverTime = System.currentTimeMillis();
         dto.student = profile(student); dto.campaign = new CampaignDto(campaign, true);
         boolean advent = AdventFlowerRules.matches(campaign);
         List<CampaignFlowerEntry> values = entries.findByCampaignIdAndStudentIdAndDateBetween(
-                campaignId, student.getId(), first.toString(), last.toString());
+                campaignId, student.getId(), dates.first.toString(), dates.last.toString());
         for (CampaignFlowerEntry entry : values) {
             if (!advent || !isPrayer(entry)) { dto.entries.add(entryDto(entry)); }
         }
         if (advent) {
             CampaignFlowerEntry prayer = findWeeklyPrayer(values);
-            if (prayer != null) { dto.entries.add(prayerDto(prayer, first.toString())); }
+            if (prayer != null) { dto.entries.add(prayerDto(prayer, dates.first.toString())); }
         }
         return dto;
+    }
+
+    static final class SheetWeek {
+        final int index;
+        final int count;
+        final LocalDate first;
+        final LocalDate last;
+
+        SheetWeek(Campaign campaign, Integer week, LocalDate today) {
+            LocalDate start = LocalDate.parse(campaign.getStartDate());
+            LocalDate end = LocalDate.parse(AdventFlowerRules.lastPracticeDate(campaign));
+            count = (int) ((ChronoUnit.DAYS.between(start, end) + 7) / 7);
+            index = week != null ? week : (int) Math.max(0, Math.min(count - 1, ChronoUnit.WEEKS.between(start, today)));
+            if (index < 0 || index >= count) { throw new CampaignService.InvalidCampaignException("Tuần hoa thiêng không hợp lệ."); }
+            first = start.plusWeeks(index);
+            LocalDate weekEnd = first.plusDays(6);
+            last = weekEnd.isAfter(end) ? end : weekEnd;
+        }
     }
 
     public CampaignFlowerDto.Entry check(String token, Long campaignId, String date, String itemKey, Boolean completed) {
@@ -209,6 +223,10 @@ public class CampaignFlowerService {
         // Older prayers were stored under the day of the first save.
         return values.stream().filter(entry -> isPrayer(entry) && entry.getPrayerText() != null)
                 .min(Comparator.comparing(CampaignFlowerEntry::getDate)).orElse(null);
+    }
+
+    static boolean hasWeeklyPrayer(List<CampaignFlowerEntry> values) {
+        return hasWrittenPrayer(findWeeklyPrayer(values));
     }
 
     private CampaignFlowerEntry weeklyPrayer(Campaign campaign, User student, LocalDate sunday) {

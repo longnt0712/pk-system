@@ -56,11 +56,33 @@ test('field service keeps public reads separate from authenticated Management re
     let Service;const calls=[];
     nodeVm.runInNewContext(fs.readFileSync(path.join(__dirname,'../campaign/business/CampaignService.js'),'utf8'),{angular:{module:()=>({service:(name,r)=>Service=r[r.length-1]})}});
     const service=new Service({get:(url,config)=>calls.push({url,config})},{api:{baseUrl:'https://tnttphungkhoang.com/service/'}});
-    service.field(5,{size:6},false);service.field(5,{size:6},true);service.fieldClasses(5);service.fieldExport(5,{classId:12,size:12});
+    service.field(5,{size:6},false);service.field(5,{size:6},true);service.fieldClasses(5);service.fieldExport(5,{classId:12,size:12});service.fieldSheet(5,7,1);
     assert.equal(calls[0].url,'https://tnttphungkhoang.com/service/public/campaigns/5/field');assert.equal(calls[0].config.skipSessionAuth,true);
     assert.equal(calls[1].url,'https://tnttphungkhoang.com/service/api/campaigns/5/field');assert.equal(calls[1].config.skipSessionAuth,false);
     assert.equal(calls[2].config.skipSessionAuth,true);
     assert.equal(calls[3].url,'https://tnttphungkhoang.com/service/api/campaigns/5/field/export');assert.notEqual(calls[3].config.skipSessionAuth,true);assert.equal(calls[3].config.timeout,20000);
+    assert.equal(calls[4].url,'https://tnttphungkhoang.com/service/api/campaigns/5/field/participants/7/sheet');
+    assert.notEqual(calls[4].config.skipSessionAuth,true);assert.equal(calls[4].config.params.week,1);
+});
+test('switching gardens and losing permissions discard outstanding sheet responses', async () => {
+    const h = setup({role: 'manager', credentials: true});
+    await tick();
+    const resolve = [];
+    h.service.fieldSheet = () => new Promise(done => resolve.push(done));
+    const an = h.vm.openSheet(h.vm.gardens[0]);
+    const binh = h.vm.openSheet({id: 2});
+    const firstWeek = {week: 0, weekCount: 5, dates: ['2026-10-01'], checks: []};
+    resolve[0]({data: firstWeek});
+    await an;
+    assert.equal(h.vm.selected.id, 2);
+    assert.equal(h.vm.sheet.loading, true);
+    h.setCredentials(false);
+    h.digest();
+    resolve[1]({data: firstWeek});
+    await binh;
+    assert.equal(h.vm.sheet, null);
+    assert.equal(h.vm.openSheet({id: 2}), undefined);
+    assert.equal(resolve.length, 2);
 });
 function fakeExporter(){const images=[],downloads=[],files=[];return{images,downloads,files,create:async(c,g)=>{images.push(g.id);return new Blob(['PNG'+g.id]);},download:(...args)=>downloads.push(args),fileName:g=>g.id+'.png',safeName:x=>String(x),archive:()=>({add:async(path,blob)=>files.push(path),finish:()=>new Blob(['ZIP'])})};}
 test('only authenticated Admin can export, including after a role downgrade that keeps manager access',async()=>{
