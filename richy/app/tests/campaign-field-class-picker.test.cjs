@@ -17,7 +17,7 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
         'common/class-tree-picker.css', 'campaign/campaign.css', 'campaign/field.css'].map(read).join('\n');
     try {
         for (const {width, advent, manager = false} of [{width: 1366}, {width: 390}, {width: 390, advent: true},
-            {width: 390, advent: true, manager: true}]) {
+            {width: 1366, advent: true, manager: true}]) {
             const page = await browser.newPage({viewport: {width, height: 850}});
             const requests = [], sheetWeeks = [], galleryReads = [], errors = [];
             let classReads = 0;
@@ -49,12 +49,13 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                             : {week: 0, weekCount: 5, dates: ['2026-11-29', '2026-11-30'], checks: [{date: '2026-11-29', itemKey: 'p'}], prayerWritten: true};
                     } else if (manager && url.pathname === '/service/api/campaigns/5/field/sheets') {
                         const week = url.searchParams.get('week'), afterId = url.searchParams.get('afterId');
-                        galleryReads.push([week, afterId]);
+                        const classId = url.searchParams.get('classId');
+                        galleryReads.push([week, afterId, classId]);
                         const firstWeek = week !== '1';
                         const dates = ['29', '30'].map(day => '2026-11-' + day).concat(['01', '02', '03', '04', '05'].map(day => '2026-12-' + day));
-                        const students = afterId ? [{id: 2, fullName: 'Em Bình', classes: [], checks: [], prayerWritten: true}]
-                            : [{id: 1, fullName: 'Em An', classes: ['Ấu Nhi'], checks: [{date: dates[0], itemKey: 'p'}], prayerWritten: false}];
-                        result = firstWeek ? {week: 0, total: afterId ? null : 2, dates, sheets: students, nextAfterId: afterId ? null : 1}
+                        const students = afterId || classId ? [{id: 2, fullName: 'Em Bình', classes: ['Lucia - Vâng Lời'], checks: [], prayerText: 'Lạy Chúa, xin giúp con sống yêu thương.'}]
+                            : [{id: 1, fullName: 'Em An', classes: ['Ấu Nhi'], checks: [{date: dates[0], itemKey: 'p'}]}];
+                        result = firstWeek ? {week: 0, total: afterId ? null : classId ? 1 : 2, dates, sheets: students, nextAfterId: afterId || classId ? null : 1}
                             : {week: 1, total: 0, dates: ['2026-12-06', '2026-12-12'], sheets: [], nextAfterId: null};
                     } else { throw Error('Unexpected API ' + url.pathname); }
                     return route.fulfill({contentType: 'application/json', body: JSON.stringify(result)});
@@ -94,6 +95,11 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                 if (manager) {
                     await allSheets.click();
                     const gallery = page.getByRole('dialog', {name: 'Phiếu Hoa Thiêng', exact: true});
+                    const columns = () => gallery.locator('.field-weekly-grid').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length);
+                    assert.equal(await columns(), 4);
+                    await page.setViewportSize({width: 390, height: 850});
+                    assert.equal(await columns(), 1);
+                    await page.setViewportSize({width, height: 850});
                     const paper = gallery.getByRole('article', {name: 'Phiếu Hoa Thiêng của Em An'});
                     await paper.locator('.campaign-advent-name').getByText('Em An').waitFor();
                     assert.match(await paper.getByRole('img', {name: /Phiếu tuần 1/}).getAttribute('src'), /tuan-1\.webp$/);
@@ -103,12 +109,23 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                     assert.equal(await paper.getByRole('checkbox').count(), 28);
                     await gallery.getByText('2 phiếu', {exact: true}).waitFor();
                     await gallery.getByRole('button', {name: 'Xem thêm phiếu'}).click();
-                    await gallery.getByRole('article', {name: 'Phiếu Hoa Thiêng của Em Bình'}).getByText('Đã viết lời nguyện').waitFor();
+                    const binh = gallery.getByRole('article', {name: 'Phiếu Hoa Thiêng của Em Bình'});
+                    await binh.getByText('Lạy Chúa, xin giúp con sống yêu thương.', {exact: true}).waitFor();
                     assert.equal(await gallery.getByText('2 phiếu', {exact: true}).count(), 1);
+                    const weeklyClass = gallery.getByRole('button', {name: 'Chọn lớp để lọc phiếu Hoa Thiêng'});
+                    await weeklyClass.click();
+                    const picker = page.locator('.class-tree-dialog');
+                    await picker.getByRole('searchbox', {name: 'Tìm lớp hoặc đội'}).fill('vang loi');
+                    await picker.locator('.class-tree-option').filter({hasText: 'Lucia'}).click();
+                    await picker.waitFor({state: 'detached'});
+                    await gallery.getByText('1 phiếu', {exact: true}).waitFor();
+                    assert.equal(await paper.count(), 0);
+                    assert.match(await weeklyClass.innerText(), /Ấu Nhi.*Lucia/);
                     await gallery.getByRole('button', {name: 'Tuần 2', exact: true}).click();
                     await gallery.getByText('0 phiếu', {exact: true}).waitFor();
                     assert.equal(await gallery.getByRole('article').count(), 0);
-                    assert.deepEqual(galleryReads, [[null, null], ['0', '1'], ['1', null]]);
+                    assert.match(await weeklyClass.innerText(), /Lucia/);
+                    assert.deepEqual(galleryReads, [[null, null, null], ['0', '1', null], ['0', null, '11'], ['1', null, '11']]);
                     await gallery.getByRole('button', {name: 'Về cánh đồng hoa'}).click();
                     await page.evaluate(() => {
                         const injector = angular.element(document.body).injector();

@@ -57,17 +57,26 @@
         <div class="field-weekly-shell">
             <header class="field-weekly-toolbar">
                 <div class="field-weekly-heading"><h2 id="field-weekly-title">Phiếu Hoa Thiêng</h2><button type="button" class="field-button" ng-click="vm.closeWeeklySheets()">Về cánh đồng hoa</button></div>
-                <nav class="campaign-advent-weeks" aria-label="Chọn tuần Hoa Thiêng">
-                    <button type="button" class="btn btn-default" ng-repeat="week in vm.adventWeeks track by $index"
-                        ng-attr-aria-pressed="{{vm.weeklySheets.week === $index}}" ng-click="vm.openWeeklySheets($index)">Tuần {{$index + 1}}</button>
-                </nav>
+                <div class="field-weekly-controls">
+                    <nav class="campaign-advent-weeks" aria-label="Chọn tuần Hoa Thiêng">
+                        <button type="button" class="btn btn-default" ng-repeat="week in vm.adventWeeks track by $index"
+                            ng-attr-aria-pressed="{{vm.weeklySheets.week === $index}}" ng-click="vm.openWeeklySheets($index)">Tuần {{$index + 1}}</button>
+                    </nav>
+                    <div class="field-class-filter field-weekly-class-filter">
+                        <class-tree-picker classes="vm.classes" ng-model="vm.weeklySheets.classId"
+                            on-change="vm.openWeeklySheets(vm.weeklySheets.week)" loading="vm.starting" load-error="vm.classesError" on-retry="vm.start()"
+                            placeholder="Tất cả lớp" label="Chọn lớp để lọc phiếu Hoa Thiêng"></class-tree-picker>
+                    </div>
+                </div>
                 <p class="field-weekly-count" role="status" ng-if="vm.weeklySheets.total != null">
                     <strong>{{vm.weeklySheets.total}} phiếu</strong> · {{vm.weeklySheets.dates[0]}} – {{vm.weeklySheets.dates[vm.weeklySheets.dates.length - 1]}}
                 </p>
             </header>
-            <article class="field-weekly-paper" ng-repeat="paper in vm.weeklySheets.papers track by paper.student.id" aria-label="Phiếu Hoa Thiêng của {{::paper.student.fullName}}">
-                <campaign-advent-paper model="paper"></campaign-advent-paper>
-            </article>
+            <div class="field-weekly-grid">
+                <article class="field-weekly-paper" ng-repeat="paper in vm.weeklySheets.papers track by paper.student.id" aria-label="Phiếu Hoa Thiêng của {{::paper.student.fullName}}">
+                    <campaign-advent-paper model="paper"></campaign-advent-paper>
+                </article>
+            </div>
             <p class="field-status" role="status" ng-if="vm.weeklySheets.loading">Đang tải phiếu Hoa Thiêng…</p>
             <p class="field-empty" ng-if="vm.weeklySheets.total === 0 && !vm.weeklySheets.loading && !vm.weeklySheets.error">Tuần này chưa có phiếu có lượt tích hoặc lời nguyện trong danh sách đang lọc.</p>
             <div class="field-error" role="alert" ng-if="vm.weeklySheets.error">{{vm.weeklySheets.error}} <button type="button" class="field-button" ng-click="vm.loadWeeklySheets()">Thử lại</button></div>

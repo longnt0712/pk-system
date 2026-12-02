@@ -226,7 +226,12 @@ public class CampaignFlowerService {
     }
 
     static boolean hasWeeklyPrayer(List<CampaignFlowerEntry> values) {
-        return hasWrittenPrayer(findWeeklyPrayer(values));
+        return weeklyPrayerText(values) != null;
+    }
+
+    static String weeklyPrayerText(List<CampaignFlowerEntry> values) {
+        CampaignFlowerEntry prayer = findWeeklyPrayer(values);
+        return hasWrittenPrayer(prayer) ? prayer.getPrayerText() : null;
     }
 
     private CampaignFlowerEntry weeklyPrayer(Campaign campaign, User student, LocalDate sunday) {

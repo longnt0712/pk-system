@@ -43,6 +43,7 @@ public class CampaignFieldDto {
     public static class WeeklySheet extends Participant {
         public List<Check> checks = new ArrayList<>();
         public Boolean prayerWritten;
+        public String prayerText;
     }
     public static class Check {
         public String date;

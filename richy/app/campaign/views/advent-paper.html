@@ -30,6 +30,6 @@
             for="campaign-mobile-weekly-prayer" aria-hidden="true"
             ng-class="{'is-empty': !vm.weeklyPrayer.text}"
             ng-bind="vm.weeklyPrayer.text || 'Chạm để viết lời nguyện'"></label>
-        <div ng-if="vm.readOnly" class="campaign-advent-prayer" ng-bind="vm.prayerWritten ? 'Đã viết lời nguyện' : 'Chưa viết lời nguyện'"></div>
+        <div ng-if="vm.readOnly" class="campaign-advent-prayer" ng-bind="vm.prayerText || 'Chưa viết lời nguyện'"></div>
     </div>
 </div>

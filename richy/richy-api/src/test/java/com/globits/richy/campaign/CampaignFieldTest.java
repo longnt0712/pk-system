@@ -321,6 +321,7 @@ public class CampaignFieldTest {
         assertNull(second.nextAfterId);
         assertEquals(Long.valueOf(2), second.sheets.get(0).id);
         assertTrue(second.sheets.get(0).prayerWritten);
+        assertEquals("Lời nguyện của em", second.sheets.get(0).prayerText);
         assertTrue(second.sheets.get(0).checks.isEmpty());
         assertEquals(Long.valueOf(1), service.weeklySheets(5L, 0, 12L, "", null, 6).total);
         assertEquals(Long.valueOf(1), service.weeklySheets(5L, 0, 13L, "Em 2", null, 6).total);
@@ -328,11 +329,14 @@ public class CampaignFieldTest {
         assertEquals(Long.valueOf(0), service.weeklySheets(5L, 4, null, "", null, 6).total);
 
         MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RestCampaignFieldController.class)).build();
-        String json = mvc.perform(get("/api/campaigns/5/field/sheets").param("week", "0")).andExpect(status().isOk())
-                .andExpect(header().string("Cache-Control", "no-store, max-age=0")).andReturn().getResponse().getContentAsString();
-        assertFalse(json.contains("prayerText"));
-        assertFalse(json.contains("paintColor"));
-        assertFalse(json.contains("token"));
+        MvcResult result = mvc.perform(get("/api/campaigns/5/field/sheets").param("week", "0")).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store, max-age=0")).andReturn();
+        com.fasterxml.jackson.databind.JsonNode json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.getResponse().getContentAsByteArray());
+        assertEquals("Lời nguyện của em", json.path("sheets").get(1).path("prayerText").asText());
+        assertTrue(json.path("sheets").get(0).path("prayerText").isNull());
+        mvc.perform(get("/public/campaigns/5/field/sheets")).andExpect(status().isNotFound());
+        assertFalse(json.toString().contains("paintColor"));
+        assertFalse(json.toString().contains("token"));
     }
 
     @Test public void classExportRequiresAdminAndIncludesManagersAndZeroGardens() {

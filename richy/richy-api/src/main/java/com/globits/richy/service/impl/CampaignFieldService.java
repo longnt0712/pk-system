@@ -77,7 +77,10 @@ public class CampaignFieldService {
         for (CampaignFieldDto.WeeklySheet sheet : dto.sheets) {
             List<CampaignFlowerEntry> values = byStudent.getOrDefault(sheet.id, Collections.emptyList());
             sheet.checks = sheetChecks(values, validKeys);
-            if (advent) { sheet.prayerWritten = CampaignFlowerService.hasWeeklyPrayer(values); }
+            if (advent) {
+                sheet.prayerText = CampaignFlowerService.weeklyPrayerText(values);
+                sheet.prayerWritten = sheet.prayerText != null;
+            }
         }
         if (rows.size() > size) { dto.nextAfterId = dto.sheets.get(dto.sheets.size() - 1).id; }
         return dto;

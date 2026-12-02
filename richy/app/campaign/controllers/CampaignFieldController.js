@@ -154,14 +154,16 @@
             function formatSheetDate(date) { return date.split('-').reverse().join('/'); }
             vm.openWeeklySheets = function (week) {
                 if (!vm.canSeeManagers() || !vm.adventItems) { return; }
-                vm.weeklySheets = {week: week, papers: [], classId: vm.classId || undefined, query: vm.query.trim()};
+                var previous = vm.weeklySheets;
+                vm.weeklySheets = {week: week, papers: [], classId: previous ? previous.classId : vm.classId,
+                    query: previous ? previous.query : vm.query.trim()};
                 return vm.loadWeeklySheets();
             };
             vm.loadWeeklySheets = function () {
                 var gallery = vm.weeklySheets;
                 if (!gallery || gallery.loading || !vm.canSeeManagers()) { return; }
                 gallery.loading = true; gallery.error = '';
-                var filters = {week: gallery.week, classId: gallery.classId, q: gallery.query, afterId: gallery.afterId, size: 6};
+                var filters = {week: gallery.week, classId: gallery.classId || undefined, q: gallery.query, afterId: gallery.afterId, size: 8};
                 return service.fieldSheets(vm.campaign.id, filters).then(function (response) {
                     if (gallery !== vm.weeklySheets || !vm.canSeeManagers()) { return; }
                     var data = response.data;
@@ -175,7 +177,7 @@
                         sheet.checks.forEach(function (check) { checks[check.itemKey + ':' + check.date] = true; });
                         gallery.papers.push({student: sheet, studentMode: true, readOnly: true,
                             adventWeek: vm.adventWeeks[data.week], weekIndex: data.week, weekDays: days,
-                            adventItems: vm.adventItems, checks: checks, prayerWritten: sheet.prayerWritten,
+                            adventItems: vm.adventItems, checks: checks, prayerText: sheet.prayerText,
                             formatDate: formatSheetDate});
                     });
                 }, function (error) {
