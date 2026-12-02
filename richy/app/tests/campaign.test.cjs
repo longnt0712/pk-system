@@ -839,6 +839,25 @@ test('garden paint, confirmation reset and failed save preserve confirmed checks
     h.service.paintFlower=async()=>{throw {status:500};};
     await h.vm.paintGardenPetal(h.vm.gardenDay.petals[0]);assert.equal(h.vm.gardenDay.available,1);assert.equal(h.vm.gardenBusy,false);assert.ok(h.vm.gardenError);
 });
+test('a saved Advent prayer can only be spent by tapping the Sunday prayer petal', async () => {
+    const advent = adventWindow.AdventCampaign2026;
+    const campaign = {...advent.draft(), id: 25};
+    campaign.flowerItems = campaign.flowerItems.map((item, index) => ({...item, itemKey: 'practice-' + index}));
+    const sunday = '2026-11-29';
+    const serverTime = Date.parse('2026-12-02T05:00:00Z');
+    const prayer = {date: sunday, itemKey: advent.prayerKey, completed: true, prayerText: 'Lạy Chúa, xin giúp con.'};
+    const h = setup({studentMode: true, campaign, entries: [prayer], serverTime, clock: {now: serverTime}, windowExtras: adventWindow});
+    await tick();
+    await h.vm.openGarden();
+    h.vm.selectGardenDay(h.vm.garden.flowers[0]);
+    assert.equal(h.vm.gardenDay.prayerPetal.color, '#FFFFFF');
+    await h.vm.paintGardenPetal(h.vm.gardenDay.petals[0]);
+    assert.equal(h.calls.filter(call => call[0] === 'paint').length, 0);
+    h.vm.selectGardenColor('#81D4FA');
+    await h.vm.paintGardenPetal(h.vm.gardenDay.prayerPetal);
+    assert.deepEqual(h.calls.filter(call => call[0] === 'paint'), [['paint', 'a'.repeat(43), 25, sunday, advent.prayerKey, '#81D4FA']]);
+    assert.equal(h.vm.gardenDay.prayerPetal.color, '#81D4FA');
+});
 test('garden ignores an outstanding response after switching student QR', async () => {
     const h=setup({studentMode:true,campaign:rosaryCampaign,serverTime:Date.UTC(2026,9,2,5),windowExtras:{FlowerGarden2026:require('../campaign/rosary2026/FlowerGarden2026.js')}});
     await tick();await tick();let resolve;

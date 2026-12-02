@@ -3,14 +3,22 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),nodeVm=require('node:vm');
 const plain=v=>JSON.parse(JSON.stringify(v));
 function setup(username='alice') {
- let Controller,hooks,resolveClaim,rejectClaim,resolveAnswer,cleanup,privateRoom; const calls=[],throwCalls=[],answerCalls=[],finishCalls=[],extendCalls=[],events={},bodyClasses=new Set();
+ let Controller,hooks,resolveClaim,rejectClaim,resolveAnswer,cleanup,privateRoom; const calls=[],throwCalls=[],redistributionCalls=[],answerCalls=[],finishCalls=[],extendCalls=[],events={},bodyClasses=new Set();
  const angular={module(){return {controller(name,fn){Controller=fn;}};},forEach(items,fn){(items||[]).forEach(fn);},copy:plain,fromJson:JSON.parse,isFunction:value=>typeof value==='function',noop(){},element(){return {on(name,fn){events[name]=fn;},off(){}};}};
  const source=fs.readFileSync(path.join(__dirname,'../question/controllers/BattleQuizOnlineController.js'),'utf8');
  nodeVm.runInNewContext(source.replace(/loadBattleViewMusicConfig\(\);\s*getPageTopicCategory\(\);/,'expose({applyRoom,buildSettingsDto});'),{angular,expose(v){hooks=v;}});
- const timer=()=>1; timer.cancel=()=>{};
+ const timers=new Map(); let nextTimer=0;
+ const timer=(fn,delay)=>{timers.set(++nextTimer,{fn,delay});return nextTimer;}; timer.cancel=id=>timers.delete(id);
  const window={Promise,APP_VERSION:'qa',location:{origin:'http://localhost'},navigator:{},document:{body:{classList:{add(name){bodyClasses.add(name);},remove(name){bodyClasses.delete(name);}}},getElementById(){return null;}},localStorage:{getItem(){return null;},setItem(){}}};
  const service={claimGift(...args){calls.push(args);return new Promise((resolve,reject)=>{resolveClaim=resolve;rejectClaim=reject;});},
   useSkill(...args) {
+   if(args[2] === 'REDISTRIBUTE_SCORE') {
+    redistributionCalls.push(args);
+    const finished = plain(vm.room);
+    finished.status = 'FINISHED'; finished.giftOpening = false;
+    finished.pendingSkillType = null; delete finished.redistributionChoice;
+    return Promise.resolve(finished);
+   }
    throwCalls.push(args);
    const next = plain(vm.room);
    next.giftDrop.version++;
@@ -28,7 +36,9 @@ function setup(username='alice') {
    currentQuestion:null,rottenEggTargetUsernames:[],giftDrop:{gameId,version,poolVersion:version,capacity:credits+3,gifts:[{id:'gift1'},{id:'gift2'},{id:'gift3'}]},giftCredits:credits,giftCreditVersion:version};
  }
  hooks.applyRoom(room(),false);
- return {vm,hooks,calls,throwCalls,answerCalls,finishCalls,extendCalls,events,bodyClasses,room,setPrivateRoom(room){privateRoom=room;},resolve(result){resolveClaim(result);},reject(error){rejectClaim(error);},resolveAnswer(result){resolveAnswer(result);},destroy(){cleanup();}};
+ return {vm,hooks,calls,throwCalls,redistributionCalls,answerCalls,finishCalls,extendCalls,events,bodyClasses,room,setPrivateRoom(room){privateRoom=room;},resolve(result){resolveClaim(result);},reject(error){rejectClaim(error);},resolveAnswer(result){resolveAnswer(result);},expireNotices(){
+  for(const [id,task] of [...timers]) if(task.delay===3000){timers.delete(id);task.fn();}
+ },destroy(){cleanup();}};
 }
 test('Lụm ngay can be selected and its score settings are clamped',()=>{
  const h=setup('host'); h.vm.hostSettings.mode='LUM_NGAY';h.vm.hostSettings.giftSpawnSeconds=0;h.vm.hostSettings.giftBasePoints=25000;
@@ -279,10 +289,15 @@ test('only an active player with credit can pick during the final egg phase',()=
 test('egg mode offers its supported skills and a claimed skill appears without adding prize points',async()=>{
  const h=setup('host');h.vm.hostSettings.mode='LUM_NGAY';
  assert.deepEqual(plain(h.vm.getHostSkillOptions().map(skill=>skill.type)),['FREEZE','STEAL_SCORE','INVERT','REDISTRIBUTE_SCORE']);
- const player=setup();const enabled=player.room();enabled.settings.skillsEnabled=true;player.hooks.applyRoom(enabled,false);
+ const player=setup();const enabled=player.room();enabled.settings.skillsEnabled=true;
+ enabled.settings.disabledSkillTypes=['REDISTRIBUTE_SCORE'];player.hooks.applyRoom(enabled,false);
+ assert.equal(player.vm.isGameSkillEnabled('FREEZE'),true);assert.equal(player.vm.isGameSkillEnabled('REDISTRIBUTE_SCORE'),false);
+ const withoutFreeze=player.room(1,2);withoutFreeze.settings.skillsEnabled=true;
+ withoutFreeze.settings.disabledSkillTypes=['FREEZE'];player.hooks.applyRoom(withoutFreeze,false);
+ assert.equal(player.vm.isGameSkillEnabled('FREEZE'),false);assert.equal(player.vm.isGameSkillEnabled('REDISTRIBUTE_SCORE'),true);
  assert.equal(player.vm.isGameSkillEnabled('FIRE_UP'),false);assert.equal(player.vm.isGameSkillEnabled('INVERT'),true);
  player.vm.openGiftModal();const pending=player.vm.claimGift({id:'gift1'});
- const next=player.room(1,2);next.settings.skillsEnabled=true;next.pendingSkillType='INVERT';next.pendingSkillTargetUsernames=[];
+ const next=player.room(1,3);next.settings.skillsEnabled=true;next.settings.disabledSkillTypes=['FREEZE'];next.pendingSkillType='INVERT';next.pendingSkillTargetUsernames=[];
  player.resolve({rewardLevel:-2,skillType:'INVERT',points:0,room:next});await pending;
  assert.equal(player.vm.lastGiftReward.skillType,'INVERT');assert.equal(player.vm.lastGiftReward.points,0);
  assert.match(player.vm.getGiftRewardLabel(-2,'INVERT'),/^Trứng ĐẢO LỘN/);
@@ -299,6 +314,89 @@ test('a redistribution egg reveals the transfer and skips target selection',asyn
  assert.equal(h.vm.skillTargetModalOpen,false);
  assert.equal(h.vm.getSkillLabel('REDISTRIBUTE_SCORE'),'CHIA ĐIỂM');
 });
+test('a final redistribution egg opens the existing skill dialog with both groups and sends one selection', async () => {
+    const h = setup();
+    h.vm.openGiftModal();
+    const claim = h.vm.claimGift({id:'gift1'});
+    const pending = h.room(0, 2);
+    pending.settings.skillsEnabled = true;
+    pending.players.push({username:'bob', connected:true, spectator:false});
+    pending.pendingSkillType = 'REDISTRIBUTE_SCORE';
+    pending.redistributionChoice = {eggId:'gift1', donors:{alice:5}, recipients:['bob']};
+    h.resolve({room:pending, rewardLevel:-2, points:0, skillType:'REDISTRIBUTE_SCORE'});
+    await claim;
+    assert.equal(h.vm.giftModalOpen, false);
+    assert.equal(h.vm.skillTargetModalOpen, true);
+    assert.deepEqual(h.vm.redistributionDonors.map(p => p.username), ['alice']);
+    assert.deepEqual(h.vm.redistributionRecipients.map(p => p.username), ['bob']);
+
+    const publicRoom = plain(pending);
+    delete publicRoom.pendingSkillType; delete publicRoom.redistributionChoice;
+    h.vm.redistributionPick.source = 'alice';
+    h.hooks.applyRoom(publicRoom, true);
+    assert.equal(h.vm.redistributionPick.source, 'alice');
+    assert.equal(h.vm.submitRedistribution(false), undefined);
+    h.vm.redistributionPick.target = 'bob';
+    const use = h.vm.submitRedistribution(false);
+    assert.equal(h.vm.submitRedistribution(false), undefined);
+    await use;
+    assert.deepEqual(h.redistributionCalls, [['GIFTS1','bob','REDISTRIBUTE_SCORE','alice','gift1']]);
+    assert.equal(h.vm.room.status, 'FINISHED');
+    assert.equal(h.vm.skillTargetModalOpen, false);
+});
+
+test('score redistribution displays each signed change once and names the player who triggered it', () => {
+    const donor = setup('alice'), recipient = setup('bob'), spectator = setup('host');
+    const room = donor.room(0, 5);
+    room.players.push({username:'bob', connected:true, spectator:false});
+    room.giftOpening = false;
+    room.recentEvents = [{id:1, type:'REDISTRIBUTE_SCORE', actorUsername:'minh', actorDisplayName:'Minh',
+        createdAt:room.serverTime, scoreChanges:{alice:-2.5, bob:2.5}}];
+    donor.hooks.applyRoom(plain(room), true);
+    assert.deepEqual(plain(donor.vm.redistributionNotice), {loss:true, points:'−2.5', message:'Minh vừa cướp điểm của bạn.'});
+    assert.equal(donor.vm.skillHitEffect, null);
+
+    const finished = plain(room); finished.status = 'FINISHED';
+    recipient.hooks.applyRoom(finished, true);
+    assert.deepEqual(plain(recipient.vm.redistributionNotice), {loss:false, points:'+2.5', message:'Minh vừa tặng điểm cho bạn.'});
+    spectator.hooks.applyRoom(plain(room), true);
+    assert.equal(spectator.vm.redistributionNotice, null);
+
+    donor.expireNotices();
+    donor.hooks.applyRoom(plain(room), false);
+    assert.equal(donor.vm.redistributionNotice, null, 'a replayed event does not restart the notice');
+
+    room.recentEvents[0].id++; room.recentEvents[0].createdAt -= 6000;
+    donor.hooks.applyRoom(room, true);
+    assert.equal(donor.vm.redistributionNotice, null, 'room history does not replay an expired notice');
+
+    room.recentEvents[0].id++; room.recentEvents[0].createdAt = room.serverTime;
+    room.recentEvents[0].actorUsername = 'alice'; room.recentEvents[0].actorDisplayName = 'Alice';
+    donor.hooks.applyRoom(room, true);
+    assert.equal(donor.vm.redistributionNotice.message, 'Bạn (Alice) vừa dùng Chia điểm.');
+});
+
+test('the final gift still shows score redistribution after the match finishes', async () => {
+    for (const socketFirst of [false, true]) {
+        const h = setup();
+        h.vm.openGiftModal();
+        const pending = h.vm.claimGift({id:'gift1'});
+        const finished = h.room(0, 2);
+        finished.status = 'FINISHED';
+        finished.giftOpening = false;
+        finished.giftDrop.gifts = [];
+        if (socketFirst) h.hooks.applyRoom(plain(finished), true);
+        h.resolve({room:finished,rewardLevel:-2,skillType:'REDISTRIBUTE_SCORE',redistributedPoints:6,points:0});
+        await pending;
+        h.hooks.applyRoom(plain(finished), true);
+        assert.equal(h.vm.giftModalOpen, true);
+        assert.equal(h.vm.lastGiftReward.redistributedPoints, 6);
+        assert.equal(h.vm.skillTargetModalOpen, false);
+        h.vm.dismissGiftReward();
+        assert.equal(h.vm.giftModalOpen, false);
+    }
+});
+
 test('host egg dashboard has four columns, keeps live claim history and is host-only',()=>{
  const main=fs.readFileSync(path.join(__dirname,'../question/views/battle_quiz_online.html'),'utf8');
  const view=fs.readFileSync(path.join(__dirname,'../question/views/battle_online_egg_host.html'),'utf8');

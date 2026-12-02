@@ -265,22 +265,32 @@ public class BattleOnlineMatchControlsTest {
     @After public void cleanup() { if (service != null) { service.destroy(); } }
     private void rejected(Runnable action) { try { action.run(); fail("Must reject"); } catch (BattleOnlineException expected) {} }
 
-    @Test @SuppressWarnings("unchecked") public void countdownModesPlanRedistributionFromTheirFreezeSlots() throws Exception {
+    @Test @SuppressWarnings("unchecked") public void countdownModesPlanRedistributionFromTheirDefaultFreezeCount() throws Exception {
         for (String mode : Arrays.asList("COUNTDOWN", "MONEY_BEG", "ESCAPE_DUMB_DEMON", "DEMON_DEFENSE")) {
             setup(mode, false);
             Object settings = get(room, "settings");
             set(settings, "skillsEnabled", true);
             List<Long> questionIds = (List<Long>) get(room, "countdownQuestionIds");
             for (long id = 8; id < 207; id++) { questionIds.add(id); }
+            set(service, "random", new Random(1L));
             ReflectionTestUtils.invokeMethod(service, "buildCountdownSkillPlanLocked", room);
             Map<Integer, String> plan = (Map<Integer, String>) get(room, "countdownSkillPlan");
             int freezes = Collections.frequency(plan.values(), "FREEZE");
             int redistributions = Collections.frequency(plan.values(), BattleScoreRedistribution.SKILL_TYPE);
             assertTrue(mode, redistributions > 0);
-            assertEquals(mode, freezes * 0.7D, redistributions, 1D);
+            assertEquals(mode, freezes * 0.49D, redistributions, 1D);
             set(settings, "disabledSkillTypes", Collections.singletonList("FREEZE"));
+            set(service, "random", new Random(1L));
+            ReflectionTestUtils.invokeMethod(service, "buildCountdownSkillPlanLocked", room);
+            assertFalse(mode, plan.containsValue("FREEZE"));
+            int withoutFreeze = Collections.frequency(plan.values(), BattleScoreRedistribution.SKILL_TYPE);
+            assertTrue(mode, withoutFreeze > 0);
+            assertEquals(mode, freezes * 0.49D, withoutFreeze, 1D);
+
+            set(settings, "disabledSkillTypes", Collections.singletonList(BattleScoreRedistribution.SKILL_TYPE));
             ReflectionTestUtils.invokeMethod(service, "buildCountdownSkillPlanLocked", room);
             assertFalse(mode, plan.containsValue(BattleScoreRedistribution.SKILL_TYPE));
+            assertTrue(mode, plan.containsValue("FREEZE"));
         }
     }
 

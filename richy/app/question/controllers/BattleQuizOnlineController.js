@@ -100,6 +100,10 @@
         vm.skillTargetModalOpen = false;
         vm.personalSkillNotice = null;
         vm.skillHitEffect = null;
+        vm.redistributionNotice = null;
+        vm.redistributionPick = null;
+        vm.redistributionDonors = [];
+        vm.redistributionRecipients = [];
         vm.rankingModalOpen = false;
         vm.skillActivityModalOpen = false;
         vm.petPickerModalOpen = false;
@@ -864,7 +868,6 @@
             return !!vm.room && vm.room.settings.skillsEnabled !== false &&
                 (vm.room.settings.mode !== 'LUM_NGAY' || eggSkillTypes.indexOf(type) >= 0) &&
                 (vm.room.settings.mode !== 'DEMON_DEFENSE' || type !== 'STEAL_SCORE') &&
-                (type !== 'REDISTRIBUTE_SCORE' || (vm.room.settings.disabledSkillTypes || []).indexOf('FREEZE') < 0) &&
                 (vm.room.settings.disabledSkillTypes || []).indexOf(type) < 0;
         };
         vm.claimingGift = false;
@@ -1125,6 +1128,12 @@
             $window.document.body.classList.add('battle-gift-modal-open');
             focusGiftModal('.battle-online-gift-grid button:not([disabled])');
         };
+        function focusSkillTarget() {
+            $timeout(function () {
+                var target = $window.document.querySelector && $window.document.querySelector('#battle-redistribution-source, #battle-redistribution-skip, .battle-online-skill-target-card:not([disabled])');
+                if (!vm.giftModalOpen && !destroyed && target && target.focus) { target.focus(); }
+            }, 0);
+        }
         vm.closeGiftModal = function (force) {
             if (vm.claimingGift && force !== true) { return; }
             if (force !== true && vm.room && vm.room.status === 'PLAYING' && vm.room.giftOpening === true) { return; }
@@ -1134,10 +1143,7 @@
             var trigger = giftModalReturnFocus;
             giftModalReturnFocus = null;
             if (force !== true && vm.skillTargetModalOpen) {
-                $timeout(function () {
-                    var target = $window.document.querySelector && $window.document.querySelector('.battle-online-skill-target-card:not([disabled])');
-                    if (!vm.giftModalOpen && !destroyed && target && target.focus) { target.focus(); }
-                }, 0);
+                focusSkillTarget();
             } else if (force !== true && trigger && trigger.focus) {
                 $timeout(function () { if (!vm.giftModalOpen && !destroyed) { trigger.focus(); } }, 0);
             }
@@ -1157,10 +1163,16 @@
             return battleService.claimGift(code, gift.id).then(function (result) {
                 if (!vm.room || vm.room.code !== code ||
                         !vm.room.giftDrop || vm.room.giftDrop.gameId !== gameId) { return; }
-                var finalRaceReward = result.room && result.room.findMistakesRace && result.room.status === 'FINISHED';
+                var finalReward = result.room && result.room.status === 'FINISHED' &&
+                    (result.room.findMistakesRace || result.skillType === 'REDISTRIBUTE_SCORE');
                 applyRoom(result.room, false);
-                if (!result.room || (!finalRaceReward && result.room.status !== 'PLAYING') ||
-                        (result.room.videoSynchronized && result.room.giftOpening !== true)) { return; }
+                if (!result.room || (!finalReward && (result.room.status !== 'PLAYING' ||
+                        (result.room.videoSynchronized && result.room.giftOpening !== true)))) { return; }
+                if (result.skillType === 'REDISTRIBUTE_SCORE' && vm.room.redistributionChoice) {
+                    vm.closeGiftModal(true);
+                    focusSkillTarget();
+                    return;
+                }
                 if (result.rewardLevel === -1 && canOfferRottenEgg() && (vm.room.players || []).some(isRottenEggTarget)) {
                     skillReturnFocus = giftModalReturnFocus;
                     vm.closeGiftModal(true);
@@ -1171,7 +1183,7 @@
                 if (result.skillType) { vm.lastGiftReward.skillType = result.skillType; }
                 if (result.rewardImage) { vm.lastGiftReward.rewardImage = result.rewardImage; }
                 if (result.rewardLabel) { vm.lastGiftReward.rewardLabel = result.rewardLabel; }
-                if (finalRaceReward) {
+                if (finalReward) {
                     vm.giftModalOpen = true;
                     $window.document.body.classList.add('battle-gift-modal-open');
                 }
@@ -1234,6 +1246,7 @@
         var realtimeGeneration = 0;
         var countdownTimer = null;
         var skillHitEffectTimer = null;
+        var redistributionNoticeTimer = null;
         var passwordGuessPhaseTimer = null;
         var passwordGuessRequestTimer = null;
         var passwordGuessAttemptId = 0;
@@ -3672,6 +3685,11 @@
                     previousRoom.pendingSkillType;
             }
 
+            if (fromGenericSocket === true && previousRoom && previousRoom.code === incoming.code &&
+                    incoming.status === 'PLAYING' && incoming.pendingSkillType === 'REDISTRIBUTE_SCORE') {
+                incoming.redistributionChoice = previousRoom.redistributionChoice;
+            }
+
             /*
              * Danh sách 4 mục tiêu là state riêng do backend random.
              * Generic WebSocket không được làm mất danh sách đang hiện
@@ -3770,7 +3788,7 @@
 
             if (incoming.giftOpening === true && giftOpeningStarted && fromGenericSocket === true) {
                 incoming.currentQuestion = null;
-                incoming.pendingSkillType = null;
+                if (!incoming.redistributionChoice) { incoming.pendingSkillType = null; }
                 incoming.pendingSkillTargetUsernames = [];
                 incoming.wrongAnswerPenaltyUntil = 0;
                 incoming.wrongAnswerQuestion = null;
@@ -3794,10 +3812,11 @@
             vm.room = incoming;
             syncTeamManagement(previousRoom, incoming);
             if (incoming.status === 'LOBBY' && isHost()) { $timeout(refreshLobbySettingsViewport, 0, false); }
-            var preserveRaceEggReveal = incoming.findMistakesRace && incoming.status === 'FINISHED' && vm.lastGiftReward &&
+            var preserveFinalEggReveal = incoming.status === 'FINISHED' && vm.lastGiftReward &&
+                (incoming.findMistakesRace || vm.lastGiftReward.skillType === 'REDISTRIBUTE_SCORE') &&
                 previousRoom && previousRoom.code === incoming.code && previousRoom.giftDrop && incoming.giftDrop &&
                 previousRoom.giftDrop.gameId === incoming.giftDrop.gameId;
-            if (vm.giftModalOpen && !preserveRaceEggReveal && (incoming.status !== 'PLAYING' ||
+            if (vm.giftModalOpen && !preserveFinalEggReveal && (incoming.status !== 'PLAYING' ||
                     (previousRoom && previousRoom.giftOpening === true && incoming.giftOpening !== true))) { vm.closeGiftModal(true); }
             var videoRoundChanged = !!(previousRoom && Number(previousRoom.videoQuestionRound || 0) !== Number(incoming.videoQuestionRound || 0));
             if (((!previousRoom || previousRoom.code !== incoming.code || previousStatus !== 'PLAYING') && incoming.status === 'PLAYING') || videoRoundChanged) {
@@ -3904,7 +3923,10 @@
                 incoming.pendingSkillType !== 'RESET_PASSWORD' &&
                 !incoming.passwordSelectionRequired &&
                 !incoming.pendingPasswordGuessTargetUsername;
+            syncRedistributionChoice(incoming.redistributionChoice);
 
+            if (incoming.status === 'LOBBY' || (previousRoom && previousRoom.code !== incoming.code) ||
+                    (previousStatus !== 'PLAYING' && incoming.status === 'PLAYING')) { clearRedistributionNotice(); }
             processSkillEvents(incoming.recentEvents || []);
 
             if (incoming.serverTime) {
@@ -5465,6 +5487,48 @@
                     }
                 );
         }
+
+
+        function syncRedistributionChoice(choice) {
+            if (!choice || vm.room.status !== 'PLAYING' || vm.room.pendingSkillType !== 'REDISTRIBUTE_SCORE') {
+                vm.redistributionPick = null;
+                vm.redistributionDonors = [];
+                vm.redistributionRecipients = [];
+                return;
+            }
+            if (!vm.redistributionPick || vm.redistributionPick.eggId !== choice.eggId) {
+                vm.redistributionPick = {eggId: choice.eggId, source: null, target: null};
+            }
+            var players = vm.room.players || [];
+            vm.redistributionDonors = players.filter(function (player) {
+                return Object.prototype.hasOwnProperty.call(choice.donors, player.username);
+            });
+            vm.redistributionRecipients = players.filter(function (player) {
+                return choice.recipients.indexOf(player.username) >= 0;
+            });
+        }
+
+        vm.redistributionGiftPoints = function (username) {
+            return vm.room.redistributionChoice.donors[username];
+        };
+
+        vm.submitRedistribution = function (skip) {
+            var pick = vm.redistributionPick;
+            if (!pick || !vm.skillTargetModalOpen || vm.usingSkill || vm.giftModalOpen ||
+                    isMeFrozen() || isWrongAnswerPenaltyActive() || (!skip && (!pick.source || !pick.target))) { return; }
+            var code = vm.room.code;
+            vm.usingSkill = true;
+            return battleService.useSkill(code, skip ? null : pick.target, 'REDISTRIBUTE_SCORE',
+                    skip ? null : pick.source, pick.eggId).then(function (room) {
+                if (!destroyed && vm.room && vm.room.code === code && vm.redistributionPick === pick) {
+                    applyRoom(room, false);
+                    vm.answerLocked = false;
+                }
+            }, function (error) {
+                showRequestError(error);
+                refreshPrivateRoomState();
+            }).finally(function () { vm.usingSkill = false; });
+        };
 
 
         function useSkill(player, skillType) {
@@ -7108,6 +7172,11 @@
 
                 newestId = Math.max(newestId, eventId);
 
+                if (event.type === 'REDISTRIBUTE_SCORE') {
+                    showRedistributionNotice(event);
+                    continue;
+                }
+
                 if (
                     event.type !== rottenEggSkill &&
                     event.targetUsername === vm.currentUser.username &&
@@ -7129,6 +7198,37 @@
             }
 
             lastSeenEventId = newestId;
+        }
+
+
+        function clearRedistributionNotice() {
+            if (redistributionNoticeTimer) {
+                $timeout.cancel(redistributionNoticeTimer);
+                redistributionNoticeTimer = null;
+            }
+            vm.redistributionNotice = null;
+        }
+
+        function showRedistributionNotice(event) {
+            if (!vm.room || (vm.room.status !== 'PLAYING' && vm.room.status !== 'FINISHED') ||
+                    !event.scoreChanges || !Object.prototype.hasOwnProperty.call(event.scoreChanges, vm.currentUser.username)) { return; }
+            var points = Number(event.scoreChanges[vm.currentUser.username]);
+            var age = Number(vm.room.serverTime || Date.now()) - Number(event.createdAt);
+            if (!points || age > 5000) { return; }
+
+            var loss = points < 0;
+            var actor = String(event.actorDisplayName || '').trim() || event.actorUsername || 'Một người chơi';
+            clearRedistributionNotice();
+            vm.redistributionNotice = {
+                loss: loss,
+                points: (loss ? '−' : '+') + formatScore(Math.abs(points)),
+                message: event.actorUsername === vm.currentUser.username ? 'Bạn (' + actor + ') vừa dùng Chia điểm.' :
+                    actor + (loss ? ' vừa cướp điểm của bạn.' : ' vừa tặng điểm cho bạn.')
+            };
+            redistributionNoticeTimer = $timeout(function () {
+                redistributionNoticeTimer = null;
+                vm.redistributionNotice = null;
+            }, 3000);
         }
 
 
@@ -8810,10 +8910,10 @@
                 }
                 return;
             }
-            if (vm.rottenEggModalOpen) {
+            if (vm.rottenEggModalOpen || (vm.redistributionPick && vm.skillTargetModalOpen)) {
                 if (event.key === 'Tab' || event.keyCode === 9) {
                     var targetModal = $window.document.getElementById('battle-target-skill-modal');
-                    var targets = targetModal && targetModal.querySelectorAll('button:not([disabled])');
+                    var targets = targetModal && targetModal.querySelectorAll('button:not([disabled]),select:not([disabled])');
                     var activeTarget = $window.document.activeElement;
                     if (!targets || !targets.length) { event.preventDefault(); }
                     else if (!targetModal.contains(activeTarget) || activeTarget === targetModal ||
@@ -9044,6 +9144,7 @@
                 }
 
                 clearSkillHitEffect();
+                clearRedistributionNotice();
                 resetPasswordGuessDisplay();
                 destroyBattleViewMusic();
                 destroyFinishCelebrationAudio();

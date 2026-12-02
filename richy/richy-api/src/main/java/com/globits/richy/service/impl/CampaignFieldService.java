@@ -3,10 +3,13 @@ package com.globits.richy.service.impl;
 import java.time.*;
 import java.text.Normalizer;
 import java.util.*;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import com.globits.richy.domain.*;
 import com.globits.richy.dto.*;
 import com.globits.richy.repository.*;
@@ -18,7 +21,6 @@ public class CampaignFieldService {
     @Autowired private CampaignRepository campaigns;
     @Autowired private CampaignFieldRepository field;
     @Autowired private CampaignFlowerEntryRepository entries;
-    private static final Set<String> PALETTE=new HashSet<>(Arrays.asList("#F48FB1","#EF5350","#FFB74D","#FFE082","#B39DDB","#81D4FA","#80CBC4"));
 
     public CampaignFieldDto students(Long id, Long classId, String search, String cursor, int size) {
         return read(id,classId,search,cursor,size,false,false,false);
@@ -26,6 +28,82 @@ public class CampaignFieldService {
     @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
     public CampaignFieldDto managed(Long id, Long classId, String search, String cursor, int size) {
         return read(id,classId,search,cursor,size,true,false,false);
+    }
+    @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
+    public CampaignFieldDto.Sheet participantSheet(Long id, Long participantId, Integer week) {
+        Campaign campaign = campaign(id);
+        if (participantId == null || participantId < 1 || !field.containsParticipant(participantId)) {
+            throw new ParticipantNotFoundException();
+        }
+        LocalDate today = LocalDate.now(clock);
+        CampaignFlowerService.SheetWeek dates = new CampaignFlowerService.SheetWeek(campaign, week, today);
+        CampaignFieldDto.Sheet sheet = new CampaignFieldDto.Sheet();
+        fillSheetDates(sheet, dates);
+        Set<String> validKeys = new HashSet<>(itemKeys(campaign));
+        List<CampaignFlowerEntry> values = entries.findByCampaignIdAndStudentIdAndDateBetween(
+                id, participantId, dates.first.toString(), dates.last.toString());
+        sheet.checks = sheetChecks(values, validKeys);
+        if (AdventFlowerRules.matches(campaign)) { sheet.prayerWritten = CampaignFlowerService.hasWeeklyPrayer(values); }
+        return sheet;
+    }
+
+    @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
+    public CampaignFieldDto.SheetPage weeklySheets(Long id, Integer week, List<Long> classIds, String search, Long afterId, int size) {
+        Campaign campaign = campaign(id);
+        List<Long> selectedClasses = classIds == null ? Collections.emptyList() : new ArrayList<>(new LinkedHashSet<>(classIds));
+        String text = validateFilters(id, selectedClasses, search, size);
+        if (afterId != null && afterId < 1) { throw invalid(); }
+        CampaignFlowerService.SheetWeek dates = new CampaignFlowerService.SheetWeek(campaign, week, LocalDate.now(clock));
+        CampaignFieldDto.SheetPage dto = new CampaignFieldDto.SheetPage();
+        fillSheetDates(dto, dates);
+        boolean advent = AdventFlowerRules.matches(campaign);
+        String prayerKey = advent ? AdventFlowerRules.PRAYER_KEY : null;
+        List<String> keys = itemKeys(campaign);
+        String start = dates.first.toString(), end = dates.last.toString();
+        List<Object[]> rows = field.weeklyParticipants(id, keys, prayerKey, start, end, selectedClasses, text, afterId, size + 1);
+        if (afterId == null) { dto.total = field.countWeeklyParticipants(id, keys, prayerKey, start, end, selectedClasses, text); }
+        Map<Long, CampaignFieldDto.WeeklySheet> owners = new LinkedHashMap<>();
+        for (Object[] row : rows.subList(0, Math.min(size, rows.size()))) {
+            CampaignFieldDto.WeeklySheet sheet = new CampaignFieldDto.WeeklySheet();
+            fillParticipant(sheet, row);
+            owners.put(sheet.id, sheet);
+            dto.sheets.add(sheet);
+        }
+        if (owners.isEmpty()) { return dto; }
+        fillClasses(owners);
+        Map<Long, List<CampaignFlowerEntry>> byStudent = entries.findByCampaignIdAndStudentIdInAndDateBetween(
+                id, new ArrayList<>(owners.keySet()), start, end).stream()
+                .collect(Collectors.groupingBy(CampaignFlowerEntry::getStudentId));
+        Set<String> validKeys = new HashSet<>(keys);
+        for (CampaignFieldDto.WeeklySheet sheet : dto.sheets) {
+            List<CampaignFlowerEntry> values = byStudent.getOrDefault(sheet.id, Collections.emptyList());
+            sheet.checks = sheetChecks(values, validKeys);
+            if (advent) {
+                sheet.prayerText = CampaignFlowerService.weeklyPrayerText(values);
+                sheet.prayerWritten = sheet.prayerText != null;
+            }
+        }
+        if (rows.size() > size) { dto.nextAfterId = dto.sheets.get(dto.sheets.size() - 1).id; }
+        return dto;
+    }
+
+    private static void fillSheetDates(CampaignFieldDto.SheetWeek sheet, CampaignFlowerService.SheetWeek dates) {
+        sheet.week = dates.index;
+        sheet.weekCount = dates.count;
+        for (LocalDate day = dates.first; !day.isAfter(dates.last); day = day.plusDays(1)) {
+            sheet.dates.add(day.toString());
+        }
+    }
+    private static List<CampaignFieldDto.Check> sheetChecks(List<CampaignFlowerEntry> values, Set<String> validKeys) {
+        List<CampaignFieldDto.Check> checks = new ArrayList<>();
+        for (CampaignFlowerEntry entry : values) {
+            if (!entry.isCompleted() || !validKeys.contains(entry.getItemKey())) { continue; }
+            CampaignFieldDto.Check check = new CampaignFieldDto.Check();
+            check.date = entry.getDate();
+            check.itemKey = entry.getItemKey();
+            checks.add(check);
+        }
+        return checks;
     }
     @Secured({"ROLE_ADMIN"})
     public CampaignFieldDto exportGardens(Long id, Long classId, String cursor, int size) {
@@ -46,59 +124,88 @@ public class CampaignFieldService {
         Campaign value=id==null || id<1 ? null : campaigns.findOne(id);
         if(value==null){throw new CampaignService.CampaignNotFoundException();}
         String name=Normalizer.normalize(clean(value.getName()),Normalizer.Form.NFD).replaceAll("\\p{M}","").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+"," ").trim();
-        if(!name.equals("cung me em yeu men chua") || !"2026-10-01".equals(value.getStartDate()) || !"2026-10-31".equals(value.getEndDate())) {
-            throw new CampaignService.InvalidCampaignException("Chiến dịch này chưa có cánh đồng hoa Mân Côi.");
+        boolean rosary = name.equals("cung me em yeu men chua") && "2026-10-01".equals(value.getStartDate())
+                && "2026-10-31".equals(value.getEndDate());
+        if (!rosary && !AdventFlowerRules.matches(value)) {
+            throw new CampaignService.InvalidCampaignException("Chiến dịch này chưa có cánh đồng hoa.");
         }
         return value;
     }
     private CampaignFieldDto read(Long id,Long classId,String search,String cursor,int size,boolean managers,boolean unassigned,boolean byId) {
-        Campaign campaign=campaign(id); String text=search==null ? "" : search.trim();
-        if(size<1 || size>12 || text.length()>100 || (classId!=null && classId<1)) { throw invalid(); }
-        if(classId!=null && classes(id).stream().noneMatch(c->c.id.equals(classId))) { throw invalid(); }
+        Campaign campaign=campaign(id);
+        List<Long> classIds = classId == null ? Collections.emptyList() : Collections.singletonList(classId);
+        String text=validateFilters(id, classIds, search, size);
         Long afterCount=null,afterId=null;
         if(cursor!=null && !cursor.isEmpty()) {
             if(!cursor.matches("[0-9]{1,10}:[1-9][0-9]{0,18}")){throw invalid();}
             try {String[] parts=cursor.split(":"); afterCount=Long.valueOf(parts[0]); afterId=Long.valueOf(parts[1]);} catch(NumberFormatException error){throw invalid();}
         }
-        List<String> keys=new ArrayList<>();
-        for(int i=0;i<campaign.getFlowerItems().size();i++){keys.add(CampaignDto.itemKey(campaign,campaign.getFlowerItems().get(i),i));}
+        List<String> keys=itemKeys(campaign);
         CampaignFieldDto dto=new CampaignFieldDto(); dto.campaign=new CampaignDto(campaign,true); dto.serverTime=System.currentTimeMillis();
         if(keys.isEmpty()){return dto;}
         String end=LocalDate.now(clock).toString();
-        if(end.compareTo(campaign.getEndDate())>0){end=campaign.getEndDate();}
-        List<Object[]> rows=field.page(id,keys,campaign.getStartDate(),end,classId,text,afterCount,afterId,size+1,managers,unassigned,byId);
+        String lastPracticeDate = AdventFlowerRules.lastPracticeDate(campaign);
+        if (end.compareTo(lastPracticeDate) > 0) { end = lastPracticeDate; }
+        List<Object[]> rows=field.page(id,keys,campaign.getStartDate(),end,classIds,text,afterCount,afterId,size+1,managers,unassigned,byId);
         dto.hasMore=rows.size()>size;
         Map<Long,CampaignFieldDto.Garden> owners=new LinkedHashMap<>();
         for(Object[] row:rows.subList(0,Math.min(size,rows.size()))) {
-            CampaignFieldDto.Garden garden=new CampaignFieldDto.Garden(); garden.id=number(row[0]); garden.saintName=clean(row[1]);
-            garden.fullName=(clean(row[2])+" "+clean(row[3])).trim(); if(garden.fullName.isEmpty()){garden.fullName=clean(row[4]);}
-            if(garden.fullName.isEmpty()){garden.fullName="Vườn hoa chưa có tên";}
+            CampaignFieldDto.Garden garden=new CampaignFieldDto.Garden(); fillParticipant(garden, row);
             garden.completedCount=number(row[5]); owners.put(garden.id,garden); dto.gardens.add(garden);
         }
         if(owners.isEmpty()){return dto;}
         List<Long> ids=new ArrayList<>(owners.keySet());
-        for(Object[] row:field.participantClasses(ids)) {
-            CampaignFieldDto.Garden garden=owners.get(number(row[0])); String name=clean(row[2]);
-            if(garden!=null && !name.isEmpty() && !garden.classes.contains(name)){garden.classes.add(name);}
-        }
-        for(CampaignFieldDto.Garden garden:dto.gardens){Collections.sort(garden.classes);}
+        fillClasses(owners);
         List<CampaignFlowerEntry> values=entries.findByCampaignIdAndStudentIdInAndDateBetween(id,ids,campaign.getStartDate(),end);
-        Map<String,Integer> credits=new HashMap<>(); Set<String> validKeys=new HashSet<>(keys);
-        for(CampaignFlowerEntry entry:values) {
-            if(validKeys.contains(entry.getItemKey()) && entry.isCompleted()) {
-                String day=entry.getStudentId()+":"+entry.getDate(); credits.put(day,credits.getOrDefault(day,0)+1);
+        Map<Long, List<CampaignFlowerEntry>> byStudent = values.stream().collect(Collectors.groupingBy(CampaignFlowerEntry::getStudentId));
+        for (CampaignFieldDto.Garden garden : dto.gardens) {
+            for (CampaignFlowerDto.Entry entry : CampaignFlowerService.gardenEntries(campaign, byStudent.getOrDefault(garden.id, Collections.emptyList()))) {
+                if (entry.paintColor == null) { continue; }
+                CampaignFieldDto.Color color = new CampaignFieldDto.Color();
+                color.date = entry.date;
+                color.itemKey = entry.itemKey;
+                color.paintColor = entry.paintColor;
+                garden.colors.add(color);
             }
-        }
-        values.sort(Comparator.comparing(CampaignFlowerEntry::getDate).thenComparing(e->!e.isCompleted()).thenComparing(CampaignFlowerEntry::getItemKey));
-        for(CampaignFlowerEntry entry:values) {
-            String day=entry.getStudentId()+":"+entry.getDate(); int remaining=credits.getOrDefault(day,0);
-            if(!owners.containsKey(entry.getStudentId()) || !validKeys.contains(entry.getItemKey()) || !PALETTE.contains(entry.getPaintColor()) || remaining<1){continue;}
-            CampaignFieldDto.Color color=new CampaignFieldDto.Color(); color.date=entry.getDate(); color.itemKey=entry.getItemKey(); color.paintColor=entry.getPaintColor();
-            owners.get(entry.getStudentId()).colors.add(color); credits.put(day,remaining-1);
         }
         if(dto.hasMore) {CampaignFieldDto.Garden last=dto.gardens.get(dto.gardens.size()-1); dto.nextCursor=last.completedCount+":"+last.id;}
         return dto;
     }
+    private String validateFilters(Long id, List<Long> classIds, String search, int size) {
+        String text = search == null ? "" : search.trim();
+        if (size < 1 || size > 12 || text.length() > 100 || classIds.stream().anyMatch(classId -> classId == null || classId < 1)) { throw invalid(); }
+        if (!classIds.isEmpty()) {
+            Set<Long> available = classes(id).stream().map(c -> c.id).collect(Collectors.toSet());
+            if (!available.containsAll(classIds)) { throw invalid(); }
+        }
+        return text;
+    }
+    private static void fillParticipant(CampaignFieldDto.Participant participant, Object[] row) {
+        participant.id = number(row[0]);
+        participant.saintName = clean(row[1]);
+        participant.fullName = (clean(row[2]) + " " + clean(row[3])).trim();
+        if (participant.fullName.isEmpty()) { participant.fullName = clean(row[4]); }
+        if (participant.fullName.isEmpty()) { participant.fullName = "Vườn hoa chưa có tên"; }
+    }
+    private void fillClasses(Map<Long, ? extends CampaignFieldDto.Participant> owners) {
+        for (Object[] row : field.participantClasses(new ArrayList<>(owners.keySet()))) {
+            CampaignFieldDto.Participant participant = owners.get(number(row[0]));
+            String name = clean(row[2]);
+            if (participant == null || name.isEmpty()) { continue; }
+            if (number(row[3]) == 1) { participant.primaryClassName = name; }
+            if (row[4] != null && !participant.classes.contains(name)) { participant.classes.add(name); }
+        }
+        for (CampaignFieldDto.Participant participant : owners.values()) { Collections.sort(participant.classes); }
+    }
+    private static List<String> itemKeys(Campaign campaign) {
+        List<String> keys = new ArrayList<>();
+        for (int i = 0; i < campaign.getFlowerItems().size(); i++) {
+            keys.add(CampaignDto.itemKey(campaign, campaign.getFlowerItems().get(i), i));
+        }
+        return keys;
+    }
+    @ResponseStatus(value = HttpStatus.NOT_FOUND, reason = "Không tìm thấy phiếu Hoa Thiêng.")
+    public static class ParticipantNotFoundException extends RuntimeException { }
     private static CampaignService.InvalidCampaignException invalid(){return new CampaignService.InvalidCampaignException("Bộ lọc cánh đồng hoa không hợp lệ.");}
     private static String clean(Object value){return value==null ? "" : value.toString().trim();}
     private static long number(Object value){return ((Number)value).longValue();}

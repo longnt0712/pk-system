@@ -27,6 +27,21 @@ public class RestCampaignFieldController {
             @RequestParam(value="cursor",defaultValue="") String cursor,@RequestParam(value="size",defaultValue="6") int size) {
         return response(service.managed(id,classId,q,cursor,size));
     }
+    @RequestMapping(value="/api/campaigns/{id}/field/participants/{participantId}/sheet",method=RequestMethod.GET)
+    public ResponseEntity<CampaignFieldDto.Sheet> participantSheet(@PathVariable("id") Long id,
+            @PathVariable("participantId") Long participantId, @RequestParam(value="week",required=false) Integer week) {
+        return response(service.participantSheet(id,participantId,week));
+    }
+    @RequestMapping(value="/api/campaigns/{id}/field/sheets",method=RequestMethod.GET)
+    public ResponseEntity<CampaignFieldDto.SheetPage> weeklySheets(@PathVariable("id") Long id,
+            @RequestParam(value="week",required=false) Integer week,@RequestParam(value="classId",required=false) Long classId,
+            @RequestParam(value="classIds",required=false) List<Long> classIds,
+            @RequestParam(value="q",defaultValue="") String q,@RequestParam(value="afterId",required=false) Long afterId,
+            @RequestParam(value="size",defaultValue="6") int size) {
+        List<Long> selectedClasses = classIds == null ? new ArrayList<>() : new ArrayList<>(classIds);
+        if (classId != null) { selectedClasses.add(classId); }
+        return response(service.weeklySheets(id,week,selectedClasses,q,afterId,size));
+    }
     @RequestMapping(value="/public/campaigns/{id}/field/classes",method=RequestMethod.GET)
     public ResponseEntity<List<CampaignFieldDto.ClassOption>> classes(@PathVariable("id") Long id) {return response(service.classes(id));}
     @RequestMapping(value="/api/campaigns/{id}/field/export",method=RequestMethod.GET)

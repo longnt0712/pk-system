@@ -1,5 +1,18 @@
 <div class="battle-online-page" ng-class="{'is-demon-defense': vm.isDemonDefenseMode(), 'is-demon-host': vm.isDemonDefenseMode() && vm.isHost() && vm.room.status === 'PLAYING', 'is-demon-student': vm.isDemonDefenseMode() && !vm.isHost() && vm.room.status === 'PLAYING'}">
 
+    <div role="status" aria-atomic="true">
+        <div class="battle-score-transfer" ng-if="vm.redistributionNotice"
+             ng-class="{'is-loss': vm.redistributionNotice.loss}">
+            <div class="battle-score-transfer-toast">
+                <span class="battle-score-transfer-icon" aria-hidden="true">{{vm.redistributionNotice.loss ? '$' : '+'}}</span>
+                <div>
+                    <strong>{{vm.redistributionNotice.points}} điểm</strong>
+                    <p>{{vm.redistributionNotice.message}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="battle-online-view-music" aria-hidden="true">
         <div id="battle-online-view-music-player"></div>
         <div id="battle-online-demon-danger-music-player"></div>
@@ -2051,7 +2064,7 @@
     </div>
 
     <div class="battle-online-gift-modal-backdrop"
-         ng-if="vm.giftModalOpen && vm.room && (vm.room.status === 'PLAYING' || (vm.room.findMistakesRace && vm.room.status === 'FINISHED' && vm.lastGiftReward))"
+         ng-if="vm.giftModalOpen && vm.room && (vm.room.status === 'PLAYING' || (vm.room.status === 'FINISHED' && vm.lastGiftReward))"
          ng-click="vm.dismissGiftReward()">
         <section id="battle-gift-modal" class="battle-online-gift-modal" role="dialog" aria-modal="true"
                  aria-labelledby="battle-gift-modal-title" tabindex="-1" ng-class="{'is-revealed': vm.lastGiftReward, 'is-rotten': vm.lastGiftReward.level === -1}">
@@ -2279,11 +2292,36 @@
             </div>
 
             <div class="battle-online-skill-modal-body">
+                <form class="battle-redistribution-form" ng-if="vm.redistributionPick && !vm.rottenEggModalOpen"
+                      ng-submit="vm.submitRedistribution(false)">
+                    <div class="battle-redistribution-fields" ng-if="vm.redistributionDonors.length && vm.redistributionRecipients.length">
+                        <label for="battle-redistribution-source">Lấy điểm từ nhóm đầu</label>
+                        <select id="battle-redistribution-source" ng-model="vm.redistributionPick.source"
+                                ng-options="player.username as (vm.getPlayerDisplayName(player) + ' · −' + vm.redistributionGiftPoints(player.username) + ' điểm') for player in vm.redistributionDonors"
+                                ng-disabled="vm.usingSkill" required>
+                            <option value="">Chọn người bị trừ điểm</option>
+                        </select>
+                        <label for="battle-redistribution-target">Tặng điểm cho nhóm cuối</label>
+                        <select id="battle-redistribution-target" ng-model="vm.redistributionPick.target"
+                                ng-options="player.username as vm.getPlayerDisplayName(player) for player in vm.redistributionRecipients"
+                                ng-disabled="vm.usingSkill" required>
+                            <option value="">Chọn người nhận điểm</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary"
+                                ng-disabled="vm.usingSkill || vm.isMeFrozen() || vm.isWrongAnswerPenaltyActive() || !vm.redistributionPick.source || !vm.redistributionPick.target">
+                            {{vm.redistributionPick.source ? 'Chuyển ' + vm.redistributionGiftPoints(vm.redistributionPick.source) + ' điểm' : 'Chuyển điểm'}}
+                        </button>
+                    </div>
+                    <div ng-if="!vm.redistributionDonors.length || !vm.redistributionRecipients.length">
+                        <p>Hiện chưa có người để chia điểm.</p>
+                        <button id="battle-redistribution-skip" type="button" class="btn btn-primary" ng-click="vm.submitRedistribution(true)" ng-disabled="vm.usingSkill || vm.isMeFrozen() || vm.isWrongAnswerPenaltyActive()">Tiếp tục</button>
+                    </div>
+                </form>
                 <div class="battle-online-skill-modal-guide" ng-if="vm.rottenEggModalOpen">
                     <strong>Chọn một người chơi để ném</strong>
                     <p>Chọn 1 trong tối đa 4 đối thủ được random bên dưới. Mỗi lượt ném dùng {{vm.rottenEggThrowCost}} trứng thối.</p>
                 </div>
-                <div class="battle-online-skill-modal-guide" ng-if="!vm.rottenEggModalOpen">
+                <div class="battle-online-skill-modal-guide" ng-if="!vm.rottenEggModalOpen && !vm.redistributionPick">
                     <strong>
                         🎯 {{vm.room.pendingSkillType === 'MONEY_BEG'
                             ? 'Chọn người để xin tí tiền'
@@ -2298,7 +2336,7 @@
                 </div>
 
                 <div class="battle-online-skill-target-list"
-                     ng-if="vm.rottenEggModalOpen || vm.availableSkillTargets.length">
+                     ng-if="!vm.redistributionPick && (vm.rottenEggModalOpen || vm.availableSkillTargets.length)">
 
                     <button type="button"
                             class="battle-online-skill-target-card"
@@ -2327,7 +2365,7 @@
                 </div>
 
                 <div class="battle-online-skill-target-loading"
-                     ng-if="!vm.rottenEggModalOpen && !vm.availableSkillTargets.length">
+                     ng-if="!vm.rottenEggModalOpen && !vm.redistributionPick && !vm.availableSkillTargets.length">
                     ⏳ Đang lấy danh sách mục tiêu...
                 </div>
 
@@ -3351,6 +3389,70 @@
     .battle-dragon-fireworks i:nth-child(4) { left:77%; top:77%; animation-delay:1.2s; }
     @keyframes battle-dragon-firework { 0% {transform:scale(.05);opacity:0} 12% {opacity:1} 75%,100% {transform:scale(1.35) rotate(18deg);opacity:0} }
     @media (prefers-reduced-motion:reduce) { .battle-dragon-fireworks i {animation:none;opacity:.35} .battle-dragon-collection-grid img {transition:none} }
+    .battle-score-transfer {
+        --score-transfer-ink: #146248;
+        --score-transfer-card: #eefaf4;
+        --score-transfer-edge: #43b281;
+        --score-transfer-tint: rgba(34, 163, 107, .055);
+        position: fixed;
+        inset: 0;
+        z-index: 1302;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+        padding: max(64px, calc(env(safe-area-inset-top, 0px) + 48px)) 12px 0;
+        background: var(--score-transfer-tint);
+        box-shadow: inset 0 0 32px var(--score-transfer-tint);
+        pointer-events: none;
+        animation: battle-score-transfer-in 180ms ease-out both;
+    }
+    .battle-score-transfer.is-loss {
+        --score-transfer-ink: #a42539;
+        --score-transfer-card: #fff1f2;
+        --score-transfer-edge: #db6375;
+        --score-transfer-tint: rgba(217, 47, 73, .055);
+    }
+    .battle-score-transfer-toast {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        max-width: min(100%, 370px);
+        padding: 10px 14px;
+        border: 1px solid var(--score-transfer-edge);
+        border-radius: 14px;
+        background: var(--score-transfer-card);
+        color: var(--score-transfer-ink);
+        box-shadow: 0 5px 20px rgba(18, 28, 49, .14);
+        overflow-wrap: anywhere;
+    }
+    .battle-score-transfer-toast strong { font-size: 17px; }
+    .battle-score-transfer-toast p { margin: 2px 0 0; font-size: 13px; }
+    .battle-score-transfer-icon {
+        position: relative;
+        display: grid;
+        place-items: center;
+        flex: 0 0 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--score-transfer-tint);
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1;
+    }
+    .battle-score-transfer.is-loss .battle-score-transfer-icon::after {
+        content: "";
+        position: absolute;
+        width: 28px;
+        height: 3px;
+        border-radius: 2px;
+        background: currentColor;
+        box-shadow: 0 0 0 1px var(--score-transfer-card);
+        transform: rotate(-52deg);
+    }
+    @keyframes battle-score-transfer-in { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 575px) { .battle-score-transfer { justify-content: center; } }
+    @media (prefers-reduced-motion: reduce) { .battle-score-transfer { animation: none; } }
     .battle-personal-gift-effects { position:fixed; inset:0; z-index:1301; display:flex; justify-content:center; align-items:center; gap:12px; pointer-events:none; user-select:none; }
     .battle-personal-gift-effects img { width:min(36vw,300px); max-height:55vh; object-fit:contain; opacity:.08; pointer-events:none; animation:battle-personal-gift-glow 1.8s ease-in-out infinite; }
     @keyframes battle-personal-gift-glow { 0%,100% {opacity:.06;transform:scale(1)} 50% {opacity:.10;transform:scale(1.025)} }
@@ -6783,6 +6885,13 @@
         line-height: 1.5;
     }
 
+    .battle-redistribution-form, .battle-redistribution-fields { display: grid; gap: 10px; }
+    .battle-redistribution-fields label { margin: 0; font-weight: 700; }
+    .battle-redistribution-fields select {
+        width: 100%; min-height: 44px; padding: 8px 10px;
+        border: 1px solid #d7dcf3; border-radius: 9px; background: #fff; color: #29335a;
+    }
+    .battle-redistribution-fields button { min-height: 44px; margin-top: 5px; }
     .battle-online-skill-target-list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));

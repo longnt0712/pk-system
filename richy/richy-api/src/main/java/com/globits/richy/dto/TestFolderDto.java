@@ -13,6 +13,11 @@ public class TestFolderDto {
     public Long getOwnerId() { return ownerId; }
     public String getOwnerName() { return ownerName; }
     public TestFolderDto() { }
+    public TestFolderDto(Long id, String name, String ownerName) {
+        this.id = id;
+        this.name = name;
+        this.ownerName = ownerName;
+    }
     public TestFolderDto(TestFolder folder) {
         id = folder.getId(); name = folder.getName(); testMode = folder.getTestMode();
         parentId = folder.getParent() == null ? null : folder.getParent().getId();

@@ -2,6 +2,7 @@ package com.globits.richy.service.impl;
 
 import java.time.*;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import javax.persistence.*;
 import org.joda.time.LocalDateTime;
@@ -82,18 +83,39 @@ public class CampaignFlowerService {
     @Transactional(readOnly = true)
     public CampaignFlowerDto.Sheet sheet(String token, Long campaignId, int week) {
         User student = access(token, false).getStudent(); Campaign campaign = campaign(campaignId);
-        LocalDate start = LocalDate.parse(campaign.getStartDate()), end = LocalDate.parse(AdventFlowerRules.lastPracticeDate(campaign));
-        long count = (ChronoUnit.DAYS.between(start, end) + 7) / 7;
-        if (week < 0 || week >= count) { throw new CampaignService.InvalidCampaignException("Tuần hoa thiêng không hợp lệ."); }
-        LocalDate first = start.plusDays(week * 7L), last = first.plusDays(6);
-        if (last.isAfter(end)) { last = end; }
+        SheetWeek dates = new SheetWeek(campaign, week, today());
         CampaignFlowerDto.Sheet dto = new CampaignFlowerDto.Sheet();
         dto.serverTime = System.currentTimeMillis();
         dto.student = profile(student); dto.campaign = new CampaignDto(campaign, true);
-        for (CampaignFlowerEntry entry : entries.findByCampaignIdAndStudentIdAndDateBetween(campaignId, student.getId(), first.toString(), last.toString())) {
-            dto.entries.add(entryDto(entry));
+        boolean advent = AdventFlowerRules.matches(campaign);
+        List<CampaignFlowerEntry> values = entries.findByCampaignIdAndStudentIdAndDateBetween(
+                campaignId, student.getId(), dates.first.toString(), dates.last.toString());
+        for (CampaignFlowerEntry entry : values) {
+            if (!advent || !isPrayer(entry)) { dto.entries.add(entryDto(entry)); }
+        }
+        if (advent) {
+            CampaignFlowerEntry prayer = findWeeklyPrayer(values);
+            if (prayer != null) { dto.entries.add(prayerDto(prayer, dates.first.toString())); }
         }
         return dto;
+    }
+
+    static final class SheetWeek {
+        final int index;
+        final int count;
+        final LocalDate first;
+        final LocalDate last;
+
+        SheetWeek(Campaign campaign, Integer week, LocalDate today) {
+            LocalDate start = LocalDate.parse(campaign.getStartDate());
+            LocalDate end = LocalDate.parse(AdventFlowerRules.lastPracticeDate(campaign));
+            count = (int) ((ChronoUnit.DAYS.between(start, end) + 7) / 7);
+            index = week != null ? week : (int) Math.max(0, Math.min(count - 1, ChronoUnit.WEEKS.between(start, today)));
+            if (index < 0 || index >= count) { throw new CampaignService.InvalidCampaignException("Tuần hoa thiêng không hợp lệ."); }
+            first = start.plusWeeks(index);
+            LocalDate weekEnd = first.plusDays(6);
+            last = weekEnd.isAfter(end) ? end : weekEnd;
+        }
     }
 
     public CampaignFlowerDto.Entry check(String token, Long campaignId, String date, String itemKey, Boolean completed) {
@@ -165,33 +187,72 @@ public class CampaignFlowerService {
             throw new CampaignService.InvalidCampaignException("Em chỉ viết hoặc sửa lời nguyện trong tuần hiện tại.");
         }
         String value = AdventFlowerRules.prayerText(text);
-        CampaignFlowerEntry prayer = entries.findByCampaignIdAndStudentIdAndDateBetween(campaignId, student.getId(), first.toString(), last.toString())
-                .stream().filter(entry -> AdventFlowerRules.PRAYER_KEY.equals(entry.getItemKey()) && entry.getPrayerText() != null).findFirst().orElse(null);
+        CampaignFlowerEntry prayer = weeklyPrayer(campaign, student, first);
         if (prayer == null && value.isEmpty()) {
-            CampaignFlowerDto.Entry empty = new CampaignFlowerDto.Entry(); empty.itemKey = AdventFlowerRules.PRAYER_KEY;
-            empty.date = first.toString(); empty.completed = false; empty.prayerText = ""; return empty;
+            return prayerDto(null, first.toString());
         }
-        String earnedDay = today.isBefore(first) || today.isAfter(last) ? first.toString() : today.toString();
         if (prayer == null) {
-            // This paintable petal may already have a color without a written prayer.
-            prayer = entries.findByCampaignIdAndStudentIdAndDateAndItemKey(campaignId, student.getId(), earnedDay, AdventFlowerRules.PRAYER_KEY);
+            prayer = entries.findByCampaignIdAndStudentIdAndDateAndItemKey(campaignId, student.getId(), first.toString(), AdventFlowerRules.PRAYER_KEY);
+            if (prayer != null) { prayer.setPaintColor(null); }
         }
         if (prayer == null) {
             prayer = new CampaignFlowerEntry(); prayer.setCampaignId(campaignId); prayer.setStudentId(student.getId());
-            // Keep the original earned day when the week's prayer is edited later.
-            prayer.setDate(earnedDay);
+            prayer.setDate(first.toString());
             prayer.setItemKey(AdventFlowerRules.PRAYER_KEY);
             prayer.setCreatedBy(actor == null ? student.getUsername() : actor); prayer.setCreateDate(LocalDateTime.now());
         }
         prayer.setPrayerText(value); prayer.setCompleted(!value.isEmpty());
+        if (value.isEmpty()) { prayer.setPaintColor(null); }
         prayer.setModifiedBy(actor == null ? student.getUsername() : actor); prayer.setModifyDate(LocalDateTime.now());
         entries.saveAndFlush(prayer);
-        reconcilePaint(campaign, dayEntries(campaign, student, prayer.getDate()));
-        return entryDto(prayer);
+        return prayerDto(prayer, first.toString());
     }
 
     private static final Set<String> PALETTE = new HashSet<>(Arrays.asList(
             "#F48FB1", "#EF5350", "#FFB74D", "#FFE082", "#B39DDB", "#81D4FA", "#80CBC4"));
+
+    private static boolean isPrayer(CampaignFlowerEntry entry) {
+        return AdventFlowerRules.PRAYER_KEY.equals(entry.getItemKey());
+    }
+
+    private static boolean hasWrittenPrayer(CampaignFlowerEntry entry) {
+        return entry != null && entry.getPrayerText() != null && !entry.getPrayerText().trim().isEmpty();
+    }
+
+    private static CampaignFlowerEntry findWeeklyPrayer(List<CampaignFlowerEntry> values) {
+        // Older prayers were stored under the day of the first save.
+        return values.stream().filter(entry -> isPrayer(entry) && entry.getPrayerText() != null)
+                .min(Comparator.comparing(CampaignFlowerEntry::getDate)).orElse(null);
+    }
+
+    static boolean hasWeeklyPrayer(List<CampaignFlowerEntry> values) {
+        return weeklyPrayerText(values) != null;
+    }
+
+    static String weeklyPrayerText(List<CampaignFlowerEntry> values) {
+        CampaignFlowerEntry prayer = findWeeklyPrayer(values);
+        return hasWrittenPrayer(prayer) ? prayer.getPrayerText() : null;
+    }
+
+    private CampaignFlowerEntry weeklyPrayer(Campaign campaign, User student, LocalDate sunday) {
+        return findWeeklyPrayer(entries.findByCampaignIdAndStudentIdAndDateBetween(
+                campaign.getId(), student.getId(), sunday.toString(), sunday.plusDays(6).toString()));
+    }
+
+    private static CampaignFlowerDto.Entry prayerDto(CampaignFlowerEntry prayer, String sunday) {
+        CampaignFlowerDto.Entry dto = prayer == null ? new CampaignFlowerDto.Entry() : entryDto(prayer);
+        dto.date = sunday;
+        dto.itemKey = AdventFlowerRules.PRAYER_KEY;
+        dto.completed = hasWrittenPrayer(prayer);
+        if (!dto.completed) { dto.prayerText = ""; }
+        if (!dto.completed || !PALETTE.contains(dto.paintColor)) { dto.paintColor = null; }
+        return dto;
+    }
+
+    private boolean isSundayPrayerPetal(Campaign campaign, LocalDate day, String itemKey) {
+        return AdventFlowerRules.PRAYER_KEY.equals(itemKey) && day.getDayOfWeek() == DayOfWeek.SUNDAY
+                && AdventFlowerRules.matches(campaign);
+    }
 
     @Transactional(readOnly = true)
     public CampaignFlowerDto.Garden garden(String token, Long campaignId) {
@@ -207,9 +268,17 @@ public class CampaignFlowerService {
         if (!day.toString().equals(date) || day.isAfter(today()) || date.compareTo(campaign.getStartDate()) < 0 || date.compareTo(AdventFlowerRules.lastPracticeDate(campaign)) > 0) {
             throw new CampaignService.InvalidCampaignException("Em chỉ tô hoa cho ngày đã đến trong chiến dịch.");
         }
-        if (!paintKeys(campaign).contains(itemKey)) { throw new CampaignService.InvalidCampaignException("Cánh hoa đã thay đổi. Vui lòng mở lại vườn hoa."); }
+        boolean prayerPetal = isSundayPrayerPetal(campaign, day, itemKey);
+        if (!prayerPetal && !paintKeys(campaign).contains(itemKey)) { throw new CampaignService.InvalidCampaignException("Cánh hoa đã thay đổi. Vui lòng mở lại vườn hoa."); }
         String selected = color == null ? "" : color.toUpperCase(Locale.ROOT);
         if (!PALETTE.contains(selected)) { throw new CampaignService.InvalidCampaignException("Hãy chọn một màu trong bảng màu."); }
+        if (prayerPetal) {
+            CampaignFlowerEntry prayer = weeklyPrayer(campaign, student, day);
+            if (!hasWrittenPrayer(prayer)) {
+                throw new CampaignService.InvalidCampaignException("Em hãy viết và lưu lời nguyện của tuần này để mở cánh thứ 6.");
+            }
+            return updatePaint(campaign, student, prayer, selected);
+        }
         List<CampaignFlowerEntry> values = dayEntries(campaign, student, date);
         reconcilePaint(campaign, values);
         Set<String> keys = paintKeys(campaign);
@@ -223,7 +292,11 @@ public class CampaignFlowerService {
             target = new CampaignFlowerEntry(); target.setCampaignId(campaignId); target.setStudentId(student.getId());
             target.setDate(date); target.setItemKey(itemKey); target.setCreatedBy(student.getUsername()); target.setCreateDate(LocalDateTime.now());
         }
-        target.setPaintColor(selected); target.setModifiedBy(student.getUsername()); target.setModifyDate(LocalDateTime.now());
+        return updatePaint(campaign, student, target, selected);
+    }
+
+    private CampaignFlowerDto.Garden updatePaint(Campaign campaign, User student, CampaignFlowerEntry target, String color) {
+        target.setPaintColor(color); target.setModifiedBy(student.getUsername()); target.setModifyDate(LocalDateTime.now());
         entries.saveAndFlush(target);
         return gardenDto(campaign, student);
     }
@@ -247,32 +320,31 @@ public class CampaignFlowerService {
         if (!day.toString().equals(date) || day.isAfter(today()) || date.compareTo(campaign.getStartDate()) < 0 || date.compareTo(AdventFlowerRules.lastPracticeDate(campaign)) > 0) {
             throw new CampaignService.InvalidCampaignException("Em chỉ xóa màu bông hoa của ngày đã đến trong chiến dịch.");
         }
-        if (!paintKeys(campaign).contains(itemKey)) { throw new CampaignService.InvalidCampaignException("Cánh hoa đã thay đổi. Vui lòng mở lại vườn hoa."); }
-        CampaignFlowerEntry value = entries.findByCampaignIdAndStudentIdAndDateAndItemKey(campaignId, student.getId(), date, itemKey);
+        boolean prayerPetal = isSundayPrayerPetal(campaign, day, itemKey);
+        if (!prayerPetal && !paintKeys(campaign).contains(itemKey)) { throw new CampaignService.InvalidCampaignException("Cánh hoa đã thay đổi. Vui lòng mở lại vườn hoa."); }
+        CampaignFlowerEntry value = prayerPetal ? weeklyPrayer(campaign, student, day)
+                : entries.findByCampaignIdAndStudentIdAndDateAndItemKey(campaignId, student.getId(), date, itemKey);
         if (value != null && value.getPaintColor() != null) {
-            value.setPaintColor(null); value.setModifiedBy(student.getUsername()); value.setModifyDate(LocalDateTime.now()); entries.saveAndFlush(value);
+            return updatePaint(campaign, student, value, null);
         }
         return gardenDto(campaign, student);
     }
 
-    private Set<String> itemKeys(Campaign campaign) {
+    private static Set<String> itemKeys(Campaign campaign) {
         Set<String> keys = new HashSet<>();
         for (int i = 0; i < campaign.getFlowerItems().size(); i++) { keys.add(CampaignDto.itemKey(campaign, campaign.getFlowerItems().get(i), i)); }
         return keys;
     }
-    private Set<String> paintKeys(Campaign campaign) {
+    private static Set<String> paintKeys(Campaign campaign) {
         Set<String> keys = itemKeys(campaign);
         if (AdventFlowerRules.matches(campaign)) {
-            keys.add(AdventFlowerRules.PRAYER_KEY); keys.add(AdventFlowerRules.MASS_BONUS_KEY);
+            keys.add(AdventFlowerRules.MASS_BONUS_KEY);
         }
         return keys;
     }
-    private int earnedCredits(Campaign campaign, CampaignFlowerEntry entry) {
+    private static int earnedCredits(Campaign campaign, CampaignFlowerEntry entry) {
         if (!entry.isCompleted()) { return 0; }
         boolean advent = AdventFlowerRules.matches(campaign);
-        if (advent && AdventFlowerRules.PRAYER_KEY.equals(entry.getItemKey())) {
-            return entry.getPrayerText() == null || entry.getPrayerText().trim().isEmpty() ? 0 : 1;
-        }
         for (int i = 0; i < campaign.getFlowerItems().size(); i++) {
             SpiritualFlowerItem item = campaign.getFlowerItems().get(i);
             if (CampaignDto.itemKey(campaign, item, i).equals(entry.getItemKey())) {
@@ -295,9 +367,10 @@ public class CampaignFlowerService {
     }
     private void reconcilePaint(Campaign campaign, List<CampaignFlowerEntry> values) {
         Set<String> keys = paintKeys(campaign);
+        boolean advent = AdventFlowerRules.matches(campaign);
         long remaining = values.stream().mapToInt(e -> earnedCredits(campaign, e)).sum();
         for (CampaignFlowerEntry value : paintOrder(values)) {
-            if (value.getPaintColor() == null) { continue; }
+            if (value.getPaintColor() == null || (advent && isPrayer(value))) { continue; }
             if (!keys.contains(value.getItemKey()) || !PALETTE.contains(value.getPaintColor()) || remaining-- <= 0) {
                 value.setPaintColor(null); entries.save(value);
             }
@@ -305,20 +378,36 @@ public class CampaignFlowerService {
     }
     private CampaignFlowerDto.Garden gardenDto(Campaign campaign, User student) {
         CampaignFlowerDto.Garden dto = new CampaignFlowerDto.Garden(); dto.serverTime = System.currentTimeMillis(); dto.campaign = new CampaignDto(campaign, true);
-        Set<String> keys = paintKeys(campaign); List<CampaignFlowerEntry> values = paintOrder(allEntries(campaign, student));
+        dto.entries.addAll(gardenEntries(campaign, allEntries(campaign, student)));
+        return dto;
+    }
+
+    static List<CampaignFlowerDto.Entry> gardenEntries(Campaign campaign, List<CampaignFlowerEntry> entries) {
+        Set<String> keys = paintKeys(campaign);
+        List<CampaignFlowerEntry> values = paintOrder(entries);
+        List<CampaignFlowerDto.Entry> result = new ArrayList<>();
+        boolean advent = AdventFlowerRules.matches(campaign);
+        String lastPracticeDate = AdventFlowerRules.lastPracticeDate(campaign);
+        Map<String, CampaignFlowerEntry> prayers = new LinkedHashMap<>();
         Map<String, Integer> credit = new HashMap<>();
         for (CampaignFlowerEntry value : values) {
             credit.put(value.getDate(), credit.getOrDefault(value.getDate(), 0) + earnedCredits(campaign, value));
         }
         // Ignore retired items and cap display after an administrator removes a practice.
         for (CampaignFlowerEntry value : values) {
+            if (advent && isPrayer(value) && value.getPrayerText() != null
+                    && value.getDate().compareTo(lastPracticeDate) <= 0) {
+                String sunday = LocalDate.parse(value.getDate()).with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)).toString();
+                prayers.putIfAbsent(sunday, value);
+            }
             if (!keys.contains(value.getItemKey())) { continue; }
             CampaignFlowerDto.Entry entry = entryDto(value); int remaining = credit.getOrDefault(value.getDate(), 0);
             if (entry.paintColor != null && PALETTE.contains(entry.paintColor) && remaining > 0) { credit.put(value.getDate(), remaining - 1); }
             else { entry.paintColor = null; }
-            dto.entries.add(entry);
+            result.add(entry);
         }
-        return dto;
+        prayers.forEach((sunday, prayer) -> result.add(prayerDto(prayer, sunday)));
+        return result;
     }
 
     private CampaignFlowerAccess access(String token, boolean write) {
@@ -344,10 +433,15 @@ public class CampaignFlowerService {
         dto.fullName = person == null ? student.getUsername() : (clean(person.getLastName()) + " " + clean(person.getFirstName())).trim();
         if (dto.fullName.isEmpty()) { dto.fullName = person == null ? student.getUsername() : clean(person.getDisplayName()); }
         Set<Long> ids = new TreeSet<>(student.getEnrollmentClassIds());
-        if (person != null && person.getEnrollmentClassId() != null && person.getEnrollmentClassId() > 0) { ids.add(person.getEnrollmentClassId().longValue()); }
+        Long primaryClassId = person == null || person.getEnrollmentClassId() == null ? null : person.getEnrollmentClassId().longValue();
+        if (primaryClassId != null && primaryClassId > 0) { ids.add(primaryClassId); }
         for (Long id : ids) {
             EnrolmentClass enrollment = classes.findOne(id);
-            if (enrollment != null && (enrollment.getSchoolId() == null || enrollment.getSchoolId() == 2)) { dto.classes.add(clean(enrollment.getName())); }
+            if (enrollment != null && (enrollment.getSchoolId() == null || enrollment.getSchoolId() == 2)) {
+                String name = clean(enrollment.getName());
+                dto.classes.add(name);
+                if (id.equals(primaryClassId)) { dto.primaryClassName = name; }
+            }
         }
         return dto;
     }

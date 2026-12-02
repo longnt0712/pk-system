@@ -20,6 +20,7 @@ public class GiftDropGame {
     public static final List<String> SKILL_TYPES = Collections.unmodifiableList(Arrays.asList(
             "FREEZE", "STEAL_SCORE", "INVERT", BattleScoreRedistribution.SKILL_TYPE));
     private static final int SKILL_EGG_WEIGHT = 2500;
+    private static final double REDISTRIBUTION_EGG_RATE_MULTIPLIER = 0.70D;
     public static final int POOL_SIZE = 3;
     private static final int ROTTEN_EGG_WEIGHT = 10000;
     // Each new pet is 0.01 percentage points rarer in each matching form column.
@@ -169,8 +170,7 @@ public class GiftDropGame {
         if (basePoints <= 0) { throw new IllegalArgumentException("Gift settings required"); }
         this.basePoints = basePoints; this.random = random;
         for (String type : SKILL_TYPES) {
-            if (enabledSkills != null && enabledSkills.contains(type) &&
-                    (!BattleScoreRedistribution.SKILL_TYPE.equals(type) || enabledSkills.contains("FREEZE"))) {
+            if (enabledSkills != null && enabledSkills.contains(type)) {
                 skillTypes.add(type);
             }
         }
@@ -206,11 +206,8 @@ public class GiftDropGame {
         int[] originalWeights = new int[commonOffset + commonRewards.size()];
         int originalTotal = 2 * ROTTEN_EGG_WEIGHT;
         for (int i = 0; i < skillTypes.size(); i++) {
-            int weight = BattleScoreRedistribution.SKILL_TYPE.equals(skillTypes.get(i))
-                    ? (int) Math.round(SKILL_EGG_WEIGHT * BattleScoreRedistribution.FREEZE_RATE_RATIO)
-                    : SKILL_EGG_WEIGHT;
-            originalWeights[i] = weight;
-            originalTotal += weight;
+            originalWeights[i] = SKILL_EGG_WEIGHT;
+            originalTotal += SKILL_EGG_WEIGHT;
         }
         originalWeights[rottenIndex] = ROTTEN_EGG_WEIGHT;
         originalWeights[perryHatIndex] = ROTTEN_EGG_WEIGHT;
@@ -325,6 +322,7 @@ public class GiftDropGame {
                 normalDrawWeights[skillWeights.length + 2 + i] += DRAW_RESOLUTION - total; break;
             }
         }
+        equalizeRedistributionTickets(normalDrawWeights);
         lightningDrawWeights = boostedWeights(normalDrawWeights);
         int[] withoutSeasonal = normalDrawWeights.clone();
         boolean[] unavailable = new boolean[withoutSeasonal.length];
@@ -357,7 +355,23 @@ public class GiftDropGame {
             long tickets = cumulative * availableAfter / availableBefore;
             after[i] = (int) (tickets - assigned); assigned = tickets;
         }
+        equalizeRedistributionTickets(after);
         return after;
+    }
+    private void equalizeRedistributionTickets(int[] weights) {
+        int redistribution = skillTypes.indexOf(BattleScoreRedistribution.SKILL_TYPE);
+        int freeze = skillTypes.indexOf("FREEZE");
+        if (redistribution < 0 || freeze < 0) { return; }
+        // All skill eggs start with equal weights. Put any rounding ticket in an ordinary pet.
+        int delta = weights[redistribution] - weights[freeze];
+        if (delta == 0) { return; }
+        for (int i = skillWeights.length + 2; i < weights.length; i++) {
+            if (!isDragonBallIndex(i) && weights[i] > 0 && weights[i] + delta >= 0) {
+                weights[i] += delta;
+                weights[redistribution] = weights[freeze];
+                return;
+            }
+        }
     }
     private int[] boostedWeights(int[] original) {
         int[] boosted = original.clone();
@@ -457,14 +471,17 @@ public class GiftDropGame {
             if (remaining < weight) { break; }
             remaining -= weight; index++;
         }
-        if (!allowRedistribution && index < skillWeights.length &&
-                BattleScoreRedistribution.SKILL_TYPE.equals(skillTypes.get(index))) {
+        if (index < skillWeights.length && (BattleScoreRedistribution.SKILL_TYPE.equals(skillTypes.get(index))
+                ? !allowRedistribution || remaining >= Math.round(weights[index] * REDISTRIBUTION_EGG_RATE_MULTIPLIER)
+                : finalPools)) {
             // Fall back to a common pet without granting additional chances at rare rewards.
             for (int i = 0; i < rewards.size(); i++) {
                 PetRewardCatalog.Reward reward = rewards.get(i);
-                if (reward.dragonBallStars == 0 && weights[skillWeights.length + 2 + i] > 0) { return petGift(id, reward); }
+                if (reward.dragonBallStars == 0 && weights[skillWeights.length + 2 + i] > 0) {
+                    return new Gift(id, reward.level, pointsForReward(reward), null, reward.image, reward.label, ticket);
+                }
             }
-            return new Gift(id, 0, basePoints, null, null, "Trứng thưởng");
+            return new Gift(id, 0, basePoints, null, null, "Trứng thưởng", ticket);
         }
         Gift gift;
         if (index < skillWeights.length) { gift = new Gift(id, SKILL_EGG_LEVEL, 0D, skillTypes.get(index)); }

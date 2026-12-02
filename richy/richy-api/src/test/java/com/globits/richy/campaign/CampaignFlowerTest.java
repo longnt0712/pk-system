@@ -104,17 +104,24 @@ public class CampaignFlowerTest {
         advent();
         CampaignFlowerDto.Entry prayer = service.savePrayer(tokenA, 5L, 0, "  Lạy Chúa Hài Đồng,   xin cho gia đình con bình an.  ");
         assertEquals("Lạy Chúa Hài Đồng, xin cho gia đình con bình an.", prayer.prayerText);
-        assertEquals("2026-12-02", prayer.date); assertTrue(prayer.completed);
+        assertEquals("2026-11-29", prayer.date); assertTrue(prayer.completed);
+        assertNull(prayer.paintColor);
         assertEquals(prayer.prayerText, service.sheet(tokenA, 5L, 0).entries.get(0).prayerText);
-        service.paint(tokenA, 5L, prayer.date, key, "#EF5350");
+        try { service.paint(tokenA, 5L, prayer.date, key, "#EF5350"); fail("Prayer unlocked a regular petal"); }
+        catch (CampaignService.InvalidCampaignException expected) { }
+        service.paint(tokenA, 5L, prayer.date, prayer.itemKey, "#EF5350");
         ReflectionTestUtils.setField(service, "clock", Clock.fixed(Instant.parse("2026-12-03T05:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
         CampaignFlowerDto.Entry edited = service.savePrayer(tokenA, 5L, 0, "Lạy Chúa, xin giúp con biết yêu thương.");
         assertEquals(prayer.date, edited.date);
-        try { service.paint(tokenA, 5L, prayer.date, "advent-mass-bonus", "#EF5350"); fail("Editing earned another prayer credit"); }
-        catch (CampaignService.InvalidCampaignException expected) { }
+        assertEquals("#EF5350", edited.paintColor);
         assertTrue(service.sheet(tokenB, 5L, 0).entries.isEmpty());
-        service.savePrayer(tokenA, 5L, 0, "  ");
+        CampaignFlowerDto.Entry cleared = service.savePrayer(tokenA, 5L, 0, " \n\t ");
+        assertFalse(cleared.completed);
+        assertNull(cleared.paintColor);
+        try { service.paint(tokenA, 5L, prayer.date, prayer.itemKey, "#EF5350"); fail("Cleared prayer petal was paintable"); }
+        catch (CampaignService.InvalidCampaignException expected) { }
         assertEquals(0, service.garden(tokenA, 5L).entries.stream().filter(entry -> entry.paintColor != null).count());
+        assertNull(service.savePrayer(tokenA, 5L, 0, prayer.prayerText).paintColor);
         assertEquals(1, saved.values().stream().filter(entry -> entry.getPrayerText() != null).count());
     }
     @Test public void adventMassEarnsTwoCreditsAndPrayerProvidesTheSixthPetal() {
@@ -127,10 +134,13 @@ public class CampaignFlowerTest {
         }
         for (SpiritualFlowerItem item : campaign.getFlowerItems()) { service.paint(tokenA, 5L, date, item.getItemKey(), "#EF5350"); }
         service.paint(tokenA, 5L, date, "advent-mass-bonus", "#81D4FA");
-        try { service.paint(tokenA, 5L, date, "advent-weekly-prayer", "#EF5350"); fail("No written prayer credit"); }
+        String sunday = "2026-11-29", prayerKey = "advent-weekly-prayer";
+        try { service.paint(tokenA, 5L, sunday, prayerKey, "#EF5350"); fail("No written prayer"); }
         catch (CampaignService.InvalidCampaignException expected) { }
         service.savePrayer(tokenA, 5L, 0, "Lạy Chúa Hài Đồng, xin giúp con làm việc tốt.");
-        assertEquals(6, service.paint(tokenA, 5L, date, "advent-weekly-prayer", "#FFE082").entries.stream().filter(entry -> entry.paintColor != null).count());
+        try { service.paint(tokenA, 5L, date, prayerKey, "#EF5350"); fail("A weekday had a prayer petal"); }
+        catch (CampaignService.InvalidCampaignException expected) { }
+        assertEquals(6, service.paint(tokenA, 5L, sunday, prayerKey, "#FFE082").entries.stream().filter(entry -> entry.paintColor != null).count());
         service.check(tokenA, 5L, date, mass, false);
         assertEquals(4, service.garden(tokenA, 5L).entries.stream().filter(entry -> entry.paintColor != null).count());
         service.savePrayer(tokenA, 5L, 0, "");
@@ -143,16 +153,30 @@ public class CampaignFlowerTest {
         try { service.checkAsAdmin(tokenA, 5L, "2027-01-03", key, true); fail("Closing day was checked"); }
         catch (CampaignService.InvalidCampaignException expected) { }
     }
-    @Test public void coloringThePrayerPetalBeforeWritingCannotDuplicateWeeklyPrayerCredit() {
-        advent(); String mass = addPractice();
-        identity("ROLE_ADMIN");
-        service.checkAsAdmin(tokenA, 5L, "2026-11-30", mass, true);
-        service.paint(tokenA, 5L, "2026-11-30", "advent-weekly-prayer", "#EF5350");
-        service.check(tokenA, 5L, "2026-12-02", mass, true);
-        service.paint(tokenA, 5L, "2026-12-02", "advent-weekly-prayer", "#EF5350");
-        assertEquals("2026-12-02", service.savePrayer(tokenA, 5L, 0, "Lạy Chúa, xin giúp con.").date);
-        assertEquals("2026-12-02", service.savePrayer(tokenA, 5L, 0, "Lạy Chúa, xin giúp con yêu thương.").date);
-        assertEquals(1, service.sheet(tokenA, 5L, 0).entries.stream().filter(entry -> entry.prayerText != null).count());
+    @Test public void legacyPrayerTextAndItsChosenColorAreShownOnSunday() {
+        advent();
+        String prayerKey = "advent-weekly-prayer", sunday = "2026-11-29", weekday = "2026-12-02";
+        CampaignFlowerEntry oldPrayer = new CampaignFlowerEntry();
+        oldPrayer.setCampaignId(5L); oldPrayer.setStudentId(7L); oldPrayer.setDate(weekday); oldPrayer.setItemKey(prayerKey);
+        oldPrayer.setPrayerText("Lạy Chúa, xin giúp con."); oldPrayer.setCompleted(true); oldPrayer.setPaintColor("#EF5350");
+        saved.put(entryKey(7L, weekday, prayerKey), oldPrayer);
+        CampaignFlowerEntry oldPaint = new CampaignFlowerEntry();
+        oldPaint.setCampaignId(5L); oldPaint.setStudentId(7L); oldPaint.setDate(sunday); oldPaint.setItemKey(prayerKey);
+        oldPaint.setPaintColor("#FFE082");
+        saved.put(entryKey(7L, sunday, prayerKey), oldPaint);
+
+        List<CampaignFlowerDto.Entry> garden = service.garden(tokenA, 5L).entries;
+        assertEquals(1, garden.size());
+        assertEquals(sunday, garden.get(0).date);
+        assertEquals("#EF5350", garden.get(0).paintColor);
+        assertEquals(oldPrayer.getPrayerText(), service.sheet(tokenA, 5L, 0).entries.get(0).prayerText);
+
+        CampaignFlowerDto.Entry erased = service.erasePetal(tokenA, 5L, sunday, prayerKey).entries.get(0);
+        assertNull(erased.paintColor);
+        assertTrue(erased.completed);
+        assertEquals(oldPrayer.getPrayerText(), erased.prayerText);
+        assertEquals(sunday, service.savePrayer(tokenA, 5L, 0, "Lạy Chúa, xin giúp con yêu thương.").date);
+        assertEquals(1, saved.values().stream().filter(entry -> entry.getPrayerText() != null).count());
     }
     @Test public void prayerHttpValidatesLimitsWeekAndQrOwnership() throws Exception {
         advent();
@@ -325,6 +349,15 @@ public class CampaignFlowerTest {
         service.check(tokenA, 5L, today, key, false); assertFalse(service.sheet(tokenA, 5L, 0).entries.get(0).completed); assertEquals(2, saved.size());
         assertEquals("Đa Minh", a.student.saintName); assertEquals("Nguyễn Văn An", a.student.fullName);
         assertEquals(Collections.singletonList("Thiếu Nhi 1"), a.student.classes);
+        assertEquals("Thiếu Nhi 1", a.student.primaryClassName);
+        EnrolmentClass extra = new EnrolmentClass(); extra.setName("Ca đoàn"); extra.setSchoolId(2);
+        when(context.getBean(EnrolmentClassRepository.class).findOne(11L)).thenReturn(extra);
+        studentA.setEnrollmentClassIds(Collections.singleton(11L));
+        CampaignFlowerDto.Student withExtraClass = service.sheet(tokenA, 5L, 0).student;
+        assertEquals(Arrays.asList("Ca đoàn", "Thiếu Nhi 1"), withExtraClass.classes);
+        assertEquals("Thiếu Nhi 1", withExtraClass.primaryClassName);
+        studentA.getPerson().setEnrollmentClassId(null);
+        assertNull(service.sheet(tokenA, 5L, 0).student.primaryClassName);
         JsonNode studentJson = new ObjectMapper().valueToTree(a.student);
         assertFalse(studentJson.has("phoneNumber")); assertFalse(studentJson.has("password")); assertFalse(studentJson.has("email"));
         verify(entries, atLeastOnce()).findByCampaignIdAndStudentIdAndDateAndItemKey(5L, 7L, today, key);

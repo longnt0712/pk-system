@@ -30,7 +30,7 @@
         <div class="campaign-actions" ng-if="vm.fieldEnabled(vm.targetCampaign)"><button type="button" class="btn campaign-garden-button" ng-click="vm.openField(vm.targetCampaign)" ng-disabled="vm.scanBusy">Cánh đồng hoa ✿</button></div>
     </section>
     <p ng-if="vm.studentMode && vm.student && !vm.needsScan && !vm.isGuestAdventSheet()" class="campaign-no-print"><button type="button" class="btn btn-default" ng-click="vm.scanAnotherStudent()">Quét thẻ học sinh khác</button></p>
-    <section ng-if="vm.studentMode && vm.student && !vm.campaign" class="campaign-student-summary campaign-no-print"><h1>Phiếu hoa thiêng của em</h1><p>Tên: <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> - Lớp: <strong>{{vm.student.classes.join(', ') || 'Chưa xếp lớp'}}</strong></p><p ng-if="vm.campaigns.length">Chọn chiến dịch để ghi lại những việc em đã làm.</p></section>
+    <section ng-if="vm.studentMode && vm.student && !vm.campaign" class="campaign-student-summary campaign-no-print"><h1>Phiếu hoa thiêng của em</h1><p>Tên: <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> - Lớp: <strong>{{vm.student.primaryClassName || 'Chưa có lớp chính'}}</strong></p><p ng-if="vm.campaigns.length">Chọn chiến dịch để ghi lại những việc em đã làm.</p></section>
 
     <div class="campaign-alert campaign-no-print" role="alert" ng-if="vm.error">{{vm.error}} <button class="btn btn-default" ng-click="vm.retry()">Tải lại</button></div>
     <p class="campaign-loading campaign-no-print" role="status" ng-if="vm.loading"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Đang tải chiến dịch…</p>
@@ -154,45 +154,12 @@
                 </div>
             </div>
             <p ng-if="vm.studentMode" class="campaign-sheet-identity campaign-no-print">
-                <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> · {{vm.student.classes.join(', ') || 'Chưa xếp lớp'}}
+                <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> · {{vm.student.primaryClassName || 'Chưa có lớp chính'}}
             </p>
             <p ng-if="vm.studentMode && !vm.canEditAnyFlowerDay()" class="campaign-muted campaign-no-print">Em tích những việc đã làm trong ngày hôm nay.</p>
             <p ng-if="vm.checkError" class="campaign-alert campaign-no-print" role="alert">{{vm.checkError}}</p>
             <p ng-if="vm.saveNotice === 'Đang lưu…'" class="campaign-muted campaign-no-print" role="status">{{vm.saveNotice}}</p>
-            <div class="campaign-advent-sheet-scroll" campaign-advent-pinch>
-                <div class="campaign-advent-paper">
-                    <img class="campaign-advent-art" ng-src="{{vm.adventWeek.image}}" width="1654" height="1166"
-                        alt="Phiếu tuần {{vm.weekIndex + 1}}. {{vm.adventWeek.title}}. Viết một lời cầu nguyện với Chúa Hài Đồng." draggable="false">
-                    <div ng-if="vm.studentMode && vm.student" aria-hidden="true">
-                        <span class="campaign-advent-identity campaign-advent-name"
-                            campaign-advent-identity="((vm.student.saintName || '') + ' ' + (vm.student.fullName || '')).trim()"><span></span></span>
-                        <span class="campaign-advent-identity campaign-advent-class"
-                            campaign-advent-identity="vm.student.classes.join(', ') || 'Chưa xếp lớp'"
-                            campaign-advent-identity-lines="2"><span></span></span>
-                    </div>
-                    <span class="campaign-advent-identity campaign-advent-parish" aria-label="Giáo xứ Phùng Khoang"><span>Phùng Khoang</span></span>
-                    <div class="campaign-advent-marks" ng-if="vm.studentMode" role="group" aria-label="Các việc Hoa Thiêng">
-                        <div class="campaign-advent-row" ng-repeat="item in vm.adventItems track by item.itemKey">
-                            <label class="campaign-advent-cell" ng-repeat="day in vm.weekDays track by day.date">
-                                <input type="checkbox" ng-model="vm.checks[item.itemKey + ':' + day.date]"
-                                    ng-change="vm.toggleFlower(item, day)"
-                                    ng-disabled="vm.sheetLoading || vm.isDayLocked(day) || vm.pendingChecks[vm.campaign.id + ':' + item.itemKey + ':' + day.date]"
-                                    ng-attr-aria-label="{{item.name}} ngày {{vm.formatDate(day.date)}}">
-                                <span class="campaign-advent-tick" aria-hidden="true">✓</span>
-                            </label>
-                        </div>
-                    </div>
-                    <textarea ng-if="vm.studentMode" class="campaign-advent-prayer" campaign-advent-prayer
-                        ng-model="vm.weeklyPrayer.text" ng-change="vm.schedulePrayerAutosave()" rows="3" spellcheck="true"
-                        ng-readonly="!vm.canEditWeeklyPrayer() || vm.weeklyPrayer.saving"
-                        aria-label="Lời nguyện với Chúa Hài Đồng tuần {{vm.weekIndex + 1}}"
-                        aria-describedby="campaign-weekly-prayer-help" placeholder="Lạy Chúa Hài Đồng,…"></textarea>
-                    <label ng-if="vm.studentMode" class="campaign-advent-prayer campaign-advent-prayer-preview"
-                        for="campaign-mobile-weekly-prayer" aria-hidden="true"
-                        ng-class="{'is-empty': !vm.weeklyPrayer.text}"
-                        ng-bind="vm.weeklyPrayer.text || 'Chạm để viết lời nguyện'"></label>
-                </div>
-            </div>
+            <campaign-advent-paper model="vm"></campaign-advent-paper>
             <div ng-if="vm.studentMode" class="campaign-advent-prayer-editor campaign-no-print">
                 <label for="campaign-mobile-weekly-prayer">Lời nguyện với Chúa Hài Đồng</label>
                 <textarea id="campaign-mobile-weekly-prayer" class="form-control" campaign-advent-prayer
@@ -201,9 +168,10 @@
                     aria-describedby="campaign-weekly-prayer-help" placeholder="Lạy Chúa Hài Đồng,…"></textarea>
             </div>
             <div ng-if="vm.studentMode" class="campaign-advent-prayer-actions campaign-no-print">
-                <p id="campaign-weekly-prayer-help" class="campaign-muted">{{vm.prayerWordCount()}}/25 từ · {{vm.weeklyPrayer.text.length}}/120 ký tự · Mỗi tuần viết lời nguyện được 1 lượt tô.</p>
+                <p id="campaign-weekly-prayer-help" class="campaign-muted">{{vm.prayerWordCount()}}/25 từ · {{vm.weeklyPrayer.text.length}}/120 ký tự · Mỗi tuần viết một lời nguyện. Lưu xong, em có thể tự tô cánh thứ 6 của hoa Chúa nhật tuần này.</p>
                 <button type="button" class="btn btn-default" ng-click="vm.saveWeeklyPrayer()" ng-disabled="!vm.canEditWeeklyPrayer() || vm.weeklyPrayer.saving || !vm.hasUnsavedPrayer()">{{vm.weeklyPrayer.saving ? 'Đang lưu…' : 'Lưu lời nguyện'}}</button>
                 <button type="button" class="btn campaign-garden-button" ng-if="vm.gardenEnabled()" ng-click="vm.openGarden()" ng-disabled="vm.sheetLoading || vm.weeklyPrayer.saving || vm.saveNotice === 'Đang lưu…'">Tô vườn hoa 🌼</button>
+                <button type="button" class="btn campaign-garden-button" ng-if="vm.fieldEnabled(vm.campaign)" ng-click="vm.openField(vm.campaign)" ng-disabled="vm.sheetLoading || vm.weeklyPrayer.saving || vm.saveNotice === 'Đang lưu…'">Cánh đồng hoa ✿</button>
                 <button type="button" class="btn btn-default" ng-if="vm.isGuestAdventSheet()" ng-click="vm.scanAnotherStudent()" ng-disabled="vm.weeklyPrayer.saving">Quét thẻ học sinh khác</button>
             </div>
             <p ng-if="vm.weeklyPrayer.limitNotice" class="campaign-muted campaign-no-print" role="status">{{vm.weeklyPrayer.limitNotice}}</p>
@@ -217,7 +185,7 @@
             <ul class="campaign-practice-notes campaign-no-print"><li ng-repeat="item in vm.campaign.flowerItems track by $index" ng-if="item.instructions"><strong>{{item.name}}:</strong> <span class="campaign-preline">{{item.instructions}}</span></li></ul>
             <div class="campaign-week-nav"><button class="btn btn-default campaign-no-print" ng-click="vm.setWeek(vm.weekIndex - 1)" ng-disabled="vm.weekIndex === 0">← Tuần trước</button><strong>Tuần {{vm.weekIndex + 1}} / {{vm.weekCount}}</strong><button class="btn btn-default campaign-no-print" ng-click="vm.setWeek(vm.weekIndex + 1)" ng-disabled="vm.weekIndex + 1 >= vm.weekCount">Tuần sau →</button></div>
             <p ng-if="!vm.studentMode" class="campaign-sheet-identity">Tên: ...................................................... - Lớp: ............................</p>
-            <p ng-if="vm.studentMode" class="campaign-sheet-identity">Tên: <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> - Lớp: <strong>{{vm.student.classes.join(', ') || 'Chưa xếp lớp'}}</strong></p>
+            <p ng-if="vm.studentMode" class="campaign-sheet-identity">Tên: <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> - Lớp: <strong>{{vm.student.primaryClassName || 'Chưa có lớp chính'}}</strong></p>
             <p ng-if="vm.studentMode && !vm.canEditAnyFlowerDay()" class="campaign-muted campaign-no-print">Em chỉ tích hoặc bỏ tích cho ngày hôm nay. Các ngày đã qua sẽ được khóa và giữ kết quả đã lưu.</p>
             <p ng-if="vm.studentMode && vm.canEditAnyFlowerDay()" class="campaign-muted campaign-no-print">Admin có thể tích hoặc bỏ tích cho mọi ngày trong thời gian chiến dịch.</p>
             <p ng-if="vm.checkError" class="campaign-alert campaign-no-print" role="alert">{{vm.checkError}}</p><p ng-if="vm.saveNotice" class="campaign-muted campaign-no-print" role="status">{{vm.saveNotice}}</p>
@@ -290,7 +258,7 @@
             <button type="button" class="btn btn-default" ng-click="vm.closeGarden()" ng-disabled="vm.gardenBusy">Về Hoa thiêng</button>
         </header>
         <p class="campaign-garden-help" ng-if="!vm.isAdventGarden()">Mỗi ngày một bông hoa. Tích một việc đã làm để nhận một lượt tô cho ngày đó, rồi chọn bông hoa, chọn màu và chạm vào cánh muốn tô.</p>
-        <p class="campaign-garden-help" ng-if="vm.isAdventGarden()">Tham dự Thánh lễ được 2 lượt tô, mỗi việc khác được 1 lượt. Viết lời nguyện được 1 lượt cho ngày lưu đầu tiên trong tuần. Em chọn bông hoa của ngày đó, rồi chọn màu và chạm vào cánh muốn tô.</p>
+        <p class="campaign-garden-help" ng-if="vm.isAdventGarden()">Tham dự Thánh lễ được 2 lượt tô, mỗi việc khác được 1 lượt. Lưu lời nguyện của tuần để mở cánh thứ 6 của hoa Chúa nhật. Em chọn màu rồi chạm vào cánh muốn tô.</p>
         <p role="status" ng-if="vm.gardenLoading">Đang mở vườn hoa…</p>
         <div ng-if="vm.gardenError" class="campaign-alert" role="alert">{{vm.gardenError}} <button class="btn btn-default" ng-click="vm.loadGarden()" ng-disabled="vm.gardenBusy">Tải lại</button></div>
         <div ng-if="vm.garden && !vm.gardenLoading">
@@ -303,7 +271,7 @@
                     <svg viewBox="-80 -80 160 205" aria-hidden="true" focusable="false">
                         <path d="M 0 35 L 0 115" fill="none" stroke="#33713B" stroke-width="7"/>
                         <path d="M 0 95 Q -55 82 -51 49 Q -9 53 0 95 M 0 103 Q 55 91 50 59 Q 9 65 0 103" fill="#73B950" stroke="#305630" stroke-width="3"/>
-                        <path ng-repeat="petal in flower.petals track by petal.key" ng-attr-d="{{petal.path}}" ng-attr-fill="{{petal.color}}" stroke="#513E32" stroke-width="2.5"/>
+                        <path ng-repeat="petal in flower.petals track by petal.key" ng-attr-d="{{petal.path}}" ng-attr-fill="{{petal.color}}" stroke="#513E32" stroke-width="2.5" ng-class="{'campaign-garden-prayer-petal': petal.isPrayer}"/>
                         <circle r="19" fill="#F6C654" stroke="#9D6B24" stroke-width="2.5"/>
                         <text y="6" text-anchor="middle" fill="#5A3B1F" font-size="19" font-weight="700">{{flower.day}}</text>
                     </svg>
@@ -321,8 +289,9 @@
             <header><h2 id="campaign-garden-day-heading" tabindex="-1">Bông hoa ngày {{vm.formatDate(vm.gardenDay.date)}}</h2><button type="button" class="btn btn-default" ng-click="vm.gardenDay = null" ng-disabled="vm.gardenBusy">Đóng</button></header>
             <p ng-if="!vm.gardenDay.future">Được {{vm.gardenDay.earned}} lượt tô · Còn <strong>{{vm.gardenDay.available}} lượt tô</strong>. Em có thể đổi màu cánh đã tô.</p>
             <p ng-if="vm.gardenDay.future">Bông hoa này dành cho ngày sắp tới. Em hãy quay lại vào ngày đó nhé!</p>
+            <p ng-if="vm.gardenDay.prayerPetal && !vm.gardenDay.future">{{vm.gardenDay.prayerPetal.locked ? 'Lưu lời nguyện của tuần này để mở cánh có viền nét đứt.' : 'Cánh có viền nét đứt dành cho lời nguyện của tuần này.'}}</p>
             <svg class="campaign-garden-large-flower" viewBox="-85 -85 170 170" role="group" aria-label="Chọn cánh hoa muốn tô">
-                <path ng-repeat="petal in vm.gardenDay.petals track by petal.key" ng-attr-d="{{petal.path}}" ng-attr-fill="{{petal.color}}" stroke="#513E32" stroke-width="1.5" role="button" tabindex="0" aria-label="{{vm.gardenEraseMode ? 'Xóa màu cánh ' : 'Tô cánh '}}{{petal.number}}" ng-attr-aria-disabled="{{vm.gardenBusy || vm.gardenDay.future}}" ng-click="vm.paintGardenPetal(petal)" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && vm.paintGardenPetal(petal); $event.key === ' ' && $event.preventDefault()"><title>Cánh {{petal.number}}</title></path>
+                <path ng-repeat="petal in vm.gardenDay.petals track by petal.key" ng-attr-d="{{petal.path}}" ng-attr-fill="{{petal.color}}" stroke="#513E32" stroke-width="1.5" ng-class="{'campaign-garden-prayer-petal': petal.isPrayer}" role="button" tabindex="0" aria-label="{{vm.gardenEraseMode ? 'Xóa màu cánh ' : 'Tô cánh '}}{{petal.number}}{{petal.isPrayer ? ' – Lời nguyện' : ''}}" ng-attr-aria-disabled="{{vm.gardenBusy || vm.gardenDay.future || petal.locked}}" ng-click="vm.paintGardenPetal(petal)" ng-keydown="($event.key === 'Enter' || $event.key === ' ') && vm.paintGardenPetal(petal); $event.key === ' ' && $event.preventDefault()"><title>Cánh {{petal.number}}{{petal.isPrayer ? ' – Lời nguyện' : ''}}</title></path>
                 <circle r="18" fill="#F6C654" stroke="#9D6B24" stroke-width="1.5"/>
                 <text y="5" text-anchor="middle" fill="#5A3B1F" font-size="17" font-weight="700" aria-hidden="true">{{vm.gardenDay.day}}</text>
             </svg>

@@ -1,10 +1,20 @@
-<main class="campaign-field-page" ng-if="vm.settings.campaignsEnabled === true" ng-class="{'field-dialog-open': vm.selected || vm.exportDialog}">
-    <div class="field-shell" ng-attr-inert="{{vm.selected || vm.exportDialog ? '' : undefined}}" ng-attr-aria-hidden="{{vm.selected || vm.exportDialog ? 'true' : undefined}}">
+<main class="campaign-field-page" ng-if="vm.settings.campaignsEnabled === true" ng-class="{'field-dialog-open': vm.selected || vm.exportDialog || vm.weeklySheets}">
+    <div class="field-shell" ng-attr-inert="{{vm.selected || vm.exportDialog || vm.weeklySheets ? '' : undefined}}" ng-attr-aria-hidden="{{vm.selected || vm.exportDialog || vm.weeklySheets ? 'true' : undefined}}">
         <header class="field-header">
             <nav><a ui-sref="campaigns">← Chiến dịch Hoa thiêng</a><span>THIẾU NHI THÁNH THỂ · PHÙNG KHOANG</span></nav>
-            <div class="field-heading"><span class="field-symbol" aria-hidden="true">✿</span><div><p class="field-eyebrow">THÁNG MÂN CÔI 2026</p><h1>Cánh đồng hoa Mân Côi</h1><p class="field-subtitle">Cùng Đức Mẹ yêu mến Chúa Giê-su</p></div></div>
-            <p class="field-intro">Mỗi việc tốt là một đóa hoa dâng Mẹ. Cùng ngắm những vườn hoa các em chăm sóc mỗi ngày.</p>
+            <div class="field-heading">
+                <span class="field-symbol" aria-hidden="true">✿</span>
+                <div>
+                    <p class="field-eyebrow" ng-if="vm.campaign">{{vm.isAdvent ? 'MÙA VỌNG · GIÁNG SINH 2026' : 'THÁNG MÂN CÔI 2026'}}</p>
+                    <h1>Cánh đồng hoa<span ng-if="vm.campaign"> {{vm.isAdvent ? 'Sao Bêlem' : 'Mân Côi'}}</span></h1>
+                    <p class="field-subtitle" ng-if="vm.campaign">{{vm.isAdvent ? 'Mái ấm Bêlem – Tỏa sáng Tin Mừng' : 'Cùng Đức Mẹ yêu mến Chúa Giê-su'}}</p>
+                </div>
+            </div>
+            <p class="field-intro" ng-if="vm.campaign">{{vm.isAdvent ? 'Cùng ngắm những vườn hoa các em dâng Chúa Hài Đồng trong mùa Vọng và Giáng Sinh.' : 'Mỗi việc tốt là một đóa hoa dâng Mẹ. Cùng ngắm những vườn hoa các em chăm sóc mỗi ngày.'}}</p>
         </header>
+        <div class="field-gallery-action" ng-if="vm.adventItems && vm.canSeeManagers()">
+            <button type="button" class="field-button field-export-button" ng-click="vm.openWeeklySheets()">Xem tất cả phiếu Hoa Thiêng</button>
+        </div>
         <form class="field-filters" ng-if="vm.campaign" ng-submit="vm.reload()">
             <div class="field-class-filter"><span class="field-filter-label">Chọn lớp</span><class-tree-picker classes="vm.classes" ng-model="vm.classId" on-change="vm.reload()" loading="vm.starting" load-error="vm.classesError" on-retry="vm.start()" placeholder="Tất cả lớp" label="Chọn lớp để lọc Hoa thiêng"></class-tree-picker></div>
             <label for="field-search">Tìm vườn hoa theo tên<input id="field-search" type="search" ng-model="vm.query" ng-change="vm.searchChanged()" maxlength="100" placeholder="Nhập tên thánh hoặc họ tên…" autocomplete="off"></label>
@@ -17,13 +27,20 @@
         <div ng-if="vm.campaign" class="field-results-heading"><p>Những vườn có nhiều lượt tích được đặt trước</p><span>{{vm.gardens.length}} vườn đã mở</span></div>
         <section class="field-grid" aria-label="Vườn hoa của các em" ng-attr-aria-busy="{{vm.loading}}">
             <article class="field-garden-card" ng-repeat="garden in vm.gardens track by garden.id">
-                <header><span class="field-count"><span aria-hidden="true">✿</span> {{::garden.completedCount}} lượt tích</span><h2>{{::garden.saintName}} {{::garden.fullName}}</h2><p>{{::garden.classes.join(', ') || 'Chưa xếp lớp'}}</p></header>
+                <header>
+                    <span class="field-count"><span aria-hidden="true">✿</span> {{::garden.completedCount}} lượt tích</span>
+                    <span class="field-count field-paint-count" ng-if="vm.isAdvent">{{::garden.colors.length}} cánh đã tô</span>
+                    <h2>{{::garden.saintName}} {{::garden.fullName}}</h2><p>{{::garden.classes.join(', ') || 'Chưa xếp lớp'}}</p>
+                </header>
                 <button type="button" class="field-art-button" ng-click="vm.openGarden(garden)" aria-label="Xem lớn vườn hoa của {{::garden.fullName}}">
-                    <div class="field-art" campaign-field-art campaign="vm.campaign" colors="garden.colors"><img src="assets/images/rosary-2026/vuon-hoa-phung-khoang-background.png" alt="" width="940" height="1672" loading="lazy"><img class="field-art-logo" src="assets/images/logo-xu-doan.png" alt="" width="1001" height="1001" loading="lazy"></div>
+                    <div class="field-art" ng-class="{'field-art-advent': vm.isAdvent}" campaign-field-art campaign="vm.campaign" colors="garden.colors"><img ng-if="!vm.isAdvent" src="assets/images/rosary-2026/vuon-hoa-phung-khoang-background.png" alt="" width="940" height="1672" loading="lazy"><img class="field-art-logo" src="assets/images/logo-xu-doan.png" alt="" width="1001" height="1001" loading="lazy"></div>
                     <span class="field-art-caption">Ngắm vườn hoa <span aria-hidden="true">↗</span></span>
                 </button>
                 <p class="field-first-flower" ng-if="!garden.completedCount">Vườn đang chờ những đóa hoa đầu tiên.</p>
-                <button type="button" class="field-button field-card-export" ng-if="vm.canExport()" ng-click="vm.exportImage(garden)" ng-disabled="vm.exportBusy || vm.exportingId != null">{{vm.exportingId === garden.id ? 'Đang tạo ảnh…' : 'Xuất ảnh'}}</button>
+                <div class="field-card-actions" ng-if="vm.canSeeManagers()">
+                    <button type="button" class="field-button" ng-click="vm.openSheet(garden)" aria-label="Xem phiếu Hoa Thiêng của {{::garden.fullName}}">Xem phiếu Hoa Thiêng</button>
+                    <button type="button" class="field-button" ng-if="vm.canExport()" ng-click="vm.exportImage(garden)" ng-disabled="vm.exportBusy || vm.exportingId != null">{{vm.exportingId === garden.id ? 'Đang tạo ảnh…' : 'Xuất ảnh'}}</button>
+                </div>
             </article>
         </section>
         <p class="field-error" role="alert" ng-if="vm.exportError && !vm.exportDialog">{{vm.exportError}}</p>
@@ -34,11 +51,82 @@
             <button type="button" class="field-button" ng-if="vm.hasMore" ng-click="vm.loadMore()" ng-disabled="vm.loading">{{vm.error ? 'Thử tải lại' : 'Xem thêm vườn hoa'}}</button>
             <p ng-if="vm.gardens.length && !vm.hasMore && !vm.loading">Đã ngắm hết các vườn hoa trong lựa chọn này.</p>
         </div>
-        <footer class="field-footer">Cùng Mẹ, em yêu mến Chúa · Hoa Mân Côi 01–31/10/2026</footer>
+        <footer class="field-footer" ng-if="vm.campaign">{{vm.isAdvent ? 'Mái ấm Bêlem · 29/11/2026 – 02/01/2027' : 'Cùng Mẹ, em yêu mến Chúa · Hoa Mân Côi 01–31/10/2026'}}</footer>
     </div>
+    <section class="field-dialog field-weekly-dialog" ng-if="vm.weeklySheets && vm.canSeeManagers()" role="dialog" aria-modal="true" aria-labelledby="field-weekly-title" campaign-field-dialog>
+        <div class="field-weekly-shell">
+            <header class="field-weekly-toolbar">
+                <div class="field-weekly-heading">
+                    <h2 id="field-weekly-title">Phiếu Hoa Thiêng</h2>
+                    <div class="field-weekly-actions">
+                        <button type="button" class="field-button field-export-button" ng-click="vm.exportWeeklyPdf()"
+                            ng-disabled="vm.weeklySheets.week == null || vm.weeklySheets.pdf.busy" title="Xuất các phiếu có dữ liệu trong tuần, gồm mọi lớp">Xuất PDF tuần này</button>
+                        <button type="button" class="field-button" ng-click="vm.closeWeeklySheets()">Về cánh đồng hoa</button>
+                    </div>
+                </div>
+                <div class="field-weekly-controls">
+                    <nav class="campaign-advent-weeks" aria-label="Chọn tuần Hoa Thiêng">
+                        <button type="button" class="btn btn-default" ng-repeat="week in vm.adventWeeks track by $index"
+                            ng-attr-aria-pressed="{{vm.weeklySheets.week === $index}}" ng-click="vm.openWeeklySheets($index)">Tuần {{$index + 1}}</button>
+                    </nav>
+                    <div class="field-class-filter field-weekly-class-filter">
+                        <class-tree-picker classes="vm.classes" ng-model="vm.weeklySheets.classIds" multiple="true"
+                            on-change="vm.openWeeklySheets(vm.weeklySheets.week)" loading="vm.starting" load-error="vm.classesError" on-retry="vm.start()"
+                            placeholder="Tất cả lớp" label="Chọn lớp để lọc phiếu Hoa Thiêng"></class-tree-picker>
+                    </div>
+                </div>
+                <p class="field-weekly-count" role="status" ng-if="vm.weeklySheets.total != null">
+                    <strong>{{vm.weeklySheets.total}} phiếu</strong> · {{vm.weeklySheets.dates[0]}} – {{vm.weeklySheets.dates[vm.weeklySheets.dates.length - 1]}}
+                </p>
+                <p class="field-weekly-export-status" role="status" ng-if="vm.weeklySheets.pdf.busy">
+                    Đang tạo PDF · {{vm.weeklySheets.pdf.pages}}<span ng-if="vm.weeklySheets.pdf.total != null">/{{vm.weeklySheets.pdf.total}}</span> phiếu
+                    <button type="button" class="field-link-button" ng-click="vm.cancelWeeklyPdf()">Hủy xuất PDF</button>
+                </p>
+                <p class="field-weekly-export-status" role="status" ng-if="vm.weeklySheets.pdf.message">{{vm.weeklySheets.pdf.message}}</p>
+                <p class="field-error" role="alert" ng-if="vm.weeklySheets.pdf.error">{{vm.weeklySheets.pdf.error}}</p>
+            </header>
+            <div class="field-weekly-grid">
+                <article class="field-weekly-paper" ng-repeat="paper in vm.weeklySheets.papers track by paper.student.id" aria-label="Phiếu Hoa Thiêng của {{::paper.student.fullName}}">
+                    <campaign-advent-paper model="paper"></campaign-advent-paper>
+                </article>
+            </div>
+            <p class="field-status" role="status" ng-if="vm.weeklySheets.loading">Đang tải phiếu Hoa Thiêng…</p>
+            <p class="field-empty" ng-if="vm.weeklySheets.total === 0 && !vm.weeklySheets.loading && !vm.weeklySheets.error">Tuần này chưa có phiếu có lượt tích hoặc lời nguyện trong danh sách đang lọc.</p>
+            <div class="field-error" role="alert" ng-if="vm.weeklySheets.error">{{vm.weeklySheets.error}} <button type="button" class="field-button" ng-click="vm.loadWeeklySheets()">Thử lại</button></div>
+            <div class="field-weekly-more" ng-if="vm.weeklySheets.afterId && !vm.weeklySheets.error"><button type="button" class="field-button" ng-click="vm.loadWeeklySheets()" ng-disabled="vm.weeklySheets.loading">Xem thêm phiếu</button></div>
+        </div>
+    </section>
     <section class="field-dialog" ng-if="vm.selected" role="dialog" aria-modal="true" aria-labelledby="field-dialog-title" campaign-field-dialog>
-        <div class="field-dialog-card"><header><div><h2 id="field-dialog-title">{{vm.selected.saintName}} {{vm.selected.fullName}}</h2><p>{{vm.selected.classes.join(', ') || 'Chưa xếp lớp'}} · {{vm.selected.completedCount}} lượt tích</p></div><button type="button" class="field-button" ng-click="vm.closeGarden()">Đóng</button></header>
-            <div class="field-art" campaign-field-art campaign="vm.campaign" colors="vm.selected.colors"><img src="assets/images/rosary-2026/vuon-hoa-phung-khoang-background.png" alt="Vườn hoa Mân Côi của {{vm.selected.fullName}}" width="940" height="1672"><img class="field-art-logo" src="assets/images/logo-xu-doan.png" alt="" width="1001" height="1001"></div>
+        <div class="field-dialog-card" ng-class="{'field-sheet-dialog': vm.sheet}">
+            <header>
+                <div><h2 id="field-dialog-title">{{vm.selected.saintName}} {{vm.selected.fullName}}</h2><p>{{vm.sheet ? (vm.selected.primaryClassName || 'Chưa có lớp chính') : (vm.selected.classes.join(', ') || 'Chưa xếp lớp')}} · {{vm.selected.completedCount}} lượt tích<span ng-if="vm.isAdvent"> · {{vm.selected.colors.length}} cánh đã tô</span></p></div>
+                <div class="field-dialog-actions">
+                    <button type="button" class="field-button" ng-click="vm.closeGarden()">Đóng</button>
+                    <button type="button" class="field-link-button" ng-if="vm.canSeeManagers()" ng-click="vm.sheet ? vm.closeSheet() : vm.openSheet(vm.selected)">{{vm.sheet ? 'Về vườn hoa' : 'Xem phiếu Hoa Thiêng'}}</button>
+                </div>
+            </header>
+            <div class="field-art" ng-if="!vm.sheet" ng-class="{'field-art-advent': vm.isAdvent}" campaign-field-art campaign="vm.campaign" colors="vm.selected.colors" role="img" aria-label="Vườn hoa của {{vm.selected.fullName}}"><img ng-if="!vm.isAdvent" src="assets/images/rosary-2026/vuon-hoa-phung-khoang-background.png" alt="" width="940" height="1672"><img class="field-art-logo" src="assets/images/logo-xu-doan.png" alt="" width="1001" height="1001"></div>
+            <section class="field-sheet" ng-if="vm.sheet && vm.canSeeManagers()" aria-labelledby="field-sheet-title">
+                <h3 id="field-sheet-title">Phiếu Hoa Thiêng</h3>
+                <nav class="field-sheet-weeks" ng-if="vm.sheet.weekCount" aria-label="Chọn tuần hoa thiêng">
+                    <button type="button" class="field-button" ng-disabled="vm.sheet.loading || vm.sheet.week === 0" ng-click="vm.loadSheet(vm.sheet.week - 1)">← Tuần trước</button>
+                    <strong aria-live="polite">Tuần {{vm.sheet.week + 1}} / {{vm.sheet.weekCount}}</strong>
+                    <button type="button" class="field-button" ng-disabled="vm.sheet.loading || vm.sheet.week + 1 >= vm.sheet.weekCount" ng-click="vm.loadSheet(vm.sheet.week + 1)">Tuần sau →</button>
+                </nav>
+                <p class="field-status" role="status" ng-if="vm.sheet.loading">Đang tải phiếu Hoa Thiêng…</p>
+                <div class="field-error" role="alert" ng-if="vm.sheet.error">{{vm.sheet.error}} <button type="button" class="field-button" ng-click="vm.loadSheet(vm.sheet.week)">Thử lại</button></div>
+                <div class="field-sheet-scroll" ng-if="vm.sheet.days" tabindex="0" role="region" aria-label="Bảng việc hoa thiêng theo ngày">
+                    <table class="field-sheet-table">
+                        <thead><tr><th scope="col">Việc hoa thiêng</th><th scope="col" ng-repeat="day in vm.sheet.days track by day.date">{{day.label}}<br>{{day.shortDate}}</th></tr></thead>
+                        <tbody><tr ng-repeat="row in vm.sheet.rows track by row.key"><th scope="row">{{row.name}}</th>
+                            <td ng-repeat="checked in row.checks track by $index" ng-class="{'field-sheet-checked': checked}">
+                                <span aria-hidden="true">{{checked ? '✓' : '—'}}</span><span class="sr-only">{{checked ? 'Đã tích' : 'Chưa tích'}}</span>
+                            </td>
+                        </tr></tbody>
+                    </table>
+                </div>
+                <p class="field-sheet-prayer" ng-if="vm.sheet.prayerWritten === true || vm.sheet.prayerWritten === false"><strong>Lời nguyện tuần này</strong> · {{vm.sheet.prayerWritten ? 'Đã viết' : 'Chưa viết'}}</p>
+            </section>
         </div>
     </section>
     <section class="field-dialog" ng-if="vm.exportDialog && vm.canExport()" role="dialog" aria-modal="true" aria-labelledby="field-export-title" campaign-field-dialog>

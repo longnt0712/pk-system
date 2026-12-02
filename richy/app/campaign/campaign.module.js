@@ -18,6 +18,7 @@
                             'campaign/business/CampaignService.js?v=' + version,
                             'campaign/controllers/CampaignQrScanner.js?v=' + version,
                             'campaign/advent2026/AdventCampaign2026.js?v=' + version,
+                            'campaign/advent2026/AdventPaper.js?v=' + version,
                             'campaign/rosary2026/RosaryCampaign2026.js?v=' + version,
                             'campaign/rosary2026/FlowerGarden2026.js?v=' + version,
                             'campaign/rosary2026/GardenImageExport.js?v=' + version,
@@ -36,14 +37,18 @@
             .state('campaign_field', {
                 url: '/campaigns/c/{campaignCode}/canh-dong-hoa',
                 templateUrl: 'campaign/views/field.html?v=' + version,
-                data: {pageTitle: 'Cánh đồng hoa Mân Côi', publicCampaign: true},
+                data: {pageTitle: 'Cánh đồng hoa', publicCampaign: true},
                 controller: 'CampaignFieldController as vm',
                 resolve: {deps: ['$ocLazyLoad', function ($ocLazyLoad) {
                     return $ocLazyLoad.load({name: 'Hrm.Campaign', files: [
                         'common/class-tree-picker.css?v=' + version,
                         'common/directives/ClassTreePicker.js?v=' + version,
+                        'campaign/campaign.css?v=' + version,
                         'campaign/field.css?v=' + version,
                         'campaign/business/CampaignService.js?v=' + version,
+                        'campaign/advent2026/AdventCampaign2026.js?v=' + version,
+                        'campaign/advent2026/AdventPaper.js?v=' + version,
+                        'campaign/advent2026/AdventSheetPdf.js?v=' + version,
                         'campaign/rosary2026/FlowerGarden2026.js?v=' + version,
                         'campaign/rosary2026/GardenImageExport.js?v=' + version,
                         'campaign/controllers/CampaignFieldController.js?v=' + version

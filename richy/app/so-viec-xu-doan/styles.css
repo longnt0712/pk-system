@@ -81,6 +81,35 @@ code { font-family: Consolas, monospace; font-size: 12px; }
 .status-active { background: #ffe8b4; color: #753a00; }
 .status-done { background: #d8f1df; color: #165633; }
 .status-approved { background: var(--red); color: #fff; }
+.task-status-picker { position: relative; padding: 0; }
+.task-status-picker select {
+    appearance: none;
+    width: auto;
+    min-height: 32px;
+    margin: 0;
+    padding: 5px 24px 5px 10px;
+    border: 1px solid transparent;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.task-status-picker select:hover:enabled { border-color: currentColor; }
+.task-status-picker select:disabled { opacity: .65; cursor: wait; }
+.task-status-picker option { color: #382527; background: #fff; }
+.task-status-picker::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 5px;
+    height: 5px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
 .task-meta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; margin: 14px 0 0; font-size: 13px; line-height: 1.5; }
 .task-meta dt { color: var(--muted); }
 .task-meta dd { margin: 0; overflow-wrap: anywhere; }
@@ -120,6 +149,7 @@ textarea { resize: vertical; }
     .task-filters { padding: 14px; }
     .task-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .tasks-grid { grid-template-columns: minmax(0, 1fr); }
+    .task-status-picker select { min-height: 38px; font-size: 16px; }
     .panel-heading { padding: 19px 16px; }
     .member-row { grid-template-columns: 36px minmax(0,1fr); padding: 20px 16px; gap: 12px; }
     .member-actions { grid-column: 2; justify-content: flex-start; }

@@ -1141,9 +1141,9 @@
                 positionsToMap(
                     battleStealScorePositions
                 );
-            var tenths = battleFreezePositions.length * 7;
-            var remainder = tenths % 10;
-            var redistributionCount = Math.floor(tenths / 10) + (remainder > 0 && Math.random() * 10 < remainder ? 1 : 0);
+            var hundredths = battleFreezePositions.length * 49;
+            var remainder = hundredths % 100;
+            var redistributionCount = Math.floor(hundredths / 100) + (remainder > 0 && Math.random() * 100 < remainder ? 1 : 0);
             battleRedistributionMap = positionsToMap(buildBalancedStealScorePositions(
                 vm.totalCard, blocked.concat(battleStealScorePositions), redistributionCount
             ));

@@ -1,5 +1,6 @@
 package com.globits.richy.service.impl;
 
+import java.math.BigInteger;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.persistence.EntityManager;
@@ -71,6 +73,7 @@ import com.globits.security.repository.UserRepository;
 @Service
 public class QuestionServiceImpl implements QuestionService {
 	private static final Set<String> CEFR_LEVELS = new HashSet<String>();
+	private static final Pattern TEST_TITLE_PART = Pattern.compile("([0-9]+)|[^0-9]+");
 	static {
 		Collections.addAll(CEFR_LEVELS, "A1", "A2", "B1", "B2", "C1", "C2");
 	}
@@ -496,8 +499,16 @@ public class QuestionServiceImpl implements QuestionService {
 
 		String textSearch = searchDto.getTextSearch();
 
-		String sql = "select new com.globits.richy.dto.QuestionForTestsDto(s) from Question s where (1=1) ";
-		String sqlCount = "select count(s.id) from Question s where (1=1) ";
+		boolean readingLibrary = searchDto.isReadingLibrary() && Boolean.FALSE.equals(searchDto.getListeningTest());
+		String testSort = searchDto.getTestSort();
+		boolean nameDescending = "NAME_DESC".equals(testSort);
+		boolean sortByName = nameDescending || "NAME_ASC".equals(testSort);
+		String testSource = " from Question s where (1=1) ";
+		String sql = readingLibrary
+				? "select new com.globits.richy.dto.QuestionForTestsDto(s.id, s.title, s.status, folder.id, folder.name, owner.username)"
+					+ " from Question s left join s.testFolder folder left join folder.owner owner where (1=1) "
+				: "select new com.globits.richy.dto.QuestionForTestsDto(s)" + testSource;
+		String matchSql = (sortByName ? "select s.id, s.title" : "select count(s.id)") + testSource;
 		String whereClause = "";
 		
 		if(searchDto.getUserId() != null) {
@@ -605,27 +616,33 @@ public class QuestionServiceImpl implements QuestionService {
 		whereClause += "and (s.timeReviewd >= :lower and s.timeReviewd <= :upper) ";
 
 		sql += whereClause;
-		sqlCount += whereClause;
+		matchSql += whereClause;
 		
-		sql += " order by s.ordinalNumber, s.createDate DESC, s.id DESC ";
+		if (sortByName) {
+			sql += " and s.id in :pageTestIds ";
+		} else if ("MODIFIED_ASC".equals(testSort) || "MODIFIED_DESC".equals(testSort)) {
+			sql += " order by coalesce(s.modifyDate, s.createDate) " + ("MODIFIED_ASC".equals(testSort) ? "ASC" : "DESC") + ", s.id DESC ";
+		} else {
+			sql += " order by s.ordinalNumber, s.createDate DESC, s.id DESC ";
+		}
 		
-		Query q = manager.createQuery(sql, QuestionForTestsDto.class);
-		Query qCount = manager.createQuery(sqlCount);
+		TypedQuery<QuestionForTestsDto> q = manager.createQuery(sql, QuestionForTestsDto.class);
+		Query matchedTests = manager.createQuery(matchSql);
 		if (!testFolderIds.isEmpty()) {
-			q.setParameter("testFolderIds", testFolderIds); qCount.setParameter("testFolderIds", testFolderIds);
+			q.setParameter("testFolderIds", testFolderIds); matchedTests.setParameter("testFolderIds", testFolderIds);
 		}
 
 		if (hasTopicRelationFilter && searchDto.getTopicOwnerUserId() != null) {
 			q.setParameter("topicOwnerUserId", searchDto.getTopicOwnerUserId());
-			qCount.setParameter("topicOwnerUserId", searchDto.getTopicOwnerUserId());
+			matchedTests.setParameter("topicOwnerUserId", searchDto.getTopicOwnerUserId());
 		}
 		if (hasTopicRelationFilter && searchDto.getTopicCategoryId() != null) {
 			q.setParameter("topicCategoryId", searchDto.getTopicCategoryId());
-			qCount.setParameter("topicCategoryId", searchDto.getTopicCategoryId());
+			matchedTests.setParameter("topicCategoryId", searchDto.getTopicCategoryId());
 		}
 		if (hasTopicRelationFilter && searchDto.getTopicId() != null) {
 			q.setParameter("filterTopicId", searchDto.getTopicId());
-			qCount.setParameter("filterTopicId", searchDto.getTopicId());
+			matchedTests.setParameter("filterTopicId", searchDto.getTopicId());
 		}
 		
 		Long numberOfWords = (long) 0;
@@ -639,10 +656,10 @@ public class QuestionServiceImpl implements QuestionService {
 		if (textSearch != null && textSearch.length() > 0) {
 			if(searchDto.isFindExactWord()) {
 				q.setParameter("textSearch", textSearch );
-				qCount.setParameter("textSearch", textSearch );
+				matchedTests.setParameter("textSearch", textSearch );
 			}else {
 				q.setParameter("textSearch", '%' + textSearch + '%');
-				qCount.setParameter("textSearch", '%' + textSearch + '%');	
+				matchedTests.setParameter("textSearch", '%' + textSearch + '%');
 			}
 			
 		}
@@ -650,61 +667,104 @@ public class QuestionServiceImpl implements QuestionService {
 		
 		if(ids != null && ids.size() > 0) {
 			q.setParameter("ids", ids);
-			qCount.setParameter("ids", ids);
+			matchedTests.setParameter("ids", ids);
 		}
 	
 		if(questionType != null && questionType.getId() != null) {
 			q.setParameter("questionTypeId", questionType.getId());
-			qCount.setParameter("questionTypeId", questionType.getId());
+			matchedTests.setParameter("questionTypeId", questionType.getId());
 		}
 		
 		q.setParameter("lower", searchDto.getLower());
-		qCount.setParameter("lower", searchDto.getLower());
+		matchedTests.setParameter("lower", searchDto.getLower());
 		
 		q.setParameter("upper", searchDto.getUpper());
-		qCount.setParameter("upper", searchDto.getUpper());
+		matchedTests.setParameter("upper", searchDto.getUpper());
 		
 		if(searchDto.getUserId() != null) {
 			q.setParameter("userId", searchDto.getUserId());
-			qCount.setParameter("userId", searchDto.getUserId());
+			matchedTests.setParameter("userId", searchDto.getUserId());
 //			qCountAll.setParameter("userId", searchDto.getUserId());
 		}
 		
 		if(searchDto.getStatus() != 3 && searchDto.getStatus() != 9) {
 			q.setParameter("status", searchDto.getStatus());
-			qCount.setParameter("status", searchDto.getStatus());
+			matchedTests.setParameter("status", searchDto.getStatus());
 		}
 		
 		if(searchDto.getWebsite() != null) {
 			q.setParameter("website",searchDto.getWebsite());
-			qCount.setParameter("website",searchDto.getWebsite());
+			matchedTests.setParameter("website",searchDto.getWebsite());
 		}
 
 		if (searchDto.getTestFormat() != null && !searchDto.getTestFormat().trim().isEmpty()) {
 			q.setParameter("testFormat", searchDto.getTestFormat().trim());
-			qCount.setParameter("testFormat", searchDto.getTestFormat().trim());
+			matchedTests.setParameter("testFormat", searchDto.getTestFormat().trim());
 		}
 		
-		q.setFirstResult((pageIndex) * pageSize);
-		q.setMaxResults(pageSize);
-
-		Long numberResult = (Long) qCount.getSingleResult();
-//		Long numberOfWords = (Long) qCountAll.getSingleResult();
-		
-//		List<QuestionDto> listQuestionDto = new ArrayList<QuestionDto>();
-//		List<Question> listQuestion = q.getResultList();
-//		
-//		if(q.getResultList() != null && q.getResultList().size() > 0 ) {
-//			for (Question domain : listQuestion) {
-//				listQuestionDto.add(new QuestionDto(domain));
-//			}
-//		}
-		
-		List<QuestionForTestsDto> list = q.getResultList();
-		
-
-		Page<QuestionForTestsDto> page = new PageImpl<QuestionForTestsDto>(list, pageable, numberResult);
+		Page<QuestionForTestsDto> page;
+		if (sortByName) {
+			@SuppressWarnings("unchecked")
+			List<Object[]> titles = matchedTests.getResultList();
+			page = pageTestsByName(q, titles, pageable, nameDescending);
+		} else {
+			q.setFirstResult(pageable.getOffset());
+			q.setMaxResults(pageSize);
+			page = new PageImpl<>(q.getResultList(), pageable, (Long) matchedTests.getSingleResult());
+		}
+		if (readingLibrary) { loadReadingLibraryTopics(page.getContent()); }
 		return page;
+	}
+
+	private Page<QuestionForTestsDto> pageTestsByName(TypedQuery<QuestionForTestsDto> query, List<Object[]> titles,
+			Pageable pageable, boolean descending) {
+		int total = titles.size();
+		long offset = (long) pageable.getPageNumber() * pageable.getPageSize();
+		if (offset >= total) { return new PageImpl<>(Collections.emptyList(), pageable, total); }
+
+		// Sort only IDs and titles before selecting the cards for this page.
+		titles.sort((left, right) -> {
+			int byName = compareTestTitles((String) left[1], (String) right[1]);
+			return byName == 0 ? Long.compare((Long) left[0], (Long) right[0]) : (descending ? -byName : byName);
+		});
+		Map<Long, Integer> pageOrder = new HashMap<>();
+		for (int i = (int) offset, end = (int) Math.min(total, offset + pageable.getPageSize()); i < end; i++) {
+			pageOrder.put((Long) titles.get(i)[0], i);
+		}
+		List<QuestionForTestsDto> cards = query.setParameter("pageTestIds", pageOrder.keySet()).getResultList();
+		cards.sort(Comparator.comparingInt(card -> pageOrder.get(card.getId())));
+		return new PageImpl<>(cards, pageable, total);
+	}
+
+	private static int compareTestTitles(String left, String right) {
+		Matcher a = TEST_TITLE_PART.matcher(left == null ? "" : left.trim());
+		Matcher b = TEST_TITLE_PART.matcher(right == null ? "" : right.trim());
+		while (a.find()) {
+			if (!b.find()) { return 1; }
+			boolean aNumber = a.group(1) != null, bNumber = b.group(1) != null;
+			int comparison;
+			if (aNumber != bNumber) { comparison = aNumber ? -1 : 1; }
+			else if (aNumber) { comparison = new BigInteger(a.group()).compareTo(new BigInteger(b.group())); }
+			else { comparison = a.group().compareToIgnoreCase(b.group()); }
+			if (comparison != 0) { return comparison; }
+		}
+		return b.find() ? -1 : 0;
+	}
+
+	private void loadReadingLibraryTopics(List<QuestionForTestsDto> cards) {
+		if (cards.isEmpty()) { return; }
+		Map<Long, QuestionForTestsDto> byId = new HashMap<>();
+		for (QuestionForTestsDto card : cards) { byId.put(card.getId(), card); }
+		List<Object[]> tags = manager.createQuery(
+				"select distinct link.question.id, topic.id, topic.name from QuestionTopic link join link.topic topic"
+				+ " where link.question.id in :testIds order by link.question.id, topic.name, topic.id", Object[].class)
+				.setParameter("testIds", byId.keySet()).getResultList();
+		for (Object[] tag : tags) {
+			TopicDto topic = new TopicDto();
+			topic.setId((Long) tag[1]);
+			topic.setName((String) tag[2]);
+			byId.get((Long) tag[0]).getTopics().add(topic);
+		}
 	}
 	
 	@Override

@@ -1,15 +1,15 @@
 (function () {
     'use strict';
     var app = angular.module('Hrm.Campaign');
-    app.controller('CampaignFieldController', ['$scope', '$state', '$stateParams', '$window', '$timeout', 'settings', 'CampaignService', 'AuthSession',
-        function ($scope, $state, $stateParams, $window, $timeout, settings, service, auth) {
+    app.controller('CampaignFieldController', ['$scope', '$state', '$stateParams', '$window', '$timeout', 'settings', 'CampaignService', 'AuthSession', 'AdventSheetPdf',
+        function ($scope, $state, $stateParams, $window, $timeout, settings, service, auth, sheetPdf) {
             var vm = this, generation = 0, timer, destroyed = false, deniedManaged = false, seen = {};
             var exportGeneration = 0, exporter = $window.GardenImageExport;
             vm.settings = settings;
             vm.gardens = []; vm.classes = []; vm.query = ''; vm.classId = null; vm.hasMore = false;
             if (settings.campaignsEnabled !== true) { $state.go('login', {showHome: true}, {location: 'replace'}); return; }
             vm.canSeeManagers = function () {
-                return !deniedManaged && auth.hasCredentials() && settings.permissionsLoaded === true &&
+                return !destroyed && !deniedManaged && auth.hasCredentials() && settings.permissionsLoaded === true &&
                     (settings.isAdmin === true || settings.isEducationManagerment === true || settings.isStudentManagerment === true);
             };
             vm.canExport = function () { return !destroyed && !deniedManaged && auth.hasCredentials() && settings.permissionsLoaded === true && settings.isAdmin === true; };
@@ -72,17 +72,18 @@
                     checkExport(request);
                     if (!count) { throw new Error('Các lớp đã chọn chưa có vườn hoa để xuất.'); }
                     var blob = zip.finish(); checkExport(request);
-                    exporter.download(blob, 'Canh-dong-hoa-Man-Coi-2026.zip'); vm.exportStatus = 'Đã xuất ' + count + ' ảnh trong file ZIP.';
+                    exporter.download(blob, vm.isAdvent ? 'Canh-dong-hoa-Sao-Belem-2026.zip' : 'Canh-dong-hoa-Man-Coi-2026.zip');
+                    vm.exportStatus = 'Đã xuất ' + count + ' ảnh trong file ZIP.';
                 }).catch(function (error) {
                     if (exportCurrent(request) && !error.cancelled) {
                         vm.exportError = error.message || errorMessage(error); vm.exportStatus = '';
-                        if (error.status === 401 || error.status === 403) { deniedManaged = true; vm.closeExport(); vm.reload(); }
+                        if (error.status === 401 || error.status === 403) { loseManagedAccess(); }
                     }
                 }).finally(function () { zip = null; if (request === exportGeneration) { vm.exportBusy = false; $scope.$evalAsync(); } });
             };
             function errorMessage(error) { return error.data && error.data.message || 'Chưa tải được cánh đồng hoa. Vui lòng thử lại.'; }
             vm.loadMore = function () {
-                if (destroyed || !vm.campaign || vm.loading || !vm.hasMore || vm.exportDialog) { return; }
+                if (destroyed || !vm.campaign || vm.loading || !vm.hasMore || vm.exportDialog || vm.weeklySheets) { return; }
                 var request = generation, managed = vm.canSeeManagers();
                 vm.loading = true; vm.error = '';
                 return service.field(vm.campaign.id, {classId: vm.classId || undefined, q: vm.query.trim(), cursor: vm.cursor || '', size: 6}, managed)
@@ -96,36 +97,170 @@
                     }, function (error) {
                         if (destroyed || request !== generation) { return; }
                         if (managed && (error.status === 401 || error.status === 403)) {
-                            deniedManaged = true; vm.reload(); return;
+                            loseManagedAccess(); return;
                         }
                         vm.error = errorMessage(error);
                     }).finally(function () { if (!destroyed && request === generation) { vm.loading = false; } });
             };
             vm.reload = function () {
-                $timeout.cancel(timer); ++generation; seen = {}; vm.gardens = []; vm.selected = null;
+                $timeout.cancel(timer); ++generation; seen = {}; vm.gardens = []; vm.closeGarden();
                 vm.cursor = ''; vm.hasMore = true; vm.loading = false; vm.error = '';
                 return vm.loadMore();
             };
             vm.searchChanged = function () {
                 // Invalidate immediately so old search results cannot arrive during debounce.
-                $timeout.cancel(timer); ++generation; vm.loading = false; vm.hasMore = false; vm.selected = null; vm.gardens = [];
+                $timeout.cancel(timer); ++generation; vm.loading = false; vm.hasMore = false; vm.closeGarden(); vm.gardens = [];
                 timer = $timeout(vm.reload, 400);
             };
-            vm.openGarden = function (garden) { vm.selected = garden; };
-            vm.closeGarden = function () { vm.selected = null; };
+            vm.closeSheet = function () { vm.sheet = null; };
+            vm.openGarden = function (garden) { vm.closeSheet(); vm.selected = garden; };
+            vm.closeGarden = function () { vm.closeSheet(); vm.selected = null; };
+            vm.loadSheet = function (week) {
+                if (!vm.canSeeManagers() || !vm.selected || !vm.campaign) { return; }
+                var weekCount = vm.sheet && vm.sheet.weekCount;
+                var request = vm.sheet = {week: week, weekCount: weekCount, loading: true};
+                return service.fieldSheet(vm.campaign.id, vm.selected.id, week).then(function (response) {
+                    if (request !== vm.sheet || !vm.canSeeManagers()) { return; }
+                    var data = response.data;
+                    request.week = data.week;
+                    request.weekCount = data.weekCount;
+                    request.days = data.dates.map(function (date) {
+                        var weekday = new Date(date + 'T00:00:00Z').getUTCDay();
+                        return {date: date, label: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][weekday],
+                            shortDate: date.slice(8) + '/' + date.slice(5, 7)};
+                    });
+                    var checks = Object.create(null);
+                    data.checks.forEach(function (check) { checks[check.itemKey + ':' + check.date] = true; });
+                    request.rows = vm.campaign.flowerItems.map(function (item) {
+                        return {key: item.itemKey, name: item.name, checks: request.days.map(function (day) {
+                            return !!checks[item.itemKey + ':' + day.date];
+                        })};
+                    });
+                    request.prayerWritten = data.prayerWritten;
+                }, function (error) {
+                    if (request !== vm.sheet || !vm.canSeeManagers()) { return; }
+                    if (error.status === 401 || error.status === 403) {
+                        loseManagedAccess(); return;
+                    }
+                    request.error = (error.data && error.data.message) || 'Chưa tải được phiếu Hoa Thiêng. Vui lòng thử lại.';
+                }).finally(function () { request.loading = false; });
+            };
+            vm.openSheet = function (garden) {
+                if (!vm.canSeeManagers()) { return; }
+                vm.openGarden(garden);
+                return vm.loadSheet();
+            };
+            vm.closeWeeklySheets = function () { vm.weeklySheets = null; };
+            function formatSheetDate(date) { return date.split('-').reverse().join('/'); }
+            function paperModels(data) {
+                var days = data.dates.map(function (date) { return {date: date}; });
+                return data.sheets.map(function (sheet) {
+                    var checks = Object.create(null);
+                    sheet.checks.forEach(function (check) { checks[check.itemKey + ':' + check.date] = true; });
+                    return {student: sheet, studentMode: true, readOnly: true,
+                        adventWeek: vm.adventWeeks[data.week], weekIndex: data.week, weekDays: days,
+                        adventItems: vm.adventItems, checks: checks, prayerText: sheet.prayerText,
+                        formatDate: formatSheetDate};
+                });
+            }
+            vm.openWeeklySheets = function (week) {
+                if (!vm.canSeeManagers() || !vm.adventItems) { return; }
+                var previous = vm.weeklySheets;
+                vm.weeklySheets = {week: week, papers: [], classIds: previous ? previous.classIds : (vm.classId ? [vm.classId] : []),
+                    query: previous ? previous.query : vm.query.trim()};
+                return vm.loadWeeklySheets();
+            };
+            vm.loadWeeklySheets = function () {
+                var gallery = vm.weeklySheets;
+                if (!gallery || gallery.loading || !vm.canSeeManagers()) { return; }
+                gallery.loading = true; gallery.error = '';
+                var filters = {week: gallery.week, classIds: gallery.classIds, q: gallery.query, afterId: gallery.afterId, size: 8};
+                return service.fieldSheets(vm.campaign.id, filters).then(function (response) {
+                    if (gallery !== vm.weeklySheets || !vm.canSeeManagers()) { return; }
+                    var data = response.data;
+                    gallery.week = data.week;
+                    if (data.total != null) { gallery.total = data.total; }
+                    gallery.dates = data.dates.map(formatSheetDate);
+                    gallery.afterId = data.nextAfterId;
+                    gallery.papers = gallery.papers.concat(paperModels(data));
+                }, function (error) {
+                    if (gallery !== vm.weeklySheets || !vm.canSeeManagers()) { return; }
+                    if (error.status === 401 || error.status === 403) { loseManagedAccess(); return; }
+                    gallery.error = (error.data && error.data.message) || 'Chưa tải được các phiếu Hoa Thiêng. Vui lòng thử lại.';
+                }).finally(function () { gallery.loading = false; });
+            };
+            vm.cancelWeeklyPdf = function () {
+                if (vm.weeklySheets) { vm.weeklySheets.pdf = null; }
+            };
+            vm.exportWeeklyPdf = function () {
+                var gallery = vm.weeklySheets;
+                if (!gallery || gallery.week == null || (gallery.pdf && gallery.pdf.busy) || !vm.canSeeManagers()) { return; }
+                var week = gallery.week, pdf;
+                var status = gallery.pdf = {busy: true, pages: 0};
+                function current() { return vm.weeklySheets === gallery && gallery.pdf === status && vm.canSeeManagers(); }
+                function checkCurrent() { if (!current()) { throw {cancelled: true}; } }
+                function readPage(afterId) {
+                    checkCurrent();
+                    return service.fieldSheets(vm.campaign.id, {week: week, afterId: afterId, size: 12}).then(function (response) {
+                        checkCurrent();
+                        var data = response.data;
+                        if (data.total != null) { status.total = data.total; }
+                        if (data.week !== week || (data.nextAfterId && (data.nextAfterId <= (afterId || 0) || !data.sheets.length))) {
+                            throw new Error('Danh sách phiếu theo tuần bị gián đoạn. Vui lòng thử lại.');
+                        }
+                        if (!data.sheets.length) { return; }
+                        var chain = pdf ? Promise.resolve(pdf) : sheetPdf.create(vm.adventWeeks[week]);
+                        chain = chain.then(function (file) { pdf = file; checkCurrent(); });
+                        paperModels(data).forEach(function (paper) {
+                            chain = chain.then(function () { checkCurrent(); return pdf.append(paper); })
+                                .then(function () { checkCurrent(); status.pages++; $scope.$evalAsync(); });
+                        });
+                        return chain.then(function () { if (data.nextAfterId) { return readPage(data.nextAfterId); } });
+                    });
+                }
+                return readPage().then(function () {
+                    checkCurrent();
+                    if (status.total != null && status.total !== status.pages) {
+                        throw new Error('Số phiếu của tuần vừa thay đổi. Vui lòng xuất lại.');
+                    }
+                    if (!status.pages) { status.message = 'Tuần này chưa có phiếu để xuất.'; return; }
+                    return pdf.save().then(function (blob) {
+                        checkCurrent();
+                        exporter.download(blob, 'Hoa-Thieng-Sao-Belem-Tuan-' + ('0' + (week + 1)).slice(-2) + '.pdf');
+                        status.message = 'Đã xuất ' + status.pages + ' phiếu.';
+                    });
+                }).catch(function (error) {
+                    if (!current() || error.cancelled) { return; }
+                    if (error.status === 401 || error.status === 403) { loseManagedAccess(); return; }
+                    status.error = error.message || (error.data && error.data.message) || 'Chưa xuất được PDF. Vui lòng thử lại.';
+                }).finally(function () {
+                    if (pdf) { pdf.close(); }
+                    if (current()) { status.busy = false; $scope.$evalAsync(); }
+                });
+            };
             vm.back = function () { $state.go('campaigns'); };
+            function loseManagedAccess() {
+                deniedManaged = true; vm.closeExport(); vm.closeWeeklySheets();
+                if (vm.campaign) { vm.reload(); }
+            }
             var stopPermissions = $scope.$watch(vm.canSeeManagers, function (allowed, previous) {
+                if (!allowed) { vm.closeWeeklySheets(); }
                 if (allowed !== previous && vm.campaign) { vm.reload(); }
             });
             var stopExportPermissions = $scope.$watch(vm.canExport, function (allowed) { if (!allowed) { vm.closeExport(); } });
-            var stopExpiry = $scope.$on('session:expired', function () { deniedManaged = true; vm.closeExport(); if (vm.campaign) { vm.reload(); } });
-            var stopLogout = $scope.$on('$unauthorized', function () { deniedManaged = true; vm.closeExport(); if (vm.campaign) { vm.reload(); } });
+            var stopExpiry = $scope.$on('session:expired', loseManagedAccess);
+            var stopLogout = $scope.$on('$unauthorized', loseManagedAccess);
             vm.start = function () {
                 vm.starting = true; vm.startError = '';
                 return service.getByShareCode($stateParams.campaignCode).then(function (response) {
                     if (destroyed) { return; }
-                    if (!$window.FlowerGarden2026.enabled(response.data)) { throw {data: {message: 'Chiến dịch này chưa có cánh đồng hoa Mân Côi.'}}; }
+                    if (!$window.FlowerGarden2026.fieldEnabled(response.data)) { throw {data: {message: 'Chiến dịch này chưa có cánh đồng hoa.'}}; }
                     vm.campaign = response.data;
+                    vm.isAdvent = $window.FlowerGarden2026.isAdvent(vm.campaign);
+                    if (vm.isAdvent) {
+                        vm.adventWeeks = $window.AdventCampaign2026.weeks;
+                        vm.adventItems = $window.AdventCampaign2026.sheetItems(vm.campaign);
+                    }
                     vm.reload();
                     return service.fieldClasses(vm.campaign.id).then(function (result) { if (!destroyed) { vm.classes = result.data; vm.classesLoaded = true; vm.classesError = ''; } }, function () {
                         if (!destroyed) { vm.classesError = 'Chưa tải được danh sách lớp.'; }
@@ -133,7 +268,7 @@
                 }).catch(function (error) { if (!destroyed) { vm.startError = errorMessage(error); } })
                     .finally(function () { if (!destroyed) { vm.starting = false; } });
             };
-            $scope.$on('$destroy', function () { destroyed = true; vm.closeExport(); ++generation; $timeout.cancel(timer); stopPermissions(); stopExportPermissions(); stopExpiry(); stopLogout(); vm.selected = null; vm.gardens = []; });
+            $scope.$on('$destroy', function () { destroyed = true; vm.closeExport(); vm.closeWeeklySheets(); ++generation; $timeout.cancel(timer); stopPermissions(); stopExportPermissions(); stopExpiry(); stopLogout(); vm.closeGarden(); vm.gardens = []; });
             vm.start();
         }]);
 
@@ -158,9 +293,9 @@
                     scope.$evalAsync(function () { scope.vm.loadMore(); });
                 }
             }, {root: element[0].closest('.campaign-field-page'), rootMargin: '300px'});
-            var stop = scope.$watch('vm.loading + ":" + vm.hasMore + ":" + vm.error + ":" + vm.exportDialog', function () {
+            var stop = scope.$watch('vm.loading + ":" + vm.hasMore + ":" + vm.error + ":" + vm.exportDialog + ":" + !!vm.weeklySheets', function () {
                 observer.unobserve(element[0]);
-                if (!scope.vm.loading && scope.vm.hasMore && !scope.vm.error && !scope.vm.exportDialog) { observer.observe(element[0]); }
+                if (!scope.vm.loading && scope.vm.hasMore && !scope.vm.error && !scope.vm.exportDialog && !scope.vm.weeklySheets) { observer.observe(element[0]); }
             });
             scope.$on('$destroy', function () { stop(); observer.disconnect(); });
         }};
@@ -170,9 +305,11 @@
             var previous = $window.document.activeElement;
             var timer = $timeout(function () { var button = element[0].querySelector('button'); if (button) { button.focus(); } }, 0, false);
             function key(event) {
-                if (event.key === 'Escape') { scope.$evalAsync(scope.vm.exportDialog ? scope.vm.closeExport : scope.vm.closeGarden); }
+                if (event.key === 'Escape') {
+                    scope.$evalAsync(scope.vm.weeklySheets ? scope.vm.closeWeeklySheets : scope.vm.exportDialog ? scope.vm.closeExport : scope.vm.closeGarden);
+                }
                 if (event.key === 'Tab') {
-                    var items = Array.prototype.filter.call(element[0].querySelectorAll('button:not([disabled]),input:not([disabled])'), function (item) { return item.getClientRects().length; });
+                    var items = Array.prototype.filter.call(element[0].querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex="0"]'), function (item) { return item.getClientRects().length; });
                     if (!items.length) { return; }
                     var first = items[0], last = items[items.length - 1], current = $window.document.activeElement;
                     if (event.shiftKey && (current === first || items.indexOf(current) < 0)) { event.preventDefault(); last.focus(); }

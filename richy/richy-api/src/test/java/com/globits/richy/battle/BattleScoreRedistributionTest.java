@@ -35,26 +35,26 @@ public class BattleScoreRedistributionTest {
         assertEquals(5, BattleScoreRedistribution.transferredPoints(changes));
     }
 
-    @Test public void stochasticRoundingKeepsSeventyPercentEvenForOneFreezeSlot() {
+    @Test public void stochasticRoundingKeepsFortyNinePercentEvenForOneFreezeSlot() {
         int total = 0;
-        for (int ticket = 0; ticket < 10; ticket++) {
+        for (int ticket = 0; ticket < 100; ticket++) {
             final int fixed = ticket;
             total += BattleScoreRedistribution.skillCount(1, new Random() {
                 @Override public int nextInt(int bound) { return fixed; }
             });
         }
-        assertEquals(7, total);
-        assertEquals(7, BattleScoreRedistribution.skillCount(10, new Random(1)));
+        assertEquals(49, total);
+        assertEquals(49, BattleScoreRedistribution.skillCount(100, new Random(1)));
     }
 
-    @Test public void eggsAreWeightedRelativeToFreezeAndHaveAnOrdinaryFallback() {
+    @Test public void eligibleRedistributionEggsHaveAnOrdinaryFallbackWhenIneligible() {
         int[] ticket = {0};
         GiftDropGame game = new GiftDropGame(10, new Random() {
             @Override public int nextInt(int bound) { return ticket[0]; }
         }, Arrays.asList("FREEZE", BattleScoreRedistribution.SKILL_TYPE));
         long now = System.currentTimeMillis();
         int[] weights = ReflectionTestUtils.invokeMethod(game, "weightsForEffects", false, false, 0, now);
-        assertEquals(weights[0] * 0.7D, weights[1], 2D);
+        assertEquals(weights[0], weights[1]);
         ticket[0] = weights[0];
         String eligible = game.snapshot("eligible").gifts.get(0).id;
         String tied = game.snapshot("tied").gifts.get(0).id;

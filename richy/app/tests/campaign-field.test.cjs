@@ -6,7 +6,7 @@ const nodeVm=require('node:vm');
 const source=fs.readFileSync(path.join(__dirname,'../campaign/controllers/CampaignFieldController.js'),'utf8');
 const campaign={id:5,shareCode:'c'.repeat(32),name:'Cùng Mẹ, em yêu mến Chúa',startDate:'2026-10-01',endDate:'2026-10-31',flowerItems:[{itemKey:'p',name:'Lần hạt'}]};
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function setup({enabled=true,role='student',credentials=false,field,fieldExport,exporter}={}){
+function setup({enabled=true,role='student',credentials=false,field,fieldExport,exporter,sheetPdf}={}){
     let registration;const watches=[];
     const events={},calls=[],timers=new Map();let nextTimer=0;
     const settings={campaignsEnabled:enabled,permissionsLoaded:true,isAdmin:role==='admin',isEducationManagerment:role==='education',isStudentManagerment:role==='manager'};
@@ -19,7 +19,7 @@ function setup({enabled=true,role='student',credentials=false,field,fieldExport,
     const redirects=[];
     nodeVm.runInNewContext(source,{angular:{module:()=>({controller:(name,r)=>registration=r,directive(){}})}});
     const Controller=registration[registration.length-1];
-    const vm=new Controller(scope,{go:(...args)=>redirects.push(args)},{campaignCode:campaign.shareCode},{FlowerGarden2026:require('../campaign/rosary2026/FlowerGarden2026.js'),GardenImageExport:exporter},timeout,settings,service,auth);
+    const vm=new Controller(scope,{go:(...args)=>redirects.push(args)},{campaignCode:campaign.shareCode},{FlowerGarden2026:require('../campaign/rosary2026/FlowerGarden2026.js'),GardenImageExport:exporter},timeout,settings,service,auth,sheetPdf);
     return{vm,calls,events,settings,redirects,service,setCredentials:v=>{credentials=v;},digest:()=>{watches.forEach(watch=>{const v=watch.fn();if(v!==watch.value){const old=watch.value;watch.value=v;watch.listener(v,old);}});},flush:()=>{const pending=[...timers.values()];timers.clear();pending.forEach(t=>t.fn());},timers};
 }
 test('anonymous viewers and logged-in students use the public endpoint, including empty gardens',async()=>{
@@ -56,14 +56,36 @@ test('field service keeps public reads separate from authenticated Management re
     let Service;const calls=[];
     nodeVm.runInNewContext(fs.readFileSync(path.join(__dirname,'../campaign/business/CampaignService.js'),'utf8'),{angular:{module:()=>({service:(name,r)=>Service=r[r.length-1]})}});
     const service=new Service({get:(url,config)=>calls.push({url,config})},{api:{baseUrl:'https://tnttphungkhoang.com/service/'}});
-    service.field(5,{size:6},false);service.field(5,{size:6},true);service.fieldClasses(5);service.fieldExport(5,{classId:12,size:12});
+    service.field(5,{size:6},false);service.field(5,{size:6},true);service.fieldClasses(5);service.fieldExport(5,{classId:12,size:12});service.fieldSheet(5,7,1);
     assert.equal(calls[0].url,'https://tnttphungkhoang.com/service/public/campaigns/5/field');assert.equal(calls[0].config.skipSessionAuth,true);
     assert.equal(calls[1].url,'https://tnttphungkhoang.com/service/api/campaigns/5/field');assert.equal(calls[1].config.skipSessionAuth,false);
     assert.equal(calls[2].config.skipSessionAuth,true);
     assert.equal(calls[3].url,'https://tnttphungkhoang.com/service/api/campaigns/5/field/export');assert.notEqual(calls[3].config.skipSessionAuth,true);assert.equal(calls[3].config.timeout,20000);
+    assert.equal(calls[4].url,'https://tnttphungkhoang.com/service/api/campaigns/5/field/participants/7/sheet');
+    assert.notEqual(calls[4].config.skipSessionAuth,true);assert.equal(calls[4].config.params.week,1);
+});
+test('switching gardens and losing permissions discard outstanding sheet responses', async () => {
+    const h = setup({role: 'manager', credentials: true});
+    await tick();
+    const resolve = [];
+    h.service.fieldSheet = () => new Promise(done => resolve.push(done));
+    const an = h.vm.openSheet(h.vm.gardens[0]);
+    const binh = h.vm.openSheet({id: 2});
+    const firstWeek = {week: 0, weekCount: 5, dates: ['2026-10-01'], checks: []};
+    resolve[0]({data: firstWeek});
+    await an;
+    assert.equal(h.vm.selected.id, 2);
+    assert.equal(h.vm.sheet.loading, true);
+    h.setCredentials(false);
+    h.digest();
+    resolve[1]({data: firstWeek});
+    await binh;
+    assert.equal(h.vm.sheet, null);
+    assert.equal(h.vm.openSheet({id: 2}), undefined);
+    assert.equal(resolve.length, 2);
 });
 function fakeExporter(){const images=[],downloads=[],files=[];return{images,downloads,files,create:async(c,g)=>{images.push(g.id);return new Blob(['PNG'+g.id]);},download:(...args)=>downloads.push(args),fileName:g=>g.id+'.png',safeName:x=>String(x),archive:()=>({add:async(path,blob)=>files.push(path),finish:()=>new Blob(['ZIP'])})};}
-test('only authenticated Admin can export, including after a role downgrade that keeps manager access',async()=>{
+test('only authenticated Admin can export garden images, including after a role downgrade that keeps manager access',async()=>{
     for(const role of ['student','education','manager','admin']){for(const credentials of [false,true]){const exporter=fakeExporter(),h=setup({role,credentials,exporter});await tick();assert.equal(h.vm.canExport(),role==='admin'&&credentials);await h.vm.exportImage({id:7});assert.equal(exporter.downloads.length,role==='admin'&&credentials?1:0);}}
     const h=setup({role:'admin',credentials:true,exporter:fakeExporter()});await tick();h.vm.openExport();h.settings.isAdmin=false;h.settings.isEducationManagerment=true;h.digest();assert.equal(h.vm.canSeeManagers(),true);assert.equal(h.vm.exportDialog,false);
 });
@@ -86,5 +108,30 @@ test('export failure and repeated cursor never download an incomplete ZIP',async
     for(const mode of ['error','cursor','empty']){const exporter=fakeExporter();let reads=0;
         const h=setup({role:'admin',credentials:true,exporter,fieldExport:async()=>{if(mode==='error')throw{status:500};return{data:{gardens:mode==='empty'?[]:[{id:++reads}],hasMore:mode==='cursor',nextCursor:'0:1'}};}});
         await tick();h.vm.openExport();await h.vm.exportClasses();assert.equal(exporter.downloads.length,0);assert.ok(h.vm.exportError);assert.equal(h.vm.exportBusy,false);
+    }
+});
+
+test('weekly PDF discards incomplete files, cancelled exports and downloads after logout', async () => {
+    for (const mode of ['mismatch', 'cancel', 'logout']) {
+        const exporter = fakeExporter();
+        let resolvePaper, closed = 0;
+        const sheetPdf = {create: async () => ({
+            append: () => new Promise(resolve => { resolvePaper = resolve; }),
+            save: async () => new Blob(['PDF']), close: () => { closed++; }
+        })};
+        const h = setup({role: 'manager', credentials: true, exporter, sheetPdf});
+        await tick();
+        h.vm.weeklySheets = {week: 0};
+        h.vm.adventWeeks = [{}]; h.vm.adventItems = campaign.flowerItems;
+        h.service.fieldSheets = async () => ({data: {week: 0, total: 2, dates: ['2026-11-29'], sheets: [{id: 1, checks: []}]}});
+        const pending = h.vm.exportWeeklyPdf();
+        await tick();
+        if (mode === 'cancel') { h.vm.cancelWeeklyPdf(); }
+        if (mode === 'logout') { h.events['session:expired'](); }
+        resolvePaper();
+        await pending;
+        assert.equal(exporter.downloads.length, 0);
+        assert.equal(closed, 1);
+        if (mode === 'mismatch') { assert.match(h.vm.weeklySheets.pdf.error, /vừa thay đổi/); }
     }
 });

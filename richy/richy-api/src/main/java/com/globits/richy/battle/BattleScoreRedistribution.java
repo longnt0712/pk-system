@@ -8,15 +8,19 @@ import java.util.Random;
 
 public final class BattleScoreRedistribution {
     public static final String SKILL_TYPE = "REDISTRIBUTE_SCORE";
-    private static final int FREEZE_RATE_TENTHS = 7;
-    public static final double FREEZE_RATE_RATIO = FREEZE_RATE_TENTHS / 10D;
+    private static final int FREEZE_RATE_PERCENT = 49;
+    public static final double FREEZE_RATE_RATIO = FREEZE_RATE_PERCENT / 100D;
 
     private BattleScoreRedistribution() {}
 
     public static int skillCount(int freezeCount, Random random) {
-        int tenths = freezeCount * FREEZE_RATE_TENTHS;
-        int remainder = tenths % 10;
-        return tenths / 10 + (remainder > 0 && random.nextInt(10) < remainder ? 1 : 0);
+        int hundredths = freezeCount * FREEZE_RATE_PERCENT;
+        int remainder = hundredths % 100;
+        return hundredths / 100 + (remainder > 0 && random.nextInt(100) < remainder ? 1 : 0);
+    }
+
+    public static int donationPoints(double score) {
+        return (int) Math.round(Math.max(0D, score) * 0.05D);
     }
 
     /** Scores are in leaderboard order. Deltas are whole points and sum to zero. */
@@ -34,7 +38,7 @@ public final class BattleScoreRedistribution {
         for (int i = 0; i < groupSize; i++) {
             Map.Entry<T, Double> donor = ranking.get(i);
             if (donor.getValue() <= highestRecipientScore) { continue; }
-            int points = (int) Math.round(Math.max(0D, donor.getValue()) * 0.05D);
+            int points = donationPoints(donor.getValue());
             if (points > 0) {
                 changes.put(donor.getKey(), -points);
                 pool += points;

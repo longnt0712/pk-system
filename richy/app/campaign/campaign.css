@@ -228,6 +228,7 @@ html.campaign-garden-open, body.campaign-garden-open { overflow:hidden!important
 .campaign-garden-picker-card p { font-size:14px; line-height:1.5; margin:12px 0; }
 .campaign-garden-large-flower { display:block; width:min(270px,80vw); height:auto; margin:12px auto; }
 .campaign-garden-large-flower path { cursor:pointer; touch-action:manipulation; }
+.campaign-garden-prayer-petal { stroke:#6b4385; stroke-width:2.5; stroke-dasharray:5 3; }
 .campaign-garden-large-flower path:focus-visible { stroke:#286BAF; stroke-width:3px; outline:none; }
 .campaign-garden-large-flower path[aria-disabled=true] { cursor:default; }
 .campaign-garden-palette { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; }
@@ -252,6 +253,7 @@ html.campaign-garden-open, body.campaign-garden-open { overflow:hidden!important
 .campaign-advent-tools { justify-content:space-between; margin-bottom:12px; }
 .campaign-advent-weeks .btn[aria-pressed="true"] { background:#5f4fa2; border-color:#5f4fa2; color:#fff; }
 .campaign-advent-paper { position:relative; container-type:inline-size; }
+campaign-advent-paper { display:block; }
 @media screen {
     .campaign-advent-sheet-scroll { overflow-x:auto; overflow-anchor:none; touch-action:pan-x pan-y; }
     .campaign-advent-sheet-scroll .campaign-advent-paper { width:var(--campaign-advent-sheet-width, 100%); }
