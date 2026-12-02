@@ -1,0 +1,131 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-cau-co-ban
+title: Thành phần câu và trật tự từ
+group: Cấu trúc câu & câu hỏi
+band: nen-tang
+order: 1
+level: Nền tảng
+status: can-duyet
+subtitle: Tìm chủ ngữ, động từ, tân ngữ và bổ ngữ trong câu tiếng Anh.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Chủ ngữ, động từ và tân ngữ
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Chủ ngữ, động từ và tân ngữ
+        items:
+          - formula: S + V · S + V + O
+            hint: Động từ nội động có thể không cần tân ngữ. Động từ ngoại động thường cần một tân ngữ.
+            en: '[[The baby]] {{slept}}. [[Our neighbour]] {{fixed}} the gate.'
+            vi: Em bé ngủ. Hàng xóm của chúng tôi sửa cổng.
+          - formula: S + V + O + cụm chỉ nơi chốn hoặc thời gian
+            hint: Tân ngữ thường đứng ngay sau động từ. Cụm thời gian có thể đứng đầu hoặc cuối câu.
+            en: We practise the piano in the music room on Fridays.
+            vi: Chúng tôi tập đàn ở phòng nhạc vào thứ Sáu.
+        teacher: >-
+          Dùng bốn thẻ chủ ngữ, động từ, tân ngữ và trạng ngữ. Để học sinh sắp xếp thành câu rồi đổi phần thời
+          gian.
+      - type: quiz
+        title: Tự kiểm tra · Chủ ngữ, động từ và tân ngữ
+        items:
+          - q: 'Xếp thành câu: repaired / Linh / the bike.'
+            answer:
+              - Linh repaired the bike.
+              - Linh repaired the bike
+          - q: Tân ngữ của câu “We read short stories after lunch” là gì?
+            answer: short stories
+  - title: Động từ nối và bổ ngữ
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Động từ nối và bổ ngữ
+        items:
+          - formula: S + be/become/seem + tính từ hoặc danh từ
+            hint: Bổ ngữ mô tả hoặc xác định chủ ngữ. Sau become có thể dùng danh từ chỉ vai trò mới.
+            en: The river became {{wider}} after the storm.
+            vi: Sau cơn bão, con sông trở nên rộng hơn.
+          - formula: S + V + O + bổ ngữ tân ngữ
+            hint: Sau find, keep hoặc make, bổ ngữ có thể nói tân ngữ ở trạng thái nào.
+            en: The curtains kept the room [[cool]].
+            vi: Rèm giữ cho căn phòng mát.
+      - type: quiz
+        title: Tự kiểm tra · Động từ nối và bổ ngữ
+        items:
+          - q: The hallway seems ___. (quiet / quietly)
+            answer: quiet
+          - q: The news made everyone ___. (happy / happily)
+            answer: happy
+  - title: Hai tân ngữ
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Hai tân ngữ
+        items:
+          - formula: S + give/send/show + người + vật
+            hint: Người nhận thường đứng trước vật được trao.
+            en: My aunt sent [[me]] {{a postcard}}.
+            vi: Dì gửi tôi một tấm bưu thiếp.
+          - formula: S + give/show + vật + to + người · buy/make + vật + for + người
+            hint: To đánh dấu người nhận, for thường đánh dấu người được hưởng lợi. Tùy động từ mà chọn giới từ.
+            en: I showed the design [[to]] Lan and made a copy [[for]] her.
+            vi: Tôi cho Lan xem thiết kế và làm một bản sao cho cô ấy.
+      - type: quiz
+        title: Tự kiểm tra · Hai tân ngữ
+        items:
+          - q: 'Viết từ còn thiếu: My teacher gave ___ some advice. (đại từ tân ngữ của I)'
+            answer: me
+          - q: She bought a notebook ___ her sister.
+            answer: for
+  - title: Chủ ngữ giả it và there
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Chủ ngữ giả it và there
+        items:
+          - formula: It + be + cụm chỉ giờ, khoảng cách hoặc thời tiết
+            hint: It làm chủ ngữ ngữ pháp khi câu không nói về một vật cụ thể.
+            en: '[[It]] was nearly midnight when we left.'
+            vi: Lúc chúng tôi rời đi đã gần nửa đêm.
+          - formula: There is + danh từ số ít · There are + danh từ số nhiều
+            hint: Dùng để giới thiệu sự tồn tại của người hoặc vật ở một nơi.
+            en: There [[are]] three doors in this room.
+            vi: Phòng này có ba cửa.
+      - type: quiz
+        title: Tự kiểm tra · Chủ ngữ giả it và there
+        items:
+          - q: ___ is raining heavily.
+            answer: It
+          - q: There ___ a bag on the chair. (be, hiện tại)
+            answer: is
+  - title: Hòa hợp chủ ngữ và động từ
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Hòa hợp chủ ngữ và động từ
+        items:
+          - formula: Danh từ trung tâm số ít + động từ số ít
+            hint: Cụm of đứng sau danh từ có thể gây nhiễu. Xác định danh từ trung tâm trước khi chia.
+            en: The box of books [[is]] on the desk.
+            vi: Hộp sách ở trên bàn.
+          - formula: Each/every + danh từ số ít → động từ số ít · a number of + N số nhiều → động từ số nhiều
+            hint: Phân biệt a number of (một số) với the number of (số lượng).
+            en: A number of guests [[are]] waiting. The number of seats {{is}} limited.
+            vi: Một số khách đang đợi. Số chỗ ngồi có hạn.
+      - type: quiz
+        title: Tự kiểm tra · Hòa hợp chủ ngữ và động từ
+        items:
+          - q: The key to these rooms ___ missing. (be, hiện tại)
+            answer: is
+          - q: Each of the players ___ a locker. (have)
+            answer: has
+keywords: subject verb object agreement sentence patterns word order there is there are

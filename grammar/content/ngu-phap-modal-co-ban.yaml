@@ -1,0 +1,117 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-modal-co-ban
+title: Động từ khuyết thiếu cơ bản
+group: Động từ khuyết thiếu
+band: nen-tang
+order: 1
+level: Nền tảng
+status: can-duyet
+subtitle: Khả năng, xin phép, lời khuyên, nghĩa vụ và yêu cầu lịch sự.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Khả năng với can, could và be able to
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Khả năng với can, could và be able to
+        items:
+          - formula: can/could + V · be able to + V
+            hint: >-
+              Dùng be able to khi cần dạng tương lai hoặc dạng hoàn thành. Could dùng được cho khả năng chung
+              trong quá khứ.
+            en: When I was six, I [[could swim]]. You’ll {{be able to}} join us next week.
+            vi: Lúc sáu tuổi tôi biết bơi. Tuần tới bạn sẽ có thể tham gia.
+          - formula: was/were able to hoặc managed to + V cho một lần thành công
+            hint: >-
+              Trong câu khẳng định về một việc cụ thể đã làm được, was able to/managed to thường rõ nghĩa hơn
+              could.
+            en: We [[managed to open]] the door after several tries.
+            vi: Chúng tôi mở được cửa sau vài lần thử.
+      - type: quiz
+        title: Tự kiểm tra · Khả năng với can, could và be able to
+        items:
+          - q: By next week, I’ll be ___ to play the piece. (viết một từ)
+            answer: able
+          - q: She managed ___ fix the printer.
+            answer: to
+  - title: Xin phép và nhờ vả
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Xin phép và nhờ vả
+        items:
+          - formula: Can/Could/May I + V? · Could/Would you + V?
+            hint: Could và would trong lời nhờ có thể tạo sắc thái lịch sự. May I trang trọng hơn can I.
+            en: '[[Could you send]] me the form, please?'
+            vi: Bạn gửi giúp tôi mẫu đơn được không?
+          - formula: allowed to + V · can/can’t + V
+            hint: Be allowed to dùng được với các thì mà can không có dạng tương ứng.
+            en: We [[were allowed to]] use the classroom yesterday.
+            vi: Hôm qua chúng tôi được phép dùng phòng học.
+      - type: quiz
+        title: Tự kiểm tra · Xin phép và nhờ vả
+        items:
+          - q: 'Xin phép bằng May: ___ I sit here?'
+            answer: May
+          - q: Children aren’t allowed ___ touch the pictures.
+            answer: to
+  - title: Nghĩa vụ, cấm và không bắt buộc
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Nghĩa vụ, cấm và không bắt buộc
+        items:
+          - formula: must/have to + V · mustn’t + V
+            hint: Must/have to nói điều cần làm. Mustn’t nghĩa là bị cấm.
+            en: Visitors [[must]] sign in and {{mustn’t}} go into that room alone.
+            vi: Khách phải đăng ký và không được vào căn phòng đó một mình.
+          - formula: don’t have to/needn’t + V
+            hint: Hai dạng này nói rằng không bắt buộc. Sau needn’t dùng nguyên mẫu không to.
+            en: You [[don’t have to]] print the form. You can show it on your phone.
+            vi: Bạn không cần in mẫu đơn. Có thể trình trên điện thoại.
+        teacher: >-
+          Để học sinh đặt biển hướng dẫn cho thư viện. Tách việc bị cấm, bắt buộc, không bắt buộc và lời
+          khuyên.
+      - type: quiz
+        title: Tự kiểm tra · Nghĩa vụ, cấm và không bắt buộc
+        items:
+          - q: 'Điền must hoặc mustn’t: You ___ park here. Look at the sign. It says “No parking”.'
+            answer:
+              - mustn’t
+              - mustn't
+              - must not
+          - q: 'Dùng mẫu have to ở phủ định: We ___ pay for the tickets. They’re free.'
+            answer:
+              - don’t have to
+              - don't have to
+              - do not have to
+  - title: Lời khuyên, đề nghị và kỳ vọng
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Lời khuyên, đề nghị và kỳ vọng
+        items:
+          - formula: should/ought to + V · had better + V
+            hint: Had better là lời khuyên mạnh cho tình huống cụ thể. Phủ định dùng had better not + V.
+            en: You’d [[better save]] a copy before you change it.
+            vi: Bạn nên lưu một bản sao trước khi sửa.
+          - formula: Shall we + V? · Would you like + N/to V?
+            hint: Shall we thường gợi ý cùng làm. Would you like dùng để mời hoặc đề nghị.
+            en: '[[Shall we start]] now? Would you like {{to sit}} here?'
+            vi: Ta bắt đầu nhé? Bạn muốn ngồi đây không?
+      - type: quiz
+        title: Tự kiểm tra · Lời khuyên, đề nghị và kỳ vọng
+        items:
+          - q: You should ___ a copy of the receipt. (keep)
+            answer: keep
+          - q: Would you like ___ join us for lunch?
+            answer: to
+keywords: modal verbs ability permission obligation advice

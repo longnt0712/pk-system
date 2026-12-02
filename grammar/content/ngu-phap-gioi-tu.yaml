@@ -1,0 +1,109 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-gioi-tu
+title: Giới từ chỉ thời gian, vị trí và chuyển động
+group: Giới từ & cụm động từ
+band: nen-tang
+order: 1
+level: Nền tảng
+status: can-duyet
+subtitle: Chọn giới từ dựa theo quan hệ giữa thời gian, vật và hướng di chuyển.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: At, on và in chỉ thời gian
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: At, on và in chỉ thời gian
+        items:
+          - formula: at + giờ · on + ngày · in + tháng/năm/mùa
+            hint: >-
+              Nhiều cụm có dạng cố định như at night, in the morning. Khi chỉ một sáng cụ thể, dùng on Monday
+              morning.
+            en: We meet [[at]] eight {{on}} Mondays [[in]] July.
+            vi: Chúng tôi gặp lúc tám giờ các thứ Hai trong tháng Bảy.
+          - formula: Ø trước next/last/every/this + thời gian
+            hint: Last Friday, next week và every month thường đứng trực tiếp, không có in/on/at.
+            en: I’ll send the file [[next week]].
+            vi: Tôi sẽ gửi tệp vào tuần tới.
+      - type: quiz
+        title: Tự kiểm tra · At, on và in chỉ thời gian
+        items:
+          - q: The event is ___ 15 June.
+            answer: 'on'
+          - q: 'Chọn cụm đúng: on last Friday / last Friday.'
+            answer: last Friday
+  - title: Giới từ chỉ vị trí
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Giới từ chỉ vị trí
+        items:
+          - formula: in + bên trong · on + trên bề mặt · at + điểm
+            hint: Cùng địa điểm có thể dùng in hoặc at tùy xem đó là không gian bên trong hay một điểm hẹn.
+            en: We’ll meet [[at the library]]. My books are {{in the library}}.
+            vi: Ta sẽ gặp tại thư viện. Sách của tôi nằm bên trong thư viện.
+          - formula: above/below · under/over · between/among
+            hint: Between chỉ các vị trí hoặc bên phân biệt được. Among chỉ ở giữa một nhóm hoặc đám đông.
+            en: The ladder is [[between]] the two windows.
+            vi: Cái thang nằm giữa hai cửa sổ.
+        teacher: >-
+          Dùng một chiếc hộp và một cây bút để diễn lại in, on, above, under, behind và between trước khi mở
+          đáp án.
+      - type: quiz
+        title: Tự kiểm tra · Giới từ chỉ vị trí
+        items:
+          - q: The clock is ___ the wall. (trên bề mặt)
+            answer: 'on'
+          - q: The key is ___ the chair. (ngay bên dưới)
+            answer: under
+  - title: Giới từ chỉ hướng và phương tiện
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Giới từ chỉ hướng và phương tiện
+        items:
+          - formula: to/from · into/out of · across/through · along
+            hint: Across là từ bên này sang bên kia bề mặt; through đi xuyên qua không gian hoặc lối mở.
+            en: We walked [[through]] the door and {{across}} the bridge.
+            vi: Chúng tôi đi qua cửa rồi băng qua cầu.
+          - formula: by + phương tiện nói chung · on foot · in/on + phương tiện cụ thể
+            hint: Dùng on the bus/train, nhưng in a car/taxi khi nói đang ở trong chiếc xe đó.
+            en: She came [[by train]] and walked here {{on foot}}.
+            vi: Cô ấy đi tàu rồi đi bộ đến đây.
+      - type: quiz
+        title: Tự kiểm tra · Giới từ chỉ hướng và phương tiện
+        items:
+          - q: The cat jumped ___ the box and disappeared inside. (into / on)
+            answer: into
+          - q: We went there ___ foot.
+            answer: 'on'
+  - title: Since, for, during, until, by và within
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Since, for, during, until, by và within
+        items:
+          - formula: since + mốc · for + độ dài · during + sự kiện hoặc khoảng thời gian
+            hint: During nói việc xảy ra trong thời gian nào. For nói việc kéo dài bao lâu.
+            en: I slept [[for]] an hour {{during}} the flight.
+            vi: Tôi ngủ một giờ trong chuyến bay.
+          - formula: until = tiếp diễn đến mốc · by = chậm nhất vào mốc · within = trong vòng
+            hint: Until phù hợp với trạng thái kéo dài. By phù hợp với hành động cần hoàn tất.
+            en: I’ll stay [[until]] Friday. Please send your reply {{by}} Friday.
+            vi: Tôi sẽ ở đến thứ Sáu. Vui lòng trả lời muộn nhất vào thứ Sáu.
+      - type: quiz
+        title: Tự kiểm tra · Since, for, during, until, by và within
+        items:
+          - q: She lived abroad ___ two years. (for / during)
+            answer: for
+          - q: Please send the form ___ 12 at the latest. (by / until)
+            answer: by
+keywords: prepositions time place movement

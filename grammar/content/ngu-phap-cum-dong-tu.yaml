@@ -1,0 +1,115 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-cum-dong-tu
+title: Giới từ đi kèm và cụm động từ
+group: Giới từ & cụm động từ
+band: trung-cap
+order: 2
+level: Trung cấp
+status: can-duyet
+subtitle: Học động từ, tính từ, danh từ kèm giới từ và cách đặt tân ngữ trong phrasal verbs.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Tính từ và danh từ kèm giới từ
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Tính từ và danh từ kèm giới từ
+        items:
+          - formula: afraid of · good at · interested in · responsible for
+            hint: Học tính từ cùng giới từ. Sau giới từ có thể đặt danh từ hay dạng V-ing.
+            en: Mai is [[responsible for]] booking the room.
+            vi: Mai phụ trách đặt phòng.
+          - formula: reason for · effect on · increase in · solution to
+            hint: Danh từ và động từ cùng họ có thể đi với giới từ khác nhau.
+            en: They found a [[solution to]] the problem.
+            vi: Họ tìm được giải pháp cho vấn đề.
+      - type: quiz
+        title: Tự kiểm tra · Tính từ và danh từ kèm giới từ
+        items:
+          - q: He’s interested ___ learning to code.
+            answer: in
+          - q: There was an increase ___ ticket prices. (increase + giới từ)
+            answer: in
+  - title: Động từ kèm giới từ
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Động từ kèm giới từ
+        items:
+          - formula: depend on · listen to · apologise for · agree with
+            hint: >-
+              Giới từ đi kèm tạo nghĩa cụ thể. Agree with a person, agree on a plan, agree to a proposal là
+              các mẫu khác nhau.
+            en: We [[agreed on]] a day. I [[apologised for]] being late.
+            vi: Chúng tôi thống nhất một ngày. Tôi xin lỗi vì đến muộn.
+          - formula: arrive at/in · reach + N · discuss + N
+            hint: >-
+              Reach và discuss nhận tân ngữ trực tiếp ở nghĩa thông dụng. Dùng arrive at với địa điểm nhỏ,
+              arrive in với thành phố hoặc nước.
+            en: We [[arrived at]] the station before noon and [[discussed the route]].
+            vi: Chúng tôi đến ga trước trưa và bàn về đường đi.
+      - type: quiz
+        title: Tự kiểm tra · Động từ kèm giới từ
+        items:
+          - q: It depends ___ the weather.
+            answer: 'on'
+          - q: Viết lại “We discussed about the plan” theo tiếng Anh chuẩn.
+            answer:
+              - We discussed the plan.
+              - We discussed the plan
+  - title: Phrasal verbs tách được và không tách được
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Phrasal verbs tách được và không tách được
+        items:
+          - formula: turn off the light / turn the light off · turn it off
+            hint: Với cụm tách được, tân ngữ đại từ đứng giữa động từ và tiểu từ.
+            en: Could you [[turn it off]]?
+            vi: Bạn tắt nó được không?
+          - formula: look after + O · run into + O · show up (không có O)
+            hint: Với cụm không tách được, tân ngữ đứng sau cả cụm. Một số cụm tự đủ nghĩa và không cần tân ngữ.
+            en: She [[looks after]] her neighbour’s dog. She always {{shows up}} early.
+            vi: Cô ấy chăm chó cho hàng xóm. Cô ấy luôn đến sớm.
+        teacher: >-
+          Thay the light bằng it trong turn off the light. Để học sinh đọc cả hai dạng đúng với danh từ và
+          dạng bắt buộc với đại từ.
+      - type: quiz
+        title: Tự kiểm tra · Phrasal verbs tách được và không tách được
+        items:
+          - q: Đổi “Pick up the pencil.” sang câu dùng it.
+            answer:
+              - Pick it up.
+              - Pick it up
+          - q: 'Đặt đại từ: Who will look after the children? → Who will look after ___?'
+            answer: them
+  - title: Phrasal verbs ba thành phần
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Phrasal verbs ba thành phần
+        items:
+          - formula: put up with · catch up with · run out of + O
+            hint: Với mỗi cụm, học cả nghĩa và vị trí của tân ngữ.
+            en: We’ve [[run out of]] paper.
+            vi: Chúng tôi hết giấy rồi.
+          - formula: look forward to + N/V-ing · get on with + người hoặc công việc
+            hint: To trong look forward to là giới từ. Sau to ở đây có thể dùng V-ing.
+            en: I look forward to [[meeting]] your class.
+            vi: Tôi mong được gặp lớp của bạn.
+      - type: quiz
+        title: Tự kiểm tra · Phrasal verbs ba thành phần
+        items:
+          - q: I can’t put up ___ the noise much longer.
+            answer: with
+          - q: We look forward to ___ from you. (hear)
+            answer: hearing
+keywords: phrasal verbs prepositional verbs

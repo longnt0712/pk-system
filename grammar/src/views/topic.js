@@ -1,4 +1,4 @@
-import { outline } from '../content.js';
+import { isSchoolTopic, outline, SCHOOL_COLLECTION } from '../content.js';
 import { renderBlock } from '../blocks.js';
 import { esc, inline, plain } from '../markup.js';
 import { topbar } from './layout.js';
@@ -68,7 +68,7 @@ export function renderTopic(topic) {
       ${hero(topic)}
       ${parts.map((entry) => part(entry, topic)).join('')}
       ${sources ? `<section class="block topic-sources"><h2>Nguồn đối chiếu</h2><ul>${sources}</ul></section>` : ''}
-      <footer class="topic-end"><a class="btn" href="#/">← Các chuyên đề khác</a></footer>
+      <footer class="topic-end"><a class="btn" href="#/${isSchoolTopic(topic) ? SCHOOL_COLLECTION : ''}">← Các chuyên đề khác</a></footer>
     </main>
   </div>`;
 }

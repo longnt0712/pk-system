@@ -26,6 +26,8 @@
 .home-lead { color: var(--sub); font-size: 18px; max-width: 620px; }
 .home-hero .btn { margin-top: 22px; }
 .empty { color: var(--sub); padding: 24px 0; }
+.home-collections { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.home-collections a[aria-current="page"] { border-color: var(--or); background: var(--or); color: #0f1226; }
 .home-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 18px; }
 .home-filters label { display: grid; gap: 6px; color: var(--sub); font-weight: 650; }
 .home-filters label:first-child { flex: 1 1 320px; }

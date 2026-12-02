@@ -1,0 +1,111 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-menh-de-quan-he
+title: Mệnh đề quan hệ
+group: Mệnh đề quan hệ
+band: trung-cap
+order: 1
+level: Trung cấp
+status: can-duyet
+subtitle: Xác định danh từ, bổ sung thông tin và chọn đại từ quan hệ hoặc dạng rút gọn.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Who, which, that và whose
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Who, which, that và whose
+        items:
+          - formula: who/that chỉ người · which/that chỉ vật trong mệnh đề xác định
+            hint: Đại từ có thể làm chủ ngữ hoặc tân ngữ. Nếu là chủ ngữ, không lược bỏ.
+            en: The boy [[who lives next door]] is my classmate.
+            vi: Cậu bé sống cạnh nhà là bạn cùng lớp của tôi.
+          - formula: whose + N · whom làm tân ngữ trong văn phong trang trọng
+            hint: Whose nói sở hữu. Whom có thể dùng nhất là sau giới từ đứng đầu mệnh đề.
+            en: I met a girl [[whose sister]] is in your class.
+            vi: Tôi gặp một bạn có chị học lớp bạn.
+      - type: quiz
+        title: Tự kiểm tra · Who, which, that và whose
+        items:
+          - q: 'Dùng who hoặc which: The girl ___ won the game is my cousin.'
+            answer: who
+          - q: The man ___ bike was lost called the police. (whose / who)
+            answer: whose
+  - title: Xác định và không xác định
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Xác định và không xác định
+        items:
+          - formula: N + mệnh đề không dấu phẩy để nhận diện đối tượng
+            hint: Có thể lược đại từ quan hệ khi nó làm tân ngữ trong mệnh đề xác định.
+            en: The bag [[you gave me]] is on my desk.
+            vi: Chiếc túi bạn tặng tôi ở trên bàn.
+          - formula: N đã xác định, who/which/whose … , mệnh đề tiếp theo
+            hint: Dấu phẩy tách thông tin bổ sung. Không dùng that hoặc lược đại từ trong mẫu không xác định này.
+            en: My bike, [[which I bought last year]], is already broken.
+            vi: Xe đạp của tôi, mua năm ngoái, đã hỏng.
+        teacher: >-
+          Viết hai câu giống nhau chỉ khác dấu phẩy. Cho học sinh chỉ ra khi nào người nghe cần mệnh đề để
+          biết đang nói tới ai.
+      - type: quiz
+        title: Tự kiểm tra · Xác định và không xác định
+        items:
+          - q: 'Dùng that hoặc who: The book ___ you left here is mine.'
+            answer: that
+          - q: My brother, ___ lives in Huế, is coming home on Friday.
+            answer: who
+  - title: Where, when, why và giới từ
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Where, when, why và giới từ
+        items:
+          - formula: where ≈ in/at which · when ≈ on/in which · why với reason
+            hint: Chọn theo vai trò chỉ địa điểm, thời gian hoặc lý do của phần thiếu.
+            en: This is the park [[where we met]].
+            vi: Đây là công viên nơi chúng tôi gặp nhau.
+          - formula: giới từ + whom/which · who/which/that … + giới từ cuối câu
+            hint: >-
+              Đưa giới từ lên đầu thường trang trọng hơn. Sau giới từ đứng đầu dùng whom hoặc which tùy đối
+              tượng.
+            en: She’s the friend [[I told you about]].
+            vi: Cô ấy là người bạn tôi đã kể với bạn.
+      - type: quiz
+        title: Tự kiểm tra · Where, when, why và giới từ
+        items:
+          - q: The day ___ we met was my birthday. (chỉ thời gian)
+            answer: when
+          - q: 'Điền whom hoặc which: the person to ___ I spoke.'
+            answer: whom
+  - title: Which chỉ cả câu và mệnh đề rút gọn
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Which chỉ cả câu và mệnh đề rút gọn
+        items:
+          - formula: mệnh đề, which + V
+            hint: Which đứng sau dấu phẩy có thể nói về cả sự việc trước đó.
+            en: Our train was late, [[which made us miss lunch]].
+            vi: Tàu của chúng tôi bị trễ, khiến chúng tôi lỡ bữa trưa.
+          - formula: N + V-ing/V3 · the first/last/only + N + to V
+            hint: >-
+              Phân từ hiện tại thường mang nghĩa chủ động. V3 thường mang nghĩa bị động. To V thường dùng sau
+              từ chỉ thứ tự.
+            en: The girl [[wearing a red hat]] was the first student {{to arrive}}.
+            vi: Bạn nữ đội mũ đỏ là học sinh đến đầu tiên.
+      - type: quiz
+        title: Tự kiểm tra · Which chỉ cả câu và mệnh đề rút gọn
+        items:
+          - q: We won the game, ___ made everyone happy.
+            answer: which
+          - q: 'Rút gọn “the books that were written by my uncle”: the books ___ by my uncle.'
+            answer: written
+keywords: relative clauses defining non defining relative pronouns

@@ -1,0 +1,137 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-danh-dong-tu
+title: Danh động từ và dạng theo sau động từ
+group: Động từ nguyên mẫu & V-ing
+band: trung-cap
+order: 1
+level: Trung cấp
+status: can-duyet
+subtitle: Phân biệt V-ing, to V, động từ nguyên mẫu và các cặp đổi nghĩa.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Danh động từ làm chủ ngữ, tân ngữ và sau giới từ
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Danh động từ làm chủ ngữ, tân ngữ và sau giới từ
+        items:
+          - formula: V-ing làm chủ ngữ · enjoy/avoid/finish + V-ing
+            hint: Nếu toàn bộ hoạt động làm chủ ngữ, động từ chia số ít trong cách dùng thông thường.
+            en: '[[Reading aloud]] helps me remember new words.'
+            vi: Đọc thành tiếng giúp tôi nhớ từ mới.
+          - formula: giới từ + V-ing · be used to/look forward to + V-ing
+            hint: To có thể là giới từ. Khi đó, động từ sau nó ở dạng V-ing.
+            en: Thanks for [[helping]] us move the tables.
+            vi: Cảm ơn bạn đã giúp chúng tôi chuyển bàn.
+      - type: quiz
+        title: Tự kiểm tra · Danh động từ làm chủ ngữ, tân ngữ và sau giới từ
+        items:
+          - q: 'Dùng danh động từ: I avoid ___ on busy roads. (cycle)'
+            answer: cycling
+          - q: She left without ___ goodbye. (say)
+            answer: saying
+  - title: Động từ + to V, người + to V và nguyên mẫu
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Động từ + to V, người + to V và nguyên mẫu
+        items:
+          - formula: decide/hope/manage + to V · ask/tell/want + O + to V
+            hint: >-
+              Nhóm thứ nhất để chủ ngữ làm việc tiếp theo. Nhóm thứ hai nêu người thực hiện hành động trong
+              tân ngữ.
+            en: I decided [[to stay]]. The coach asked me {{to wait}}.
+            vi: Tôi quyết định ở lại. Huấn luyện viên bảo tôi đợi.
+          - formula: make/let + O + V · help + O + (to) V
+            hint: >-
+              Trong câu chủ động, make và let đi với nguyên mẫu không to. Với help, nhiều trường hợp dùng được
+              cả hai.
+            en: The teacher let us [[choose]] our own topic.
+            vi: Giáo viên cho chúng tôi tự chọn chủ đề.
+      - type: quiz
+        title: Tự kiểm tra · Động từ + to V, người + to V và nguyên mẫu
+        items:
+          - q: They want us ___ early. (arrive)
+            answer: to arrive
+          - q: The film made us ___. (laugh)
+            answer: laugh
+  - title: Đổi nghĩa với stop, remember và forget
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Đổi nghĩa với stop, remember và forget
+        items:
+          - formula: stop + V-ing = ngừng việc · stop + to V = dừng lại để làm việc khác
+            hint: Nhìn xem người nói ngừng chính hoạt động nào. To V ở mẫu sau chỉ mục đích.
+            en: We stopped [[talking]]. On our way home, we stopped {{to listen}} to a song.
+            vi: Chúng tôi ngừng nói chuyện. Trên đường về, chúng tôi dừng lại để nghe một bài hát.
+          - formula: remember/forget + to V cho việc cần làm · remember/forget + V-ing cho ký ức
+            hint: Dạng V-ing thường nhìn lại một trải nghiệm đã xảy ra. To V hướng tới nhiệm vụ phải thực hiện.
+            en: I remember [[locking]] the door. Remember {{to bring}} the key tomorrow.
+            vi: Tôi nhớ đã khóa cửa. Ngày mai nhớ mang chìa khóa nhé.
+        teacher: >-
+          Để lớp đóng vai hai tình huống: dừng xe để gọi điện và bỏ hẳn thói quen gọi điện. Yêu cầu nói câu
+          với stop đúng nghĩa.
+      - type: quiz
+        title: Tự kiểm tra · Đổi nghĩa với stop, remember và forget
+        items:
+          - q: 'Điền dạng đúng: We were walking home and stopped ___ some water. (drink)'
+            answer: to drink
+          - q: Don’t forget ___ the form before Friday. (send)
+            answer: to send
+  - title: Đổi nghĩa với try, regret, go on và mean
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Đổi nghĩa với try, regret, go on và mean
+        items:
+          - formula: try + to V = cố gắng · try + V-ing = thử biện pháp
+            hint: Câu với try + V-ing thường nêu cách thử để xem có tác dụng không.
+            en: The TV is too quiet. Try [[turning]] it up.
+            vi: Tiếng tivi nhỏ quá. Thử bật to lên xem.
+          - formula: regret + V-ing = hối tiếc việc đã làm · regret + to V = tiếc khi phải thông báo
+            hint: >-
+              Go on + V-ing nói tiếp tục việc cũ, go on + to V nói chuyển sang việc kế tiếp. Mean to V là định
+              làm; mean V-ing là kéo theo.
+            en: She went on [[reading]] the book. Then she went on {{to write}} about it.
+            vi: Cô ấy tiếp tục đọc cuốn sách. Rồi cô ấy chuyển sang viết về nó.
+      - type: quiz
+        title: Tự kiểm tra · Đổi nghĩa với try, regret, go on và mean
+        items:
+          - q: 'Dùng V-ing: Try ___ the door with this key. (open)'
+            answer: opening
+          - q: 'Dùng V-ing: They went on ___ after I left. (talk, tiếp tục nói)'
+            answer: talking
+  - title: Cụm nguyên mẫu chỉ mục đích và từ hỏi
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Cụm nguyên mẫu chỉ mục đích và từ hỏi
+        items:
+          - formula: to V/in order to + V · wh-word + to V
+            hint: Dùng to V nêu mục đích. What/how/where + to V cô đọng nội dung một câu hỏi.
+            en: I watched the video [[to learn]] how {{to make}} a paper boat.
+            vi: Tôi xem video để học cách làm một chiếc thuyền giấy.
+          - formula: to be + V3 · to have + V3 · having + V3
+            hint: >-
+              Infinitive thụ động nói đối tượng được tác động. Dạng hoàn thành đặt hành động trước một mốc
+              thích hợp.
+            en: The forms need [[to be updated]]. She claims {{to have sent}} them.
+            vi: Mẫu đơn cần được cập nhật. Cô ấy nói đã gửi chúng.
+      - type: quiz
+        title: Tự kiểm tra · Cụm nguyên mẫu chỉ mục đích và từ hỏi
+        items:
+          - q: She asked me how ___ this map. (read)
+            answer: to read
+          - q: I hope to be ___ to the party. (invite)
+            answer: invited
+keywords: gerund infinitive verb patterns

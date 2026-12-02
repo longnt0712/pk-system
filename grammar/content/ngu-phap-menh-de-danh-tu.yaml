@@ -1,0 +1,109 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-menh-de-danh-tu
+title: Mệnh đề danh từ và mệnh đề phân từ
+group: Mệnh đề & liên từ
+band: trung-cap
+order: 1
+level: Trung cấp
+status: can-duyet
+subtitle: Dùng một mệnh đề làm chủ ngữ, tân ngữ hoặc bổ sung bối cảnh.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Mệnh đề that và mệnh đề wh-
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Mệnh đề that và mệnh đề wh-
+        items:
+          - formula: that + S + V làm tân ngữ, chủ ngữ hoặc bổ ngữ
+            hint: >-
+              Sau think, say, hope, có thể lược that trong nhiều ngữ cảnh. Giữ that đầu câu khi cả mệnh đề làm
+              chủ ngữ.
+            en: I hope [[that you can come]].
+            vi: Tôi hy vọng bạn có thể đến.
+          - formula: what/how/where + S + V trong mệnh đề danh từ
+            hint: What có thể mang nghĩa “điều mà”. Dùng trật tự câu kể bên trong mệnh đề.
+            en: I didn’t hear [[what she said]].
+            vi: Tôi không nghe được điều cô ấy nói.
+      - type: quiz
+        title: Tự kiểm tra · Mệnh đề that và mệnh đề wh-
+        items:
+          - q: 'Dùng that: We know ___ the shop is open.'
+            answer: that
+          - q: 'Dùng is hoặc does: We don’t know where his house ___.'
+            answer: is
+  - title: Whether, if và chủ ngữ giả it
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Whether, if và chủ ngữ giả it
+        items:
+          - formula: whether/if + S + V trong câu hỏi Yes/No gián tiếp
+            hint: Dùng whether trước to V và sau giới từ. Dùng if hoặc whether sau nhiều động từ như ask/wonder.
+            en: I’m not sure [[whether to wait]] or go home.
+            vi: Tôi chưa biết nên đợi hay về nhà.
+          - formula: It + be + adj + that-clause · It + be + adj + for + O + to V
+            hint: It đứng đầu để đưa mệnh đề dài về cuối câu, giúp câu dễ đọc.
+            en: '[[It is important for us to leave]] before dark.'
+            vi: Điều quan trọng là chúng ta rời đi trước khi trời tối.
+      - type: quiz
+        title: Tự kiểm tra · Whether, if và chủ ngữ giả it
+        items:
+          - q: 'Chọn if hoặc whether: It depends on ___ the shop is still open.'
+            answer: whether
+          - q: 'Điền chủ ngữ giả: ___ is nice to see you again.'
+            answer: It
+  - title: Mệnh đề phân từ chủ động và bị động
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Mệnh đề phân từ chủ động và bị động
+        items:
+          - formula: V-ing …, S + V · V3 …, S + V
+            hint: >-
+              V-ing thường có nghĩa chủ động. V3 thường có nghĩa bị động. Chủ thể ngầm phải trùng với chủ ngữ
+              mệnh đề chính.
+            en: '[[Standing by the door]], Mai waved at me.'
+            vi: Đứng bên cửa, Mai vẫy tay chào tôi.
+          - formula: Having + V3 …, S + V · Having been + V3 …, S + V
+            hint: Dùng dạng hoàn thành khi muốn nói hành động diễn ra trước hành động chính.
+            en: '[[Having finished her homework]], Lan went out to play.'
+            vi: Sau khi làm xong bài về nhà, Lan ra ngoài chơi.
+        teacher: Cho lớp tìm ai đang đứng ở cửa trong câu rút gọn. Sau đó đưa một câu có chủ thể sai để học sinh sửa.
+      - type: quiz
+        title: Tự kiểm tra · Mệnh đề phân từ chủ động và bị động
+        items:
+          - q: ___ in a bag, the bread stayed warm. (keep, dạng V3)
+            answer: Kept
+          - q: ___ the book, I gave it to my sister. (finish, dùng having + V3)
+            answer: Having finished
+  - title: Rút gọn với liên từ và kiểm tra chủ thể
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Rút gọn với liên từ và kiểm tra chủ thể
+        items:
+          - formula: after/before/while + V-ing, S + V
+            hint: Rút gọn khi người thực hiện ở hai vế trùng nhau và quan hệ thời gian rõ.
+            en: '[[After washing the cups]], I put them away.'
+            vi: Sau khi rửa cốc, tôi cất chúng đi.
+          - formula: when/if + V3 hoặc tính từ · mệnh đề đầy đủ nếu chủ thể khác
+            hint: Nêu hẳn chủ thể của mệnh đề phụ khi người làm không phải chủ ngữ chính.
+            en: '[[When asked about his name]], the boy stayed quiet.'
+            vi: Khi được hỏi tên, cậu bé im lặng.
+      - type: quiz
+        title: Tự kiểm tra · Rút gọn với liên từ và kiểm tra chủ thể
+        items:
+          - q: Before ___ the house, check that the lights are off. (leave)
+            answer: leaving
+          - q: If ___, this glass can break. (drop, dạng V3)
+            answer: dropped
+keywords: noun clauses participle clauses reduced clauses

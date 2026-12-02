@@ -1,0 +1,84 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-sai-khien
+title: Cấu trúc sai khiến, get-passive và need
+group: Câu bị động
+band: trung-cap
+order: 2
+level: Trung cấp
+status: can-duyet
+subtitle: Nói rõ ai làm việc, ai nhờ làm và sự khác biệt giữa sửa đồ với mang đồ đi sửa.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Sai khiến chủ động
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Sai khiến chủ động
+        items:
+          - formula: have + người + V · get + người + to V
+            hint: Have thường nói sắp xếp yêu cầu. Get có thể nói nhờ hoặc thuyết phục ai thực hiện.
+            en: We [[had Dad check]] the TV. I {{got him to look}} at the lights too.
+            vi: Chúng tôi nhờ bố kiểm tra tivi. Tôi nhờ bố xem cả đèn nữa.
+          - formula: make/let + O + V · be made + to V
+            hint: Thêm to trong dạng bị động của make. Let thường dùng dạng be allowed to khi cần bị động.
+            en: The coach made us [[run]] again. We were made {{to repeat}} the exercise.
+            vi: Huấn luyện viên bắt chúng tôi chạy lại. Chúng tôi bị yêu cầu lặp lại bài tập.
+      - type: quiz
+        title: Tự kiểm tra · Sai khiến chủ động
+        items:
+          - q: I had my brother ___ another copy. (print)
+            answer: print
+          - q: The players were made ___ wait outside. (to / Ø)
+            answer: to
+  - title: Sai khiến bị động
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Sai khiến bị động
+        items:
+          - formula: have/get + vật + V3/ed
+            hint: >-
+              Chủ ngữ thường sắp xếp để người khác làm với vật đó. Có thể dùng mẫu này với một sự cố ngoài ý
+              muốn, tùy ngữ cảnh.
+            en: I [[had my screen replaced]] yesterday.
+            vi: Hôm qua tôi đem màn hình đi thay.
+          - formula: S + V + O · S + have + O + V3
+            hint: Chọn theo việc chủ ngữ tự làm hay sắp xếp cho người khác làm.
+            en: I [[repaired]] my old bike, but I {{had my car washed}}.
+            vi: Tôi tự sửa xe đạp cũ, còn ô tô tôi đem đi rửa.
+      - type: quiz
+        title: Tự kiểm tra · Sai khiến bị động
+        items:
+          - q: We’re getting the sign ___ today. (paint)
+            answer: painted
+          - q: 'Chủ ngữ nhờ người khác làm tóc: She had her hair ___. (cut)'
+            answer: cut
+  - title: Get-passive và need + V-ing
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Get-passive và need + V-ing
+        items:
+          - formula: get + V3 · be + V3
+            hint: Get-passive thường gặp trong hội thoại, nhất là sự kiện tác động tới người/vật.
+            en: My bag [[got damaged]] on the journey.
+            vi: Túi của tôi bị hỏng trong chuyến đi.
+          - formula: vật + needs + V-ing/to be + V3
+            hint: Hai cách có thể diễn đạt đồ vật cần được làm gì. Khi người cần thực hiện việc, dùng need + to V.
+            en: This jacket [[needs washing]]. It {{needs to be washed}} before Friday.
+            vi: Áo khoác này cần giặt. Áo cần được giặt trước thứ Sáu.
+      - type: quiz
+        title: Tự kiểm tra · Get-passive và need + V-ing
+        items:
+          - q: Two windows got ___ during the storm. (break)
+            answer: broken
+          - q: 'Dùng V-ing: This door needs ___. (paint)'
+            answer: painting
+keywords: causative have get causatives

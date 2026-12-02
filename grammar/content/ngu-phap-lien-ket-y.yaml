@@ -1,0 +1,119 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-lien-ket-y
+title: Liên kết câu, lược bỏ và thay thế
+group: Nhấn mạnh & liên kết văn bản
+band: nang-cao
+order: 3
+level: Nâng cao
+status: can-duyet
+subtitle: Viết đoạn mạch lạc, bỏ phần lặp và giữ người được nói tới rõ ràng.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/c1
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Đại từ quy chiếu và lược bỏ danh từ
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Đại từ quy chiếu và lược bỏ danh từ
+        items:
+          - formula: it/they/this/that + thông tin đã nêu · one/ones thay N đếm được
+            hint: Nếu khó biết đại từ nói về ai hay vật nào, lặp lại danh từ phù hợp.
+            en: I found two blue cups. Would you like this [[one]]?
+            vi: Tôi tìm được hai cái cốc xanh. Bạn muốn cái này không?
+          - formula: those + cụm bổ nghĩa · the first/the second để chỉ thứ tự
+            hint: >-
+              Dùng those khi chỉ một nhóm xác định qua phần sau. Có thể nói the first hoặc the second khi thứ
+              tự hai đối tượng đã rõ.
+            en: Two boys came in. [[Those wearing blue]] sat by the door.
+            vi: Hai cậu bé bước vào. Các bạn mặc đồ xanh ngồi bên cửa.
+        teacher: >-
+          Cho lớp đọc hai câu có it mà hai vật đều có thể được nhắc tới. Yêu cầu sửa một câu bằng cách lặp
+          đúng danh từ.
+      - type: quiz
+        title: Tự kiểm tra · Đại từ quy chiếu và lược bỏ danh từ
+        items:
+          - q: 'Viết danh từ được thay: “I lost my key. I can’t find it.” Từ it thay cho từ nào?'
+            answer:
+              - key
+              - my key
+          - q: 'Điền one hoặc ones: I like the white shoes, but she likes the black ___.'
+            answer: ones
+  - title: Lược bỏ với trợ động từ, so và neither
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Lược bỏ với trợ động từ, so và neither
+        items:
+          - formula: So + trợ động từ + S · Neither/Nor + trợ động từ + S
+            hint: >-
+              Dùng so để đồng ý với câu khẳng định và neither/nor với câu phủ định. Chọn đúng trợ động từ theo
+              câu gốc.
+            en: “I can swim.” “[[So can I]].” “I don’t like tea.” “{{Neither do I}}.”
+            vi: “Tớ biết bơi.” “Tớ cũng vậy.” “Tớ không thích trà.” “Tớ cũng không.”
+          - formula: so/not thay cả mệnh đề · do so thay cụm động từ
+            hint: >-
+              I think so thay nội dung khẳng định. I hope not thay nội dung phủ định. Do so thường dùng khi
+              hành động đã rõ.
+            en: “Is the shop open?” “I [[think so]].”
+            vi: “Cửa hàng mở chưa?” “Tôi nghĩ là rồi.”
+      - type: quiz
+        title: Tự kiểm tra · Lược bỏ với trợ động từ, so và neither
+        items:
+          - q: “I’ve finished.” “So ___ I.”
+            answer: have
+          - q: “Will it rain?” “I hope ___.” (nghĩa mong rằng không)
+            answer: not
+  - title: Từ nối giữa các câu
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Từ nối giữa các câu
+        items:
+          - formula: however · therefore · for example · in addition
+            hint: >-
+              Chọn theo quan hệ ý nghĩa. Dùng dấu chấm hoặc chấm phẩy để tách hai mệnh đề độc lập trước
+              however/therefore.
+            en: The bus was full. [[However]], a second bus came soon.
+            vi: Xe buýt đã đầy. Tuy nhiên, xe thứ hai đến ngay sau đó.
+          - formula: first/then/finally · for example · on the other hand
+            hint: Dùng từ nối để người đọc theo được thứ tự, ví dụ hoặc điểm đối lập.
+            en: First, add the milk. [[Then]], mix it with the eggs.
+            vi: Đầu tiên thêm sữa. Sau đó trộn với trứng.
+      - type: quiz
+        title: Tự kiểm tra · Từ nối giữa các câu
+        items:
+          - q: 'Dùng However hoặc Therefore: We missed the last bus. ___, we walked home.'
+            answer: Therefore
+          - q: 'Dùng Finally hoặc For example: I play several sports. ___, I play tennis.'
+            answer: For example
+  - title: Cấu trúc song song và văn phong thận trọng
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Cấu trúc song song và văn phong thận trọng
+        items:
+          - formula: cùng dạng từ hoặc cụm từ trong danh sách
+            hint: >-
+              Khi nối các mục cùng chức năng, dùng mẫu nhất quán. Đọc thành tiếng để phát hiện mục lệch cấu
+              trúc.
+            en: Our class enjoys [[reading]], [[drawing]] and [[playing]] games.
+            vi: Lớp chúng tôi thích đọc, vẽ và chơi trò chơi.
+          - formula: may/might · tends to · seems to
+            hint: Dùng để giới hạn mức chắc chắn của nhận định. Chọn theo bằng chứng hiện có.
+            en: This plan [[may]] save us time.
+            vi: Kế hoạch này có thể giúp chúng ta tiết kiệm thời gian.
+      - type: quiz
+        title: Tự kiểm tra · Cấu trúc song song và văn phong thận trọng
+        items:
+          - q: 'Giữ dạng V-ing: I like cooking, reading and ___ to music. (listen)'
+            answer: listening
+          - q: 'Dùng seems: The new rule ___ to help some students.'
+            answer: seems
+keywords: cohesion ellipsis substitution parallelism linking words

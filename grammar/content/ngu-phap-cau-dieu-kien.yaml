@@ -1,0 +1,163 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-cau-dieu-kien
+title: Câu điều kiện từ loại 0 đến hỗn hợp
+group: Câu điều kiện
+band: trung-cap
+order: 1
+level: Trung cấp
+status: can-duyet
+subtitle: Chọn mẫu câu dựa vào khả năng xảy ra và thời điểm của điều kiện, kết quả.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Điều kiện loại 0
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Điều kiện loại 0
+        items:
+          - formula: If/When + hiện tại đơn, hiện tại đơn
+            hint: Dùng cho quy luật hoặc kết quả thường xảy ra mỗi khi điều kiện đúng.
+            en: If you [[put]] ice in the sun, it {{turns into}} water.
+            vi: Nếu để đá ngoài nắng thì nó tan thành nước.
+          - formula: If + hiện tại đơn, mệnh lệnh
+            hint: Có thể dùng mệnh lệnh ở vế kết quả khi đưa hướng dẫn hoặc lời dặn.
+            en: If the door is locked, [[call]] me.
+            vi: Nếu cửa khóa thì gọi cho tôi.
+      - type: quiz
+        title: Tự kiểm tra · Điều kiện loại 0
+        items:
+          - q: If I drink coffee late, I ___ badly. (sleep, nói thói quen)
+            answer: sleep
+          - q: If the room is too hot, ___ the window. (open, mệnh lệnh)
+            answer: open
+  - title: Điều kiện loại 1
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Điều kiện loại 1
+        items:
+          - formula: If + hiện tại đơn, will + V
+            hint: Diễn đạt điều kiện thực tế có thể xảy ra và một kết quả tương lai.
+            en: If it [[rains]], we {{will stay}} home.
+            vi: Nếu trời mưa, chúng ta sẽ ở nhà.
+          - formula: If + hiện tại đơn, can/may/should + V
+            hint: Không nhất thiết vế kết quả dùng will. Chọn động từ khuyết thiếu theo ý định.
+            en: If you finish early, you [[can]] play outside.
+            vi: Nếu làm xong sớm, con có thể chơi bên ngoài.
+      - type: quiz
+        title: Tự kiểm tra · Điều kiện loại 1
+        items:
+          - q: If she ___ early, we’ll have lunch together. (come)
+            answer: comes
+          - q: 'Dùng should: If you feel sick, you ___ tell an adult.'
+            answer: should
+  - title: Điều kiện loại 2
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Điều kiện loại 2
+        items:
+          - formula: If + quá khứ đơn, would + V
+            hint: >-
+              Dạng quá khứ ở đây biểu thị sự giả định ở hiện tại hoặc tương lai. Nó có thể nói điều khó xảy
+              ra.
+            en: If I [[had]] more time, I {{would read}} to my son every night.
+            vi: Nếu có thêm thời gian, tối nào tôi cũng đọc sách cho con trai.
+          - formula: If I were you, I would + V
+            hint: >-
+              Were là dạng quen thuộc trong mẫu lời khuyên. Trong lời nói có thể gặp was ở một số mẫu giả định
+              khác.
+            en: If I [[were]] you, I would take a break.
+            vi: Nếu là bạn, tôi sẽ nghỉ một lát.
+      - type: quiz
+        title: Tự kiểm tra · Điều kiện loại 2
+        items:
+          - q: If we ___ closer, we would walk to school. (live)
+            answer: lived
+          - q: If I were you, I ___ ask your teacher. (dùng would)
+            answer:
+              - would
+              - '''d'
+  - title: Điều kiện loại 3
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Điều kiện loại 3
+        items:
+          - formula: If + had + V3, would have + V3
+            hint: Tưởng tượng một kết quả khác cho một việc đã qua. Người nói nhìn lại điều đã không xảy ra.
+            en: If we [[had left]] earlier, we {{would have caught}} the bus.
+            vi: Nếu rời đi sớm hơn thì chúng ta đã bắt kịp xe buýt.
+          - formula: If + had + V3, could/might have + V3
+            hint: Could nêu khả năng có thể thực hiện. Might nêu một kết quả có thể xảy ra.
+            en: If you had called me, I [[could have helped]] you.
+            vi: Nếu bạn đã gọi tôi thì tôi đã có thể giúp bạn.
+      - type: quiz
+        title: Tự kiểm tra · Điều kiện loại 3
+        items:
+          - q: If I had seen you, I would have ___ hello. (say)
+            answer: said
+          - q: If she ___ my number, she might have called. (have, quá khứ hoàn thành)
+            answer:
+              - had had
+              - '''d had'
+  - title: Điều kiện hỗn hợp
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Điều kiện hỗn hợp
+        items:
+          - formula: If + had + V3, would + V
+            hint: Vế if nói một lựa chọn trong quá khứ, vế kết quả nói hiện tại.
+            en: If I [[had gone]] to bed earlier, I {{wouldn’t be}} tired now.
+            vi: Nếu đêm qua đi ngủ sớm hơn thì giờ tôi đã không mệt.
+          - formula: If + quá khứ đơn, would have + V3
+            hint: >-
+              Dùng khi một đặc điểm vẫn đúng hoặc sai ở hiện tại được xem là nguyên nhân của một kết quả trong
+              quá khứ.
+            en: If I [[spoke]] French, I {{would have helped}} you yesterday.
+            vi: Nếu biết nói tiếng Pháp, hôm qua tôi đã giúp được bạn.
+        teacher: >-
+          Kẻ hai cột quá khứ và hiện tại. Để học sinh đặt từng vế của câu hỗn hợp vào cột của nó trước khi
+          chia động từ.
+      - type: quiz
+        title: Tự kiểm tra · Điều kiện hỗn hợp
+        items:
+          - q: 'Dùng would: If I had saved more money, I ___ have enough now.'
+            answer:
+              - would
+              - '''d'
+          - q: If I knew him better, I would have ___ him to my party. (invite)
+            answer: invited
+  - title: Unless, as long as, in case và đảo ngữ điều kiện
+    label: Bài 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Unless, as long as, in case và đảo ngữ điều kiện
+        items:
+          - formula: unless = except if · as long as = với điều kiện là · in case = đề phòng
+            hint: In case diễn đạt lý do chuẩn bị trước. If diễn đạt điều kiện xảy ra thì mới làm.
+            en: Take an umbrella [[in case]] it rains. You can leave it here {{unless}} you need it.
+            vi: Mang ô theo phòng khi trời mưa. Bạn có thể để lại ở đây trừ khi cần.
+          - formula: Had + S + V3 · Should + S + V · Were + S + to V
+            hint: Các dạng trang trọng có thể lược if rồi đưa trợ động từ lên đầu.
+            en: '[[Had I known]], I would have stayed home.'
+            vi: Nếu biết trước thì tôi đã ở nhà.
+      - type: quiz
+        title: Tự kiểm tra · Unless, as long as, in case và đảo ngữ điều kiện
+        items:
+          - q: 'Chọn if hoặc in case: Take a map ___ your phone stops working.'
+            answer: in case
+          - q: 'Đảo ngữ trang trọng: If I had known → ___ I known.'
+            answer: Had
+keywords: zero first second third mixed conditional inversion unless

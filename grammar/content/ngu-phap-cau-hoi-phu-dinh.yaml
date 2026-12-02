@@ -1,0 +1,139 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-cau-hoi-phu-dinh
+title: Câu hỏi, phủ định và mệnh lệnh
+group: Cấu trúc câu & câu hỏi
+band: nen-tang
+order: 2
+level: Nền tảng
+status: can-duyet
+subtitle: Lập câu hỏi trực tiếp, câu hỏi đuôi, câu hỏi gián tiếp và lời chỉ dẫn.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Câu hỏi Yes/No và trợ động từ do
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu hỏi Yes/No và trợ động từ do
+        items:
+          - formula: Be/modal + S …? · Do/Does/Did + S + V?
+            hint: >-
+              Đảo be hoặc động từ khuyết thiếu lên trước chủ ngữ. Khi dùng did, động từ chính trở về nguyên
+              mẫu.
+            en: '[[Did]] your sister {{call}} last night?'
+            vi: Chị bạn đã gọi tối qua à?
+          - formula: Yes, S + trợ động từ. · No, S + trợ động từ + not.
+            hint: Câu trả lời ngắn lặp trợ động từ đã dùng trong câu hỏi.
+            en: Can you swim? Yes, I [[can]].
+            vi: Bạn biết bơi không? Có.
+      - type: quiz
+        title: Tự kiểm tra · Câu hỏi Yes/No và trợ động từ do
+        items:
+          - q: ___ Lan speak French? (hiện tại đơn)
+            answer: Does
+          - q: Were they at the meeting? No, they ___. (trả lời dạng rút gọn)
+            answer:
+              - weren’t
+              - weren't
+  - title: Câu hỏi Wh- và câu hỏi chủ ngữ
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Câu hỏi Wh- và câu hỏi chủ ngữ
+        items:
+          - formula: Wh- + trợ động từ + S + V?
+            hint: Khi từ hỏi là tân ngữ hoặc trạng ngữ, giữ trật tự câu hỏi thông thường.
+            en: Which route [[did]] you choose?
+            vi: Bạn đã chọn tuyến đường nào?
+          - formula: Who/What + động từ chia thì?
+            hint: Khi từ hỏi thay chủ ngữ, không thêm do chỉ để đảo câu.
+            en: Who [[left]] the light on?
+            vi: Ai đã để đèn sáng?
+      - type: quiz
+        title: Tự kiểm tra · Câu hỏi Wh- và câu hỏi chủ ngữ
+        items:
+          - q: Where ___ she put the file yesterday?
+            answer: did
+          - q: 'Ai đóng cửa? Điền động từ: Who ___ the door earlier? (close)'
+            answer: closed
+  - title: Phủ định, no và never
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Phủ định, no và never
+        items:
+          - formula: do/does/did + not + V · be/modal + not
+            hint: Động từ thường cần do-support khi không có sẵn trợ động từ.
+            en: We [[didn’t find]] the receipt.
+            vi: Chúng tôi không tìm thấy hóa đơn.
+          - formula: no + N · never + động từ
+            hint: >-
+              No và never đã mang nghĩa phủ định. Tránh thêm not để diễn đạt cùng một phủ định trong tiếng Anh
+              chuẩn.
+            en: There is [[no]] milk. Minh [[never]] drinks coffee.
+            vi: Không có sữa. Minh không bao giờ uống cà phê.
+      - type: quiz
+        title: Tự kiểm tra · Phủ định, no và never
+        items:
+          - q: She ___ the result yesterday. (not receive, dạng đầy đủ)
+            answer: did not receive
+          - q: 'Dùng no hoặc any: There isn’t ___ paper left.'
+            answer: any
+  - title: Câu hỏi đuôi
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Câu hỏi đuôi
+        items:
+          - formula: câu khẳng định + đuôi phủ định · câu phủ định + đuôi khẳng định
+            hint: >-
+              Chọn cùng trợ động từ và đại từ tương ứng. Khi động từ thường không có trợ động từ thì dùng
+              do/does/did.
+            en: You’ve booked the room, [[haven’t you]]?
+            vi: Bạn đã đặt phòng rồi, đúng không?
+          - formula: I’m …, aren’t I? · Let’s …, shall we?
+            hint: Đây là hai mẫu đặc biệt thường gặp.
+            en: Let’s leave by seven, [[shall we]]?
+            vi: Chúng ta đi trước bảy giờ nhé?
+        teacher: >-
+          Cho lớp đọc cùng một câu hỏi đuôi với giọng lên rồi giọng xuống. Hỏi khi nào người nói thật sự muốn
+          biết câu trả lời.
+      - type: quiz
+        title: Tự kiểm tra · Câu hỏi đuôi
+        items:
+          - q: He doesn’t teach here, ___? (viết câu hỏi đuôi)
+            answer: does he
+          - q: I’m next on the list, ___?
+            answer:
+              - aren’t I
+              - aren't I
+  - title: Câu hỏi gián tiếp và lời yêu cầu
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu hỏi gián tiếp và lời yêu cầu
+        items:
+          - formula: Could you tell me + từ hỏi + S + V?
+            hint: Giữ trật tự câu kể bên trong câu hỏi gián tiếp.
+            en: Could you tell me where [[the door is]]?
+            vi: Bạn có thể cho tôi biết cửa ở đâu không?
+          - formula: (Please) + V · Don’t + V · Let’s + V
+            hint: Mệnh lệnh thường lược you. Please làm lời yêu cầu lịch sự hơn. Let’s mời cùng làm.
+            en: Please [[close]] the window. Let’s [[start]] with the first question.
+            vi: Vui lòng đóng cửa sổ. Ta bắt đầu với câu hỏi đầu nhé.
+      - type: quiz
+        title: Tự kiểm tra · Câu hỏi gián tiếp và lời yêu cầu
+        items:
+          - q: 'Dùng is hoặc isn''t: Could you tell me where the stop ___?'
+            answer: is
+          - q: Don’t ___ this button. (press)
+            answer: press
+keywords: yes no questions wh questions question tags negatives imperatives

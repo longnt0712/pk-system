@@ -1,0 +1,155 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-mao-tu-luong-tu
+title: Mạo từ, từ hạn định và lượng từ
+group: Từ loại & cụm danh từ
+band: nen-tang
+order: 2
+level: Nền tảng
+status: can-duyet
+subtitle: Chọn a/an/the, this/that, some/any, much/many, few/little và các từ chỉ lượng.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: A, an và the
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: A, an và the
+        items:
+          - formula: a/an + N đếm được số ít · the + đối tượng có thể xác định
+            hint: Chọn a/an theo âm đầu, không theo chữ cái. Dùng the khi người nghe biết đối tượng nào.
+            en: We passed [[a]] museum. {{The}} museum was closing.
+            vi: Chúng tôi đi qua một bảo tàng. Bảo tàng ấy đang đóng cửa.
+          - formula: a/an + nghề nghiệp số ít · the + đối tượng duy nhất trong ngữ cảnh
+            hint: >-
+              Dùng a/an khi nói ai thuộc một nhóm nghề nghiệp. The sky thường được xác định theo ngữ cảnh
+              chung.
+            en: My sister is [[an]] artist. She likes drawing {{the}} sky.
+            vi: Chị tôi là họa sĩ. Chị thích vẽ bầu trời.
+      - type: quiz
+        title: Tự kiểm tra · A, an và the
+        items:
+          - q: She waited for ___ hour.
+            answer: an
+          - q: He works as ___ university teacher.
+            answer: a
+  - title: Không dùng mạo từ
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Không dùng mạo từ
+        items:
+          - formula: Ø + danh từ số nhiều hoặc không đếm được khi nói chung
+            hint: Khi giới hạn thành một nhóm hay một lượng xác định, có thể dùng the.
+            en: '[[Birds]] can learn new songs. {{The birds}} in our garden sing at dawn.'
+            vi: Chim có thể học tiếng hót mới. Đàn chim trong vườn hót lúc rạng sáng.
+          - formula: by bus · go to school · Lake Michigan · the Pacific
+            hint: Nhiều tên riêng và cụm cố định không có mạo từ. Dùng the với đại dương, sông và nhiều dãy núi.
+            en: We travelled [[by bus]] to a village near {{the Mekong}}.
+            vi: Chúng tôi đi xe buýt đến một làng gần sông Mê Kông.
+      - type: quiz
+        title: Tự kiểm tra · Không dùng mạo từ
+        items:
+          - q: 'Nói chung về nước: chọn Water hoặc The water. ___ freezes at 0°C in normal conditions.'
+            answer: Water
+          - q: Viết cụm “bằng tàu hỏa”.
+            answer: by train
+  - title: Từ chỉ định và some/any
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Từ chỉ định và some/any
+        items:
+          - formula: this/that + N số ít · these/those + N số nhiều
+            hint: This/these thường nói vật gần. That/those thường nói vật ở xa hoặc đã được nhắc tới.
+            en: '[[These gloves]] are mine. {{That hat}} is yours.'
+            vi: Đôi găng này của tôi. Cái mũ kia của bạn.
+          - formula: some trong câu khẳng định và lời mời · any trong nhiều câu hỏi và phủ định
+            hint: >-
+              Some trong câu hỏi dùng được khi mời hoặc mong có câu trả lời có. Any trong câu khẳng định có
+              thể mang nghĩa bất kỳ.
+            en: Would you like [[some]] tea? We don’t have {{any}} coffee.
+            vi: Bạn dùng trà nhé? Chúng tôi không còn cà phê.
+      - type: quiz
+        title: Tự kiểm tra · Từ chỉ định và some/any
+        items:
+          - q: 'Chọn This hoặc These: ___ photos were taken yesterday.'
+            answer: These
+          - q: Do you have ___ questions? (any / a)
+            answer: any
+  - title: Much, many, few và little
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Much, many, few và little
+        items:
+          - formula: many/few + N đếm được số nhiều · much/little + N không đếm được
+            hint: Dùng a lot of cho cả hai loại. How many hỏi số lượng đếm được, how much hỏi lượng hoặc giá.
+            en: How [[many]] guests came? How {{much}} food was left?
+            vi: Có bao nhiêu khách đã đến? Còn lại bao nhiêu đồ ăn?
+          - formula: a few/a little = có một ít · few/little = ít, thường là không đủ
+            hint: Mạo từ a đổi cách người nói nhìn nhận lượng.
+            en: We have [[a little]] time, so let’s check the last question.
+            vi: Chúng ta còn một ít thời gian, hãy kiểm tra câu cuối.
+        teacher: >-
+          Đặt ba chiếc bút và một cốc nước lên bàn. Mời học sinh tạo câu hỏi và trả lời với how many, how
+          much, a few và a little.
+      - type: quiz
+        title: Tự kiểm tra · Much, many, few và little
+        items:
+          - q: How ___ time do we have? (much / many)
+            answer: much
+          - q: 'Chọn few hoặc a few: We still have ___ tickets, so you can come too.'
+            answer: a few
+  - title: Each, every, both, either và neither
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Each, every, both, either và neither
+        items:
+          - formula: each/every + N số ít · both + N số nhiều
+            hint: Each nhấn từng thành viên. Every nhìn toàn bộ nhóm. Both dùng cho cả hai.
+            en: '[[Every]] seat has a number. {{Both}} doors are open.'
+            vi: Mỗi ghế có một số. Cả hai cửa đều mở.
+          - formula: either + N số ít · neither + N số ít · either/neither of + cụm số nhiều
+            hint: Either là một trong hai khi chọn. Neither phủ định cả hai lựa chọn.
+            en: '[[Neither]] route is open. We’ll have to wait.'
+            vi: Cả hai tuyến đều đóng. Ta sẽ phải chờ.
+      - type: quiz
+        title: Tự kiểm tra · Each, every, both, either và neither
+        items:
+          - q: ___ students passed. (Each / Both)
+            answer: Both
+          - q: You can take ___ bus. Both stop at the museum. (either / neither)
+            answer: either
+  - title: All, most, another, other và one(s)
+    label: Bài 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: All, most, another, other và one(s)
+        items:
+          - formula: most + N nói chung · most of + từ hạn định hoặc đại từ
+            hint: Dùng most students cho học sinh nói chung. Dùng most of the students khi đã biết nhóm nào.
+            en: '[[Most]] shops are closed. {{Most of the}} cafés on this street stay open.'
+            vi: Hầu hết cửa hàng đóng cửa. Hầu hết quán cà phê trên phố này vẫn mở.
+          - formula: another + N số ít · other + N số nhiều · the other chỉ phần còn lại đã xác định
+            hint: One/ones thay danh từ đếm được để tránh lặp. Others đứng độc lập, không đặt danh từ ngay sau.
+            en: I tried two chairs. This [[one]] is softer than the {{other one}}.
+            vi: Tôi thử hai ghế. Chiếc này êm hơn chiếc kia.
+      - type: quiz
+        title: Tự kiểm tra · All, most, another, other và one(s)
+        items:
+          - q: Most ___ these books are in English.
+            answer: of
+          - q: Can I have ___ cup of tea? (another / others)
+            answer: another
+keywords: articles determiners quantifiers few little some any

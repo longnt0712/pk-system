@@ -1,0 +1,125 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-hien-tai
+title: Các thì hiện tại
+group: Thì
+band: nen-tang
+order: 1
+level: Nền tảng
+status: can-duyet
+subtitle: Hiện tại đơn, hiện tại tiếp diễn, hiện tại hoàn thành và hiện tại hoàn thành tiếp diễn.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Hiện tại đơn (Present Simple)
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Hiện tại đơn (Present Simple)
+        items:
+          - formula: S + V(s/es) · Do/Does + S + V?
+            hint: Dùng cho thói quen, sự thật và lịch cố định. Sau does, động từ chính giữ dạng nguyên mẫu.
+            en: My uncle [[cycles]] to work. The bus {{leaves}} at eight.
+            vi: Chú tôi đạp xe đi làm. Xe buýt khởi hành lúc tám giờ.
+          - formula: am/is/are · have/has · have/has got
+            hint: >-
+              Be thường đứng trước tính từ hoặc cụm danh từ. Have/have got có thể diễn đạt sở hữu trong hiện
+              tại.
+            en: Lan [[is]] very patient and {{has got}} two younger brothers.
+            vi: Lan rất kiên nhẫn và có hai em trai.
+      - type: quiz
+        title: Tự kiểm tra · Hiện tại đơn (Present Simple)
+        items:
+          - q: This shop ___ at 9 a.m. every day. (open)
+            answer: opens
+          - q: ___ your neighbours friendly? (be, hiện tại)
+            answer: Are
+  - title: Hiện tại tiếp diễn (Present Continuous)
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hiện tại tiếp diễn (Present Continuous)
+        items:
+          - formula: am/is/are + V-ing
+            hint: Dùng với việc đang xảy ra, tình huống tạm thời hoặc xu hướng đang thay đổi.
+            en: The library [[is closing]] early this week.
+            vi: Tuần này thư viện đang đóng cửa sớm hơn thường lệ.
+          - formula: động từ trạng thái · động từ chỉ hành động có nghĩa khác
+            hint: >-
+              Believe/know thường dùng ở dạng đơn. Think có thể tiếp diễn khi nói đang suy nghĩ, thay vì nêu ý
+              kiến.
+            en: I [[think]] it’s a good plan. I’m {{thinking}} about joining the team.
+            vi: Tôi thấy đó là kế hoạch hay. Tôi đang cân nhắc tham gia nhóm.
+      - type: quiz
+        title: Tự kiểm tra · Hiện tại tiếp diễn (Present Continuous)
+        items:
+          - q: Look! The dog ___ after the ball. (run)
+            answer: is running
+          - q: I ___ your point now. (understand, chọn dạng thích hợp)
+            answer: understand
+  - title: Hiện tại hoàn thành (Present Perfect)
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Hiện tại hoàn thành (Present Perfect)
+        items:
+          - formula: have/has + V3/ed
+            hint: >-
+              Dùng cho kết quả liên quan đến hiện tại, việc tính đến nay hoặc trải nghiệm chưa nêu thời điểm
+              đã qua.
+            en: Mia [[has lost]] her key, so she can’t open the door.
+            vi: Mia làm mất chìa khóa nên không mở được cửa.
+          - formula: since + mốc · for + khoảng thời gian · yet ở cuối câu hỏi/phủ định
+            hint: Since nói thời điểm bắt đầu. For nói độ dài. So far nói tính đến thời điểm hiện tại.
+            en: We’ve lived here [[since 2019]]. We’ve owned this shop {{for three years}}.
+            vi: Chúng tôi sống ở đây từ năm 2019. Chúng tôi sở hữu cửa hàng này được ba năm rồi.
+          - formula: hiện tại hoàn thành cho trải nghiệm · quá khứ đơn với mốc đã kết thúc
+            hint: >-
+              Yesterday và last year thường xác định lúc sự việc đã xảy ra, nên đi với quá khứ đơn. Today có
+              thể là khung thời gian chưa kết thúc.
+            en: I [[visited]] Huế last spring. I’ve {{visited}} it twice so far.
+            vi: Tôi đã thăm Huế mùa xuân năm ngoái. Tính đến nay tôi đã đến đó hai lần.
+        teacher: >-
+          Cho học sinh phỏng vấn bạn bằng Have you ever …? rồi hỏi tiếp When did you …? để tách trải nghiệm
+          khỏi mốc quá khứ.
+      - type: quiz
+        title: Tự kiểm tra · Hiện tại hoàn thành (Present Perfect)
+        items:
+          - q: My sister has never ___ a horse. (ride)
+            answer: ridden
+          - q: I haven’t seen her ___ Monday. (since / for)
+            answer: since
+          - q: She ___ the first page yesterday. (finish)
+            answer: finished
+  - title: Hiện tại hoàn thành tiếp diễn (Present Perfect Continuous)
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hiện tại hoàn thành tiếp diễn (Present Perfect Continuous)
+        items:
+          - formula: have/has been + V-ing
+            hint: >-
+              Nhấn quá trình hoặc thời lượng của việc tiếp tục đến gần hiện tại, hay việc vừa dừng và có dấu
+              vết.
+            en: You look tired. Have you [[been running]]?
+            vi: Bạn trông mệt. Bạn vừa chạy à?
+          - formula: hoàn thành đơn nhấn kết quả/số lượng · hoàn thành tiếp diễn nhấn quá trình
+            hint: Với nhiều động từ trạng thái như know, dùng dạng hoàn thành đơn để nói thời lượng.
+            en: We [[have painted]] two rooms. We {{have been painting}} all morning.
+            vi: Chúng tôi đã sơn xong hai phòng. Chúng tôi sơn suốt buổi sáng.
+      - type: quiz
+        title: Tự kiểm tra · Hiện tại hoàn thành tiếp diễn (Present Perfect Continuous)
+        items:
+          - q: I ___ for the bus for twenty minutes. (wait, nhấn quá trình)
+            answer:
+              - have been waiting
+              - '''ve been waiting'
+          - q: We’ve ___ each other for nine years. (know)
+            answer: known
+keywords: present tenses present simple present continuous present perfect simple present perfect continuous

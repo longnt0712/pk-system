@@ -4,6 +4,7 @@ title: Tiêu đề chuyên đề
 subtitle: Mô tả ngắn
 group: Thì
 level: THCS
+band: trung-cap # nen-tang, trung-cap hoặc nang-cao cho bộ ngữ pháp tổng quát
 grade: 9
 status: can-duyet
 summary: Nêu mục tiêu học tập của chuyên đề.

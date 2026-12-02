@@ -1,0 +1,107 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-tinh-tu-trang-tu
+title: Tính từ và trạng từ
+group: Tính từ, trạng từ & so sánh
+band: nen-tang
+order: 1
+level: Nền tảng
+status: can-duyet
+subtitle: Sắp xếp tính từ và đặt trạng từ đúng vị trí theo nghĩa muốn diễn đạt.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Vị trí và trật tự tính từ
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Vị trí và trật tự tính từ
+        items:
+          - formula: adj + N · be/seem/look + adj · something + adj
+            hint: Tiếng Anh đặt tính từ trước danh từ nói chung, nhưng sau đại từ bất định như something.
+            en: It’s a [[quiet]] room. I heard something {{strange}}.
+            vi: Đó là một phòng yên tĩnh. Tôi nghe thấy điều gì đó lạ.
+          - formula: ý kiến → kích thước → tuổi → màu → nguồn gốc → vật liệu
+            hint: Đây là xu hướng thường gặp. Khi giao tiếp chỉ nên dùng số lượng tính từ cần thiết.
+            en: We bought a [[lovely old wooden]] chair.
+            vi: Chúng tôi mua một chiếc ghế gỗ cũ rất đẹp.
+      - type: quiz
+        title: Tự kiểm tra · Vị trí và trật tự tính từ
+        items:
+          - q: 'Xếp đúng: a / wooden / small / box.'
+            answer: a small wooden box
+          - q: 'Điền đúng thứ tự: a ___ bag. (blue, large)'
+            answer: large blue
+  - title: Tính từ -ed, -ing và mức độ
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Tính từ -ed, -ing và mức độ
+        items:
+          - formula: tính từ -ed chỉ cảm nhận · -ing chỉ điều gây cảm nhận
+            hint: Chọn theo vai trò trong ngữ cảnh. Một người có thể thấy chán hoặc làm người khác thấy chán.
+            en: The instructions were [[confusing]], so we felt {{confused}}.
+            vi: Hướng dẫn khó hiểu nên chúng tôi bối rối.
+          - formula: very + tính từ có mức độ · absolutely + nhiều tính từ cực độ
+            hint: Very cold tự nhiên. Freezing đã diễn đạt mức độ rất cao, nên hay đi với absolutely.
+            en: The room was [[very cold]], and the water was {{absolutely freezing}}.
+            vi: Phòng rất lạnh và nước thì lạnh cóng.
+      - type: quiz
+        title: Tự kiểm tra · Tính từ -ed, -ing và mức độ
+        items:
+          - q: The students were ___ by the result. (surprised / surprising)
+            answer: surprised
+          - q: 'Chọn very hoặc absolutely: The weather was ___ freezing.'
+            answer: absolutely
+  - title: Trạng từ chỉ cách thức và vị trí
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Trạng từ chỉ cách thức và vị trí
+        items:
+          - formula: adj + -ly · hard/fast dùng được như trạng từ
+            hint: >-
+              Không phải từ tận cùng -ly đều là trạng từ. Hard có nghĩa chăm chỉ hoặc mạnh, hardly có nghĩa
+              hầu như không.
+            en: The team worked [[hard]]. I could {{hardly}} hear them.
+            vi: Cả nhóm làm việc chăm chỉ. Tôi hầu như không nghe thấy họ.
+          - formula: trạng từ tần suất trước V thường, sau be · only gần phần bị giới hạn
+            hint: Vị trí của only có thể đổi nghĩa câu. Trong lời nói, trọng âm cũng chỉ rõ phạm vi của only.
+            en: Mai [[only]] borrowed the book. She didn’t buy it.
+            vi: Mai chỉ mượn cuốn sách. Cô ấy không mua.
+        teacher: Đổi vị trí only trong ba câu có cùng từ. Hỏi phần nào bị giới hạn và dịch từng câu sang tiếng Việt.
+      - type: quiz
+        title: Tự kiểm tra · Trạng từ chỉ cách thức và vị trí
+        items:
+          - q: She answered the question ___. (careful / carefully)
+            answer: carefully
+          - q: 'Đặt always: He ___ late. (be, hiện tại)'
+            answer: is always
+  - title: Too, enough, very và so
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Too, enough, very và so
+        items:
+          - formula: too + adj + to V · adj + enough + to V · enough + N
+            hint: Too chỉ vượt mức phù hợp. Enough chỉ đủ cho mục đích.
+            en: The box is [[too heavy to carry]]. The bag is {{light enough to lift}}.
+            vi: Hộp nặng quá nên không mang được. Túi đủ nhẹ để nhấc lên.
+          - formula: very + adj · so + adj/adv + that + mệnh đề
+            hint: Very nhấn mức độ. So … that nối mức độ với kết quả.
+            en: The lights were [[so bright that]] I couldn’t see the screen.
+            vi: Đèn sáng đến mức tôi không nhìn được màn hình.
+      - type: quiz
+        title: Tự kiểm tra · Too, enough, very và so
+        items:
+          - q: The room is large ___ for twenty chairs.
+            answer: enough
+          - q: She spoke ___ softly that we asked her to repeat it.
+            answer: so
+keywords: adjectives adverbs adjective order frequency manner degree

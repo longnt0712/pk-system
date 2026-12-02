@@ -1,0 +1,88 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-gia-dinh-chinh-thuc
+title: Bàng thái cách và cấu trúc trang trọng
+group: Nhấn mạnh & liên kết văn bản
+band: nang-cao
+order: 2
+level: Nâng cao
+status: can-duyet
+subtitle: Dùng động từ nguyên mẫu trong đề nghị, yêu cầu và các mẫu trang trọng.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/c1
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Bàng thái cách sau yêu cầu và đề nghị
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Bàng thái cách sau yêu cầu và đề nghị
+        items:
+          - formula: suggest/insist/request + that + S + V nguyên mẫu
+            hint: >-
+              Dùng được trong văn phong trang trọng. V giữ nguyên dù chủ ngữ là he hoặc she. Có thể dùng
+              should + V trong nhiều ngữ cảnh, nhất là tiếng Anh Anh.
+            en: The teacher suggested that Tom [[sit]] near the front.
+            vi: Giáo viên gợi ý Tom ngồi gần phía trước.
+          - formula: that + S + not + V · that + S + be + V3
+            hint: Dạng phủ định đặt not trước V. Dạng bị động dùng be nguyên mẫu + V3.
+            en: She asked that the door [[be kept]] open.
+            vi: Cô ấy yêu cầu để cửa mở.
+      - type: quiz
+        title: Tự kiểm tra · Bàng thái cách sau yêu cầu và đề nghị
+        items:
+          - q: 'Dùng nguyên mẫu: She asked that he ___ at home. (stay)'
+            answer: stay
+          - q: 'Dùng be ở dạng nguyên mẫu: They asked that the room ___ cleaned before lunch.'
+            answer: be
+  - title: Bàng thái cách sau tính từ và phân biệt nghĩa
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Bàng thái cách sau tính từ và phân biệt nghĩa
+        items:
+          - formula: It is important/necessary that + S + (should) + V
+            hint: Mẫu này nêu việc cần thực hiện. Sau important có thể dùng một câu với for + O + to V.
+            en: It’s important that he [[be]] on time.
+            vi: Điều quan trọng là cậu ấy đến đúng giờ.
+          - formula: insist that + mệnh đề thường khi khẳng định một sự thật
+            hint: Insist có thể nghĩa khăng khăng nói một điều, hoặc yêu cầu. Chọn cách chia theo nghĩa.
+            en: He said that the bag [[was]] his.
+            vi: Cậu ấy nói chiếc túi là của mình.
+      - type: quiz
+        title: Tự kiểm tra · Bàng thái cách sau tính từ và phân biệt nghĩa
+        items:
+          - q: 'Dùng nguyên mẫu: It’s important that he ___ his name on the paper. (write)'
+            answer: write
+          - q: 'Dùng quá khứ đơn: He said that he ___ at home at eight. (be)'
+            answer: was
+  - title: Cụm tuyệt đối và rút gọn trang trọng
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Cụm tuyệt đối và rút gọn trang trọng
+        items:
+          - formula: N + V3/V-ing …, S + V · with + N + V-ing
+            hint: >-
+              Khi cụm phụ có chủ thể riêng, có thể nêu hẳn danh từ trong cụm ấy. With dễ đọc hơn trong nhiều
+              câu.
+            en: '[[With the children playing outside]], the house was quiet.'
+            vi: Khi các con chơi bên ngoài, trong nhà yên tĩnh.
+          - formula: be to + V cho lịch, yêu cầu hoặc chỉ thị
+            hint: >-
+              Mẫu này hay gặp ở thông báo và chỉ dẫn. Sắc thái trang trọng hơn cách diễn đạt tương lai thường
+              dùng.
+            en: The class [[is to meet]] at nine tomorrow.
+            vi: Lớp sẽ tập trung lúc chín giờ ngày mai theo thông báo.
+      - type: quiz
+        title: Tự kiểm tra · Cụm tuyệt đối và rút gọn trang trọng
+        items:
+          - q: With the children ___, he closed the door. (sleep)
+            answer: sleeping
+          - q: 'Dùng is to: The shop ___ open at eight tomorrow.'
+            answer: is to
+keywords: subjunctive mandative absolute clauses

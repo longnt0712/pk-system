@@ -1,0 +1,109 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-cau-tao-tu
+title: Từ loại, cấu tạo từ và từ ghép
+group: Cấu tạo từ & văn phong
+band: trung-cap
+order: 1
+level: Trung cấp
+status: can-duyet
+subtitle: Nhận ra danh từ, động từ, tính từ và trạng từ để tìm đúng dạng từ.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Nhận diện từ loại qua vị trí trong câu
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Nhận diện từ loại qua vị trí trong câu
+        items:
+          - formula: mạo từ + (adj) + N · be + adj · V + adv chỉ cách thức
+            hint: >-
+              Xem vai trò của từ trong câu. Cùng một dạng có thể có nhiều từ loại, như work là danh từ hoặc
+              động từ.
+            en: Her [[answer]] was {{clear}}. She explained it [[clearly]].
+            vi: Câu trả lời của cô ấy rõ ràng. Cô ấy giải thích rất rõ.
+          - formula: động từ nối + bổ ngữ · giới từ + N/V-ing
+            hint: Sau seem và look ở nghĩa “trông có vẻ”, chọn tính từ để nêu đặc điểm chủ ngữ.
+            en: The soup smells [[good]].
+            vi: Món súp có mùi thơm.
+        teacher: >-
+          Cho học sinh đặt help, helpful và helpfully vào các ô sau a, be và một động từ chỉ cách làm. Thảo
+          luận trường hợp a helpful friend.
+      - type: quiz
+        title: Tự kiểm tra · Nhận diện từ loại qua vị trí trong câu
+        items:
+          - q: She spoke very ___. (slow / slowly)
+            answer: slowly
+          - q: The children seemed ___. (happy / happily)
+            answer: happy
+  - title: Tiền tố đổi nghĩa
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Tiền tố đổi nghĩa
+        items:
+          - formula: un-/in-/im-/dis- phủ định · re- chỉ làm lại
+            hint: Học theo họ từ vì tiền tố không dùng tùy ý. Ví dụ impossible, incorrect, unhappy nhưng disagree.
+            en: I had to [[rewrite]] the last page.
+            vi: Tôi phải viết lại trang cuối.
+          - formula: mis- chỉ làm sai · over-/under- chỉ quá mức/thiếu mức
+            hint: Tiền tố chỉ gợi nghĩa. Tra cả từ để biết cách dùng tự nhiên.
+            en: I [[misread]] the time and came an hour late.
+            vi: Tôi đọc nhầm giờ nên đến muộn một tiếng.
+      - type: quiz
+        title: Tự kiểm tra · Tiền tố đổi nghĩa
+        items:
+          - q: 'Thêm tiền tố cho nghĩa “không thể”: ___possible.'
+            answer: im
+          - q: Viết một từ có nghĩa “đọc sai” từ read.
+            answer: misread
+  - title: Hậu tố và họ từ
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Hậu tố và họ từ
+        items:
+          - formula: V + -er/-or chỉ người · V + -ment/-tion tạo nhiều danh từ
+            hint: Khi thêm hậu tố, chính tả có thể đổi. Kiểm tra dạng từ qua vị trí và ý nghĩa.
+            en: My father is a bus [[driver]].
+            vi: Bố tôi là tài xế xe buýt.
+          - formula: N + -ful/-less tạo tính từ · adj + -ly tạo nhiều trạng từ
+            hint: Một số từ đổi chính tả như easy → easily. Friendly là tính từ dù tận cùng -ly.
+            en: The map was [[helpful]]. We found the house {{easily}}.
+            vi: Bản đồ hữu ích. Chúng tôi tìm được nhà dễ dàng.
+      - type: quiz
+        title: Tự kiểm tra · Hậu tố và họ từ
+        items:
+          - q: She is a good ___. (teach, người làm nghề)
+            answer: teacher
+          - q: He answered the question ___. (easy, trạng từ)
+            answer: easily
+  - title: Danh từ ghép và tính từ ghép
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Danh từ ghép và tính từ ghép
+        items:
+          - formula: N + N · V-ing + N · số + danh từ số ít có gạch nối
+            hint: Danh từ cuối thường là danh từ trung tâm. Đơn vị trong tính từ ghép kiểu three-day ở số ít.
+            en: We took a [[two-hour]] bus ride.
+            vi: Chúng tôi đi xe buýt hai tiếng.
+          - formula: từ ghép viết liền, viết rời hoặc có gạch nối
+            hint: Cách viết phụ thuộc từng từ. Ví dụ bedroom viết liền, bus stop viết rời.
+            en: I left my bag at the [[bus stop]].
+            vi: Tôi để quên túi ở trạm xe buýt.
+      - type: quiz
+        title: Tự kiểm tra · Danh từ ghép và tính từ ghép
+        items:
+          - q: 'Viết tính từ ghép: a ___ break. (ten minutes)'
+            answer: ten-minute
+          - q: Điền danh từ trong “washing ___”. (máy giặt)
+            answer: machine
+keywords: parts of speech word formation prefixes suffixes compounds

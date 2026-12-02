@@ -1,0 +1,141 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-cau-tuong-thuat
+title: Câu tường thuật và phối hợp thì
+group: Câu tường thuật
+band: trung-cap
+order: 1
+level: Trung cấp
+status: can-duyet
+subtitle: Đổi góc nhìn khi kể lại lời nói, câu hỏi, yêu cầu, lời hứa và lời khuyên.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Câu kể với say và tell
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu kể với say và tell
+        items:
+          - formula: say (that) + mệnh đề · tell + người + (that) + mệnh đề
+            hint: Sau tell thường nêu người nghe. Với say có thể dùng to + người nếu cần nêu người nghe.
+            en: She [[said that]] she was tired. She {{told me that}} she needed a break.
+            vi: Cô ấy nói mình mệt. Cô ấy bảo tôi rằng cô ấy cần nghỉ.
+          - formula: I/my, you/your → đại từ thích hợp với góc nhìn mới
+            hint: >-
+              Đổi đại từ theo người nói, người được nói tới và người nghe. Không có một quy tắc thay I bằng he
+              trong mọi câu.
+            en: Lan said, “I lost my bag.” → Lan said [[she had lost her bag]].
+            vi: Lan nói cô ấy đã làm mất chiếc túi của mình.
+      - type: quiz
+        title: Tự kiểm tra · Câu kể với say và tell
+        items:
+          - q: 'Chọn said hoặc told: He ___ me that he was busy.'
+            answer: told
+          - q: Lan said, “My bag is blue.” → Lan said ___ bag was blue.
+            answer: her
+  - title: Lùi thì và đổi mốc thời gian
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Lùi thì và đổi mốc thời gian
+        items:
+          - formula: present → past · past/present perfect → past perfect · will → would khi lùi thì
+            hint: >-
+              Lùi thì thường dùng khi kể lại sau đó. Với sự thật vẫn đúng hoặc thông tin còn hiệu lực, có thể
+              giữ thì khi phù hợp.
+            en: He said, “I’ll come.” → He said he [[would come]].
+            vi: Anh ấy nói anh ấy sẽ đến.
+          - formula: now → then · today → that day · tomorrow → the next day
+            hint: >-
+              Chỉ đổi nếu góc nhìn thời gian/nơi chốn đã thay đổi. Sự kiện kể ngay trong cùng ngày có thể vẫn
+              dùng today.
+            en: On Tuesday she said she would call [[the next day]].
+            vi: Hôm thứ Ba cô ấy nói sẽ gọi vào ngày hôm sau.
+        teacher: >-
+          Cho một em kể lại lời nói ngay tại chỗ, rồi giả sử kể vào ngày hôm sau ở nơi khác. So sánh các mốc
+          now, today, here.
+      - type: quiz
+        title: Tự kiểm tra · Lùi thì và đổi mốc thời gian
+        items:
+          - q: “I can help.” → She said she ___ help. (lùi thì của can)
+            answer: could
+          - q: 'Hôm sau kể lại “I’m leaving today”: He said he was leaving ___. (dùng that)'
+            answer: that day
+  - title: Câu hỏi gián tiếp
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu hỏi gián tiếp
+        items:
+          - formula: ask + if/whether + S + V với câu hỏi Yes/No
+            hint: Giữ trật tự câu kể trong mệnh đề. Bỏ do/does/did chỉ dùng để hỏi trong câu trực tiếp.
+            en: She asked [[if I lived]] nearby.
+            vi: Cô ấy hỏi tôi có sống gần đây không.
+          - formula: ask + từ hỏi + S + V
+            hint: Giữ từ hỏi. Chia thì theo góc nhìn và không đảo trợ động từ trong câu gián tiếp.
+            en: “Where is the bus stop?” → He asked [[where the bus stop was]].
+            vi: Anh ấy hỏi trạm xe buýt ở đâu.
+      - type: quiz
+        title: Tự kiểm tra · Câu hỏi gián tiếp
+        items:
+          - q: “Does he drive?” → They asked ___ he drove.
+            answer:
+              - if
+              - whether
+          - q: “Where are you going?” → She asked where I ___. (lùi thì)
+            answer: was going
+  - title: Mệnh lệnh, đề nghị, lời khuyên và lời hứa
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mệnh lệnh, đề nghị, lời khuyên và lời hứa
+        items:
+          - formula: tell/ask/advise + người + (not) to V
+            hint: Động từ tường thuật thể hiện loại lời nói. Đặt not trước to khi yêu cầu không làm gì.
+            en: “Don’t touch it.” → She told me [[not to touch]] it.
+            vi: Cô ấy dặn tôi đừng chạm vào nó.
+          - formula: offer/promise/refuse + to V · suggest + V-ing hoặc that-clause
+            hint: Chọn mẫu đúng cho động từ. Suggest + người + to V thường không phải mẫu chuẩn.
+            en: I offered [[to help]]. He suggested {{walking}} home.
+            vi: Tôi đề nghị giúp. Anh ấy gợi ý đi bộ về.
+      - type: quiz
+        title: Tự kiểm tra · Mệnh lệnh, đề nghị, lời khuyên và lời hứa
+        items:
+          - q: “Please wait here.” → He asked me ___ there.
+            answer: to wait
+          - q: She promised ___ me the book. (bring)
+            answer: to bring
+  - title: Phối hợp thì ngoài lời tường thuật
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Phối hợp thì ngoài lời tường thuật
+        items:
+          - formula: had + V3 cho mốc trước quá khứ · would/was going to + V cho tương lai trong quá khứ
+            hint: Xác định mốc nhìn của câu kể rồi đặt từng hành động trước, đồng thời hoặc sau mốc ấy.
+            en: On Monday I knew I [[would see]] her on Friday.
+            vi: Hôm thứ Hai tôi biết sẽ gặp cô ấy vào thứ Sáu.
+          - formula: hiện tại đơn sau when/after/before cho mốc thời gian tương lai
+            hint: >-
+              Phân biệt when chỉ thời gian với when mở câu hỏi gián tiếp. Trong câu hỏi gián tiếp, will vẫn có
+              thể dùng.
+            en: I’ll call you [[when I get home]]. I don’t know {{when I’ll get home}}.
+            vi: Tôi sẽ gọi khi về nhà. Tôi không biết khi nào sẽ về tới.
+      - type: quiz
+        title: Tự kiểm tra · Phối hợp thì ngoài lời tường thuật
+        items:
+          - q: By the time I got home, my brother ___ dinner. (eat, quá khứ hoàn thành)
+            answer:
+              - had eaten
+              - '''d eaten'
+          - q: I’ll close the window before I ___. (leave)
+            answer: leave
+keywords: reported speech direct indirect speech backshift sequence of tenses

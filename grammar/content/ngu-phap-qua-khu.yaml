@@ -1,0 +1,139 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-qua-khu
+title: Các thì quá khứ
+group: Thì
+band: trung-cap
+order: 2
+level: Trung cấp
+status: can-duyet
+subtitle: Kể sự kiện, đặt bối cảnh và sắp xếp các mốc trước sau trong quá khứ.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Quá khứ đơn (Past Simple)
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Quá khứ đơn (Past Simple)
+        items:
+          - formula: S + V-ed/V2 · didn’t + V · Did + S + V?
+            hint: >-
+              Dùng cho hành động hoặc trạng thái đã hoàn tất trong quá khứ. Với be dùng was/were thay vì
+              do-support.
+            en: We [[took]] the train to Đà Nẵng on Monday.
+            vi: Chúng tôi đi tàu đến Đà Nẵng vào thứ Hai.
+          - formula: was/were · wasn’t/weren’t · Was/Were + S …?
+            hint: I/he/she thường đi với was. You/we/they đi với were.
+            en: The station [[was]] empty when we arrived.
+            vi: Ga tàu trống khi chúng tôi đến.
+      - type: quiz
+        title: Tự kiểm tra · Quá khứ đơn (Past Simple)
+        items:
+          - q: Did you ___ your coat? (bring)
+            answer: bring
+          - q: There ___ three notebooks on this table yesterday. (be)
+            answer: were
+  - title: Quá khứ tiếp diễn (Past Continuous)
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Quá khứ tiếp diễn (Past Continuous)
+        items:
+          - formula: was/were + V-ing
+            hint: Dùng để tả hành động đang diễn ra tại một mốc quá khứ hay để đặt bối cảnh cho một biến cố.
+            en: We [[were cooking]] when the lights {{went out}}.
+            vi: Chúng tôi đang nấu ăn thì đèn tắt.
+          - formula: while + tiếp diễn · when + sự kiện ngắn ở quá khứ đơn
+            hint: >-
+              While thường giới thiệu hành động kéo dài. When có thể đi với nhiều dạng thì, tùy quan hệ giữa
+              hai hành động.
+            en: While I [[was looking]] for the key, my brother {{called}}.
+            vi: Trong khi tôi đang tìm chìa khóa, em trai tôi gọi.
+        teacher: >-
+          Vẽ một đường thời gian và cho học sinh đặt thời điểm đèn tắt bên trong khoảng thời gian chuẩn bị bữa
+          tối.
+      - type: quiz
+        title: Tự kiểm tra · Quá khứ tiếp diễn (Past Continuous)
+        items:
+          - q: At 7 yesterday evening I ___ dinner. (make, hành động đang diễn ra)
+            answer: was making
+          - q: They were playing chess when I ___. (arrive)
+            answer: arrived
+  - title: Quá khứ hoàn thành (Past Perfect)
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Quá khứ hoàn thành (Past Perfect)
+        items:
+          - formula: had + V3/ed
+            hint: Diễn đạt hành động xảy ra trước một mốc quá khứ khác và có ý nghĩa tại mốc đó.
+            en: By the time we reached the station, the train [[had left]].
+            vi: Đến khi chúng tôi ra ga thì tàu đã đi.
+          - formula: after/before + mốc quá khứ · had + V3 khi cần làm rõ trình tự
+            hint: Khi after hoặc before đã xác định đủ thứ tự, đôi khi quá khứ đơn cũng tự nhiên.
+            en: After she [[had packed]] her bag, she {{called}} a taxi.
+            vi: Sau khi đã thu xếp hành lý, cô ấy gọi taxi.
+      - type: quiz
+        title: Tự kiểm tra · Quá khứ hoàn thành (Past Perfect)
+        items:
+          - q: The door was locked because the teacher ___. (already leave, quá khứ hoàn thành)
+            answer: had already left
+          - q: Viết dạng rút gọn của “They had finished”.
+            answer:
+              - They’d finished
+              - They'd finished
+  - title: Quá khứ hoàn thành tiếp diễn (Past Perfect Continuous)
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Quá khứ hoàn thành tiếp diễn (Past Perfect Continuous)
+        items:
+          - formula: had been + V-ing
+            hint: Nhấn hoạt động kéo dài hoặc lặp lại trước một mốc quá khứ, thường giải thích trạng thái sau đó.
+            en: Her hands were dirty because she [[had been planting]] trees.
+            vi: Tay cô ấy lấm bẩn vì trước đó cô ấy trồng cây.
+          - formula: had + V3 cho số lượng hoàn tất · had been + V-ing cho quá trình
+            hint: Chọn theo điều cần nhấn. Thời lượng có thể xuất hiện ở cả hai dạng với một số động từ.
+            en: By Friday, I [[had written]] four pages. I {{had been writing}} every night.
+            vi: Đến thứ Sáu tôi đã viết xong bốn trang. Trước đó đêm nào tôi cũng viết.
+      - type: quiz
+        title: Tự kiểm tra · Quá khứ hoàn thành tiếp diễn (Past Perfect Continuous)
+        items:
+          - q: We stopped at 12. We ___ since six. (walk, nhấn quá trình trước mốc quá khứ)
+            answer:
+              - had been walking
+              - '''d been walking'
+          - q: 'Điền quá khứ hoàn thành đơn: By noon, he ___ three emails. (send)'
+            answer:
+              - had sent
+              - '''d sent'
+  - title: Thói quen quá khứ với used to và would
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Thói quen quá khứ với used to và would
+        items:
+          - formula: used to + V · did not use to + V
+            hint: Dùng cho thói quen hoặc trạng thái từng có trước kia. Sau did, viết use to.
+            en: They [[used to live]] above the bakery.
+            vi: Họ từng sống ở tầng trên của tiệm bánh.
+          - formula: would + V cho hành động lặp lại trong bối cảnh quá khứ · be/get used to + N/V-ing
+            hint: Would kể thói quen khi thời gian đã rõ. Be used to nói đã quen, get used to nói dần quen.
+            en: In summer we [[would swim]] every morning. I’m {{used to waking}} up early now.
+            vi: Hồi mùa hè sáng nào chúng tôi cũng bơi. Giờ tôi đã quen dậy sớm.
+      - type: quiz
+        title: Tự kiểm tra · Thói quen quá khứ với used to và would
+        items:
+          - q: I didn’t ___ to like spinach. (use / used)
+            answer: use
+          - q: Mai is used to ___ on the left. (drive)
+            answer: driving
+keywords: past simple past continuous past perfect used to habits

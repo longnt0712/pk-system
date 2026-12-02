@@ -1,7 +1,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/read.css';
-import { findTopic } from './content.js';
+import { findTopic, SCHOOL_COLLECTION } from './content.js';
 import { plain } from './markup.js';
 import { mountHome, renderHome, renderNotFound } from './views/home.js';
 import { mountTopic, renderTopic } from './views/topic.js';
@@ -26,9 +26,10 @@ async function render() {
   const request = ++navigation;
   if (cleanup) { cleanup(); cleanup = null; }
   const { id, section, slide } = route();
-  if (!id) {
-    app.innerHTML = renderHome();
-    cleanup = mountHome(app);
+  if (!id || id === SCHOOL_COLLECTION) {
+    const school = id === SCHOOL_COLLECTION;
+    app.innerHTML = renderHome(school);
+    cleanup = mountHome(app, school);
     syncThemeButton(app);
     document.title = `Ngữ pháp tiếng Anh · IELTS Room`;
     window.scrollTo(0, 0);

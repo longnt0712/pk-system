@@ -1,0 +1,115 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-wish-gia-dinh
+title: Wish, if only và giả định
+group: Câu điều kiện
+band: nang-cao
+order: 2
+level: Nâng cao
+status: can-duyet
+subtitle: Nói về điều ước, sự tiếc nuối, mong muốn thay đổi và lựa chọn của mình.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/c1
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Điều ước ở hiện tại
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Điều ước ở hiện tại
+        items:
+          - formula: wish/if only + S + quá khứ đơn
+            hint: Diễn đạt mong muốn một tình trạng hiện tại khác đi. If only thường có sắc thái mạnh hơn wish.
+            en: I wish I [[had]] more time to play with my children.
+            vi: Ước gì tôi có thêm thời gian chơi với các con.
+          - formula: wish + S + could + V
+            hint: Dùng khi mong có khả năng hoặc cơ hội mà hiện tại chưa có.
+            en: If only we [[could stay]] a little longer.
+            vi: Giá mà chúng tôi có thể ở lại thêm một chút.
+        teacher: >-
+          Tách ba câu trên bảng theo cột hiện tại, quá khứ và mong thay đổi. Để học sinh đặt ví dụ của mình
+          vào đúng cột.
+      - type: quiz
+        title: Tự kiểm tra · Điều ước ở hiện tại
+        items:
+          - q: I wish I ___ the answer. (know, hiện tại không biết)
+            answer: knew
+          - q: 'Dùng could: I wish I ___ come with you tomorrow.'
+            answer: could
+  - title: Điều ước ở quá khứ và mong thay đổi
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Điều ước ở quá khứ và mong thay đổi
+        items:
+          - formula: wish/if only + had + V3
+            hint: Dùng khi tiếc một việc đã làm hoặc chưa làm. Sự việc đã qua và không thể thay đổi.
+            en: I wish I [[had brought]] my coat.
+            vi: Ước gì tôi đã mang theo áo khoác.
+          - formula: wish + S + would + V
+            hint: Hay dùng để mong người khác hoặc một tình huống thay đổi, đôi khi thể hiện sự khó chịu.
+            en: I wish the dog [[would stop]] making noise at night.
+            vi: Ước gì chú chó thôi làm ồn vào ban đêm.
+      - type: quiz
+        title: Tự kiểm tra · Điều ước ở quá khứ và mong thay đổi
+        items:
+          - q: If only I had ___ your number. (save)
+            answer: saved
+          - q: 'Dùng would: I wish the bus ___ come soon.'
+            answer:
+              - would
+              - '''d'
+  - title: Would rather và it’s time
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Would rather và it’s time
+        items:
+          - formula: would rather + V · would rather + S khác + quá khứ đơn
+            hint: >-
+              Dùng nguyên mẫu khi người chọn cũng là người làm. Dùng một mệnh đề khi nói muốn người khác làm
+              gì.
+            en: I’d rather [[walk]]. I’d rather you {{waited}} here.
+            vi: Tôi muốn đi bộ hơn. Tôi muốn bạn đợi ở đây.
+          - formula: It’s time to V · It’s time + S + quá khứ đơn
+            hint: Hai mẫu đều nói đã đến lúc làm gì. Với high time, người nói thường ngụ ý việc đã muộn.
+            en: It’s time [[to leave]]. It’s high time you {{went}} to bed.
+            vi: Đã đến lúc rời đi. Con đi ngủ được rồi đấy.
+      - type: quiz
+        title: Tự kiểm tra · Would rather và it’s time
+        items:
+          - q: I’d rather you ___ me first. (call, muốn bạn làm)
+            answer: called
+          - q: It’s time we ___ home. (go, dùng mệnh đề)
+            answer: went
+  - title: As if, as though và suppose
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: As if, as though và suppose
+        items:
+          - formula: as if/as though + mệnh đề phù hợp với mức độ có thật
+            hint: >-
+              Dạng quá khứ có thể nói vẻ ngoài trái với thực tế. Nếu có vẻ thật, có thể dùng thì phù hợp với
+              thời điểm.
+            en: He acts as if he [[knew]] everything.
+            vi: Cậu ấy cư xử như thể mình biết mọi thứ.
+          - formula: Suppose/Supposing + mệnh đề · What if + mệnh đề?
+            hint: Dùng để mời hình dung một khả năng hoặc đặt câu hỏi về tình huống giả định.
+            en: Suppose we [[missed]] the last bus. What would we do?
+            vi: Giả sử chúng ta lỡ chuyến xe buýt cuối. Ta sẽ làm gì?
+      - type: quiz
+        title: Tự kiểm tra · As if, as though và suppose
+        items:
+          - q: She talks as if she ___ there yesterday, but she wasn’t. (be, quá khứ hoàn thành)
+            answer:
+              - had been
+              - '''d been'
+          - q: What if we ___ at home instead? (stay, giả định với quá khứ đơn)
+            answer: stayed
+keywords: wish if only would rather unreal time

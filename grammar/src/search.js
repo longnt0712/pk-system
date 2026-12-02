@@ -1,4 +1,4 @@
-import { outline, topics } from './content.js';
+import { isSchoolTopic, outline, topics } from './content.js';
 import { plain } from './markup.js';
 
 function normalise(value) {
@@ -14,22 +14,32 @@ function searchableText(value) {
     .map(([, child]) => searchableText(child)).join(' ');
 }
 
-const index = topics.flatMap((topic) => {
-  const pages = [{ topic, title: topic.title, id: '', data: [topic.title, topic.subtitle, topic.summary, topic.level, topic.group] }];
+function indexTopic(topic) {
+  const pages = [{ topic, title: topic.title, id: '', data: [topic.title, topic.subtitle, topic.summary, topic.level, topic.group, topic.keywords] }];
   for (const part of outline(topic)) {
-    pages.push({ topic, title: part.part.title, id: part.id, data: [part.part.title, part.part.label, part.part.intro] });
+    const partData = [part.part.title, part.part.label, part.part.intro];
+    pages.push({ topic, title: part.part.title, id: part.id, data: partData });
     for (const entry of part.blocks) {
-      pages.push({ topic, title: entry.block.title, id: entry.id, data: entry.block });
+      if (entry.block.title === part.part.title) { partData.push(entry.block); }
+      else { pages.push({ topic, title: entry.block.title, id: entry.id, data: entry.block }); }
     }
   }
-  return pages.map(({ data, ...page }) => ({ ...page, text: normalise(searchableText(data)), heading: normalise(page.title) }));
-});
+  return pages.map(({ data, ...page }) => {
+    const text = normalise(searchableText(data));
+    return { ...page, text, words: new Set(text.split(' ')), heading: normalise(page.title) };
+  });
+}
 
-export function searchTopics(query, grade) {
+let index;
+
+export function searchTopics(query, { school, filter }) {
   const phrase = normalise(query);
   const tokens = phrase ? phrase.split(' ') : [];
   if (!tokens.length) { return []; }
-  return index.filter((entry) => (!grade || entry.topic.grade === grade) && tokens.every((word) => entry.text.split(' ').includes(word)))
+  index ||= topics.flatMap(indexTopic);
+  return index.filter(({ topic, words }) => isSchoolTopic(topic) === school
+      && (!filter || String(school ? topic.grade : topic.band) === filter)
+      && tokens.every((word) => words.has(word)))
     .map((entry) => ({ ...entry, score: (entry.heading.includes(phrase) ? 2 : 0) + (entry.text.includes(phrase) ? 1 : 0) }))
     .sort((a, b) => b.score - a.score || Number(Boolean(b.id)) - Number(Boolean(a.id)) || (a.topic.grade || 0) - (b.topic.grade || 0));
 }

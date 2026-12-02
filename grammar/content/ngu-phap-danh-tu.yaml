@@ -1,0 +1,185 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-danh-tu
+title: Danh từ và cụm danh từ
+group: Từ loại & cụm danh từ
+band: nen-tang
+order: 1
+level: Nền tảng
+status: can-duyet
+subtitle: Số ít, số nhiều, khả năng đếm và cách mở rộng cụm danh từ.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Danh từ đếm được và không đếm được
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Danh từ đếm được và không đếm được
+        items:
+          - formula: a/an + danh từ đếm được số ít · some + danh từ không đếm được
+            hint: Information, advice và furniture thường không có dạng số nhiều khi mang nghĩa thông dụng.
+            en: We bought a desk and some [[furniture]].
+            vi: Chúng tôi mua một chiếc bàn và một ít đồ nội thất.
+          - formula: a piece of + N · a bottle of + N
+            hint: Dùng từ chỉ đơn vị để đếm chất liệu, đồ uống hoặc một đơn vị thông tin.
+            en: She gave me [[two pieces of advice]].
+            vi: Cô ấy cho tôi hai lời khuyên.
+        teacher: >-
+          Cho học sinh xếp information, suggestion, furniture và chair thành hai cột; đổi từ không đếm được
+          thành cụm có đơn vị.
+      - type: quiz
+        title: Tự kiểm tra · Danh từ đếm được và không đếm được
+        items:
+          - q: 'Chọn advice hoặc advices: I need some ___.'
+            answer: advice
+          - q: Viết “hai chai nước” bằng tiếng Anh.
+            answer: two bottles of water
+  - title: Số nhiều và danh từ chỉ đồ vật có hai phần
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Số nhiều và danh từ chỉ đồ vật có hai phần
+        items:
+          - formula: thêm -s/-es · phụ âm + y → -ies · dạng bất quy tắc
+            hint: Một số từ như child, mouse, person đổi cả dạng. Sheep có dạng số ít và số nhiều giống nhau.
+            en: Three [[children]] saw two {{sheep}}.
+            vi: Ba đứa trẻ nhìn thấy hai con cừu.
+          - formula: a pair of + danh từ luôn ở dạng số nhiều
+            hint: Trousers, scissors và glasses chỉ được đếm qua a pair/two pairs khi nói một cặp hay một món.
+            en: I need a new [[pair of scissors]].
+            vi: Tôi cần một chiếc kéo mới.
+      - type: quiz
+        title: Tự kiểm tra · Số nhiều và danh từ chỉ đồ vật có hai phần
+        items:
+          - q: The village has many ___. (family)
+            answer: families
+          - q: These trousers ___ too long. (be, hiện tại)
+            answer: are
+  - title: Sở hữu và danh từ bổ nghĩa
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Sở hữu và danh từ bổ nghĩa
+        items:
+          - formula: người + ’s · danh từ số nhiều tận cùng -s + ’
+            hint: Với số nhiều bất quy tắc không tận cùng -s, dùng ’s như children’s.
+            en: The [[students’]] projects are in the hall.
+            vi: Dự án của các học sinh đang trưng bày ở hội trường.
+          - formula: danh từ bổ nghĩa + danh từ trung tâm · the N of N
+            hint: >-
+              Danh từ cuối thường gọi tên đối tượng chính. Cụm of tự nhiên khi nêu quan hệ như một phần của
+              vật.
+            en: We waited near a [[bus stop]] at the {{end of the road}}.
+            vi: Chúng tôi đứng đợi gần trạm xe buýt ở cuối đường.
+      - type: quiz
+        title: Tự kiểm tra · Sở hữu và danh từ bổ nghĩa
+        items:
+          - q: 'Điền dạng sở hữu số nhiều: The ___ shoes are by the door. (children)'
+            answer:
+              - children’s
+              - children's
+          - q: Trong “a train station”, từ nào là danh từ trung tâm?
+            answer: station
+  - title: Đại từ nhân xưng và it/they
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Đại từ nhân xưng và it/they
+        items:
+          - formula: I/we/she + V · V/giới từ + me/us/her
+            hint: Đại từ chủ ngữ làm chủ thể của động từ. Đại từ tân ngữ đứng sau động từ hoặc giới từ.
+            en: '[[She]] sent {{us}} the map.'
+            vi: Cô ấy gửi bản đồ cho chúng tôi.
+          - formula: it cho vật số ít · they cho nhiều vật hoặc người chưa xác định
+            hint: >-
+              Singular they vẫn đi với are/have. Dùng được khi giới tính của người chưa biết hoặc người ấy
+              dùng they.
+            en: If anyone calls, ask [[them]] to leave a message.
+            vi: Nếu có ai gọi, nhờ họ để lại lời nhắn.
+      - type: quiz
+        title: Tự kiểm tra · Đại từ nhân xưng và it/they
+        items:
+          - q: Please sit next to ___. (đại từ tân ngữ của I)
+            answer: me
+          - q: I bought two lamps. ___ are on the desk. (đại từ)
+            answer: They
+  - title: Từ sở hữu, phản thân và tương hỗ
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Từ sở hữu, phản thân và tương hỗ
+        items:
+          - formula: my + N · mine thay cả cụm danh từ
+            hint: Không đặt danh từ sau mine/yours/hers. Phân biệt its chỉ sở hữu với it’s là it is/has.
+            en: This is [[my notebook]]. Is that one {{yours}}?
+            vi: Đây là vở của tôi. Cuốn kia là của bạn à?
+          - formula: myself/yourself … · each other/one another
+            hint: Dùng phản thân khi chủ thể và đối tượng cùng người. Each other nói các bên tác động qua lại.
+            en: I taught [[myself]] to swim. We help {{each other}} with homework.
+            vi: Tôi tự học bơi. Chúng tôi giúp nhau làm bài.
+      - type: quiz
+        title: Tự kiểm tra · Từ sở hữu, phản thân và tương hỗ
+        items:
+          - q: This umbrella belongs to me. It’s ___.
+            answer: mine
+          - q: Linh looked at ___ in the mirror.
+            answer: herself
+  - title: Danh từ chung, riêng và danh từ tập hợp
+    label: Bài 06
+    color: cam
+    blocks:
+      - type: structures
+        title: Danh từ chung, riêng và danh từ tập hợp
+        items:
+          - formula: danh từ chung · danh từ riêng viết hoa
+            hint: >-
+              Danh từ chung gọi một loại người hoặc vật. Danh từ riêng gọi tên cụ thể. Danh từ cũng có thể chỉ
+              khái niệm như love hay time.
+            en: My sister lives in [[London]].
+            vi: Chị tôi sống ở Luân Đôn.
+          - formula: 'danh từ tập hợp: class, team, family'
+            hint: >-
+              Có thể dùng số ít khi xem nhóm là một đơn vị. Tiếng Anh Anh có thể dùng số nhiều khi nhìn từng
+              thành viên trong nhóm.
+            en: Our [[team]] has ten players.
+            vi: Đội chúng tôi có mười người chơi.
+      - type: quiz
+        title: Tự kiểm tra · Danh từ chung, riêng và danh từ tập hợp
+        items:
+          - q: Trong “Anna bought a book”, từ nào là tên riêng?
+            answer: Anna
+          - q: 'Dùng has hoặc have khi xem nhóm là một đơn vị: The team ___ ten players.'
+            answer: has
+  - title: Đại từ bất định và phạm vi phủ định
+    label: Bài 07
+    color: xanh
+    blocks:
+      - type: structures
+        title: Đại từ bất định và phạm vi phủ định
+        items:
+          - formula: someone/anyone/no one/everyone + động từ số ít
+            hint: Các dạng -one/-body chỉ người. Something/anything/nothing/everything chỉ vật hoặc việc.
+            en: '[[Everyone is]] here. There’s {{nothing}} to worry about.'
+            vi: Mọi người đã có mặt. Không có gì phải lo.
+          - formula: someone/anyone/nobody + tính từ đứng sau
+            hint: >-
+              Tính từ mô tả đặt sau đại từ bất định. Trong câu phủ định thường dùng anything/anyone thay vì
+              thêm một từ phủ định nữa.
+            en: I want to eat [[something warm]]. I don’t want {{anything cold}}.
+            vi: Tôi muốn ăn gì đó ấm. Tôi không muốn món gì lạnh.
+      - type: quiz
+        title: Tự kiểm tra · Đại từ bất định và phạm vi phủ định
+        items:
+          - q: 'Dùng is hoặc are: Everyone ___ ready.'
+            answer: is
+          - q: 'Chọn nothing hoặc anything: She didn’t buy ___ at the shop.'
+            answer: anything
+keywords: nouns plurals countable uncountable personal pronouns reflexive pronouns possessive

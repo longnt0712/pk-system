@@ -1,0 +1,133 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-lien-tu-menh-de
+title: Câu đơn, câu ghép, câu phức và liên từ
+group: Mệnh đề & liên từ
+band: trung-cap
+order: 2
+level: Trung cấp
+status: can-duyet
+subtitle: Nối ý theo thời gian, nguyên nhân, mục đích, kết quả, đối lập và cách thức.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Câu đơn, câu ghép và câu phức
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu đơn, câu ghép và câu phức
+        items:
+          - formula: một mệnh đề độc lập · mệnh đề + and/but/or/so + mệnh đề
+            hint: >-
+              Một câu có thể có hai động từ nhưng chỉ một mệnh đề độc lập. Nhìn chủ ngữ và động từ chia thì ở
+              mỗi vế.
+            en: Lan packed her bag and left. We waved, [[but]] she didn’t see us.
+            vi: Lan xếp đồ vào túi rồi đi. Chúng tôi vẫy tay nhưng cô ấy không thấy.
+          - formula: mệnh đề chính + mệnh đề phụ · dấu phẩy sau mệnh đề phụ đứng đầu
+            hint: Mệnh đề phụ thường cần mệnh đề chính để câu có nghĩa trọn vẹn.
+            en: '[[When I got home]], my brother was cooking.'
+            vi: Khi tôi về nhà, em trai tôi đang nấu ăn.
+      - type: quiz
+        title: Tự kiểm tra · Câu đơn, câu ghép và câu phức
+        items:
+          - q: 'Điền but hoặc because: We waited, ___ nobody came.'
+            answer: but
+          - q: 'Dùng When hoặc But: ___ the bell rang, we went inside.'
+            answer: When
+  - title: Nguyên nhân, nhượng bộ và tương phản
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nguyên nhân, nhượng bộ và tương phản
+        items:
+          - formula: because + mệnh đề · because of + danh từ/cụm danh từ
+            hint: Because có chủ ngữ và động từ theo sau. Because of giới thiệu nguyên nhân dạng cụm danh từ.
+            en: We stayed indoors [[because it rained]]. The match stopped {{because of the rain}}.
+            vi: Chúng tôi ở trong nhà vì trời mưa. Trận đấu dừng vì mưa.
+          - formula: although/even though + mệnh đề · despite/in spite of + N/V-ing
+            hint: >-
+              Trong câu chuẩn dùng although dẫn mệnh đề phụ hoặc but nối hai vế chính. However có cách chấm
+              câu khác.
+            en: '[[Although]] I was tired, I went to class. {{Despite}} the cold, we played outside.'
+            vi: Dù mệt, tôi vẫn đi học. Dù trời lạnh, chúng tôi vẫn chơi ngoài trời.
+        teacher: Để lớp biến đổi một câu từ because sang because of, sau đó đổi câu thứ hai từ although sang despite.
+      - type: quiz
+        title: Tự kiểm tra · Nguyên nhân, nhượng bộ và tương phản
+        items:
+          - q: 'Chọn because hoặc because of: The bus was late ___ heavy snow.'
+            answer: because of
+          - q: 'Chọn Although hoặc Despite: ___ it was late, we kept reading.'
+            answer: Although
+  - title: Mục đích và kết quả
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Mục đích và kết quả
+        items:
+          - formula: to V/in order to + V · so that + S + can/could/will/would + V
+            hint: Dùng so that khi cần nêu riêng người hoặc vật đạt mục đích.
+            en: I wrote it down [[so that my sister could read it]].
+            vi: Tôi ghi lại để chị tôi có thể đọc.
+          - formula: so + adj/adv + that · such + cụm danh từ + that
+            hint: Nếu là danh từ đếm được số ít, dùng such a/an. Many/much/few/little thường kết hợp với so.
+            en: It was [[such a cold day that]] we stayed home.
+            vi: Hôm đó lạnh đến mức chúng tôi ở nhà.
+      - type: quiz
+        title: Tự kiểm tra · Mục đích và kết quả
+        items:
+          - q: I’m turning on the light ___ you can see. (mục đích, viết hai từ)
+            answer: so that
+          - q: 'Chọn so hoặc such: The music was ___ loud that I closed the door.'
+            answer: so
+  - title: Thời gian, nơi chốn và cách thức
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Thời gian, nơi chốn và cách thức
+        items:
+          - formula: when/while/as soon as/before/until + mệnh đề
+            hint: >-
+              Dùng hiện tại đơn trong mệnh đề thời gian khi nói về tương lai, chẳng hạn I’ll call when I
+              arrive.
+            en: I’ll phone you [[as soon as I get home]].
+            vi: Tôi sẽ gọi ngay khi về đến nhà.
+          - formula: where/wherever · as + clause về cách làm · as if/as though
+            hint: As có thể chỉ cách làm theo hướng dẫn. As if diễn đạt vẻ như hay tình huống giả định.
+            en: Put the keys [[where I can see them]]. Do it {{as your teacher showed you}}.
+            vi: Đặt chìa khóa ở chỗ tôi nhìn thấy. Hãy làm theo cách giáo viên chỉ.
+      - type: quiz
+        title: Tự kiểm tra · Thời gian, nơi chốn và cách thức
+        items:
+          - q: I’ll wait here until you ___. (come)
+            answer: come
+          - q: 'Chọn where hoặc while: Sit ___ you can see the board.'
+            answer: where
+  - title: Liên từ cặp và cấu trúc song song
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Liên từ cặp và cấu trúc song song
+        items:
+          - formula: both … and · either … or · neither … nor
+            hint: 'Đặt hai vế cùng loại: hai danh từ, hai động từ hoặc hai cụm có cùng vai trò.'
+            en: You can [[either]] walk home {{or}} take the bus.
+            vi: Bạn có thể đi bộ về hoặc bắt xe buýt.
+          - formula: not only … but also · song song giữa các mục
+            hint: Đặt not only/but also trước hai thành phần muốn nhấn. Trong danh sách, giữ mẫu nhất quán.
+            en: She [[not only]] cooks dinner {{but also}} makes lunch for the next day.
+            vi: Cô ấy không chỉ nấu bữa tối mà còn chuẩn bị bữa trưa cho ngày hôm sau.
+      - type: quiz
+        title: Tự kiểm tra · Liên từ cặp và cấu trúc song song
+        items:
+          - q: We can eat either here ___ at home.
+            answer: or
+          - q: 'Giữ dạng song song: I enjoy reading, singing and ___. (dance)'
+            answer: dancing
+keywords: conjunctions coordination subordination adverbial clauses

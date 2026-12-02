@@ -1,0 +1,106 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-loi-thuong-gap
+title: Các cặp dễ nhầm trong câu tiếng Anh
+group: Cấu tạo từ & văn phong
+band: trung-cap
+order: 3
+level: Trung cấp
+status: can-duyet
+subtitle: Luyện dùng từ trong ngữ cảnh và sửa lỗi ngữ pháp thường gặp.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Do, make, have và take
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Do, make, have và take
+        items:
+          - formula: do homework · make a mistake · have lunch · take a break
+            hint: Học động từ cùng danh từ đi kèm. Các cụm này có thể khác cách nói tiếng Việt.
+            en: I [[do]] my homework before we {{have}} dinner.
+            vi: Tôi làm bài tập trước khi cả nhà ăn tối.
+          - formula: make a plan · do the dishes · take a photo · have a chat
+            hint: Đổi thì ở động từ đầu cụm. Danh từ thường giữ cách dùng quen thuộc.
+            en: We [[took a photo]] outside the school.
+            vi: Chúng tôi chụp một bức ảnh bên ngoài trường.
+      - type: quiz
+        title: Tự kiểm tra · Do, make, have và take
+        items:
+          - q: 'Chọn do hoặc make: You can ___ a mistake and try again.'
+            answer: make
+          - q: 'Chọn take hoặc make: Let’s ___ a break.'
+            answer: take
+  - title: Say, tell, speak và talk
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Say, tell, speak và talk
+        items:
+          - formula: say something · tell someone something · speak a language · talk to/with someone
+            hint: Đặt người nghe sau tell hoặc dùng to với say/talk khi cần.
+            en: Mai [[told me]] a story. She {{spoke}} French with her aunt.
+            vi: Mai kể tôi nghe một câu chuyện. Cô ấy nói tiếng Pháp với dì.
+          - formula: talk about + chủ đề · tell a story/a joke/the truth
+            hint: Một số cụm dùng tell trực tiếp trước danh từ chỉ nội dung.
+            en: We [[talked about]] our day at school.
+            vi: Chúng tôi trò chuyện về ngày học.
+      - type: quiz
+        title: Tự kiểm tra · Say, tell, speak và talk
+        items:
+          - q: 'Chọn said hoặc told: He ___ me the answer.'
+            answer: told
+          - q: 'Chọn say hoặc tell: Please ___ me the truth.'
+            answer: tell
+  - title: In time, on time và at the end
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: In time, on time và at the end
+        items:
+          - formula: on time = đúng giờ · in time = kịp trước khi quá muộn
+            hint: On time so với giờ dự kiến. In time thường đi với for + N hoặc to V.
+            en: The bus came [[on time]], so we got there {{in time}} to buy tickets.
+            vi: Xe đến đúng giờ nên chúng tôi đến kịp mua vé.
+          - formula: at the end of + sự việc/vật · in the end = cuối cùng
+            hint: At the end of chỉ vị trí hoặc thời điểm cuối. In the end nói kết quả sau một quá trình.
+            en: '[[In the end]], we sat at a table {{at the end of}} the room.'
+            vi: Cuối cùng chúng tôi ngồi ở chiếc bàn cuối phòng.
+      - type: quiz
+        title: Tự kiểm tra · In time, on time và at the end
+        items:
+          - q: The class starts at eight. Please arrive ___. (đúng giờ)
+            answer: on time
+          - q: 'Chọn in hoặc at: ___ the end of the film, we went home.'
+            answer: at
+  - title: Văn phong thân mật và trang trọng
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Văn phong thân mật và trang trọng
+        items:
+          - formula: Can you …? · Could you …? · Would you mind + V-ing?
+            hint: Chọn theo người nghe và hoàn cảnh. Với would you mind, dùng V-ing khi nhờ người nghe làm gì.
+            en: Would you mind [[opening]] the door?
+            vi: Bạn mở giúp tôi cánh cửa được không?
+          - formula: dạng đầy đủ hoặc rút gọn · khác biệt Anh–Anh và Anh–Mỹ
+            hint: Viết nhất quán trong cùng tài liệu. Chẳng hạn colour là chính tả Anh–Anh còn color là Anh–Mỹ.
+            en: I’ll send you the file tomorrow. I [[will]] send the file tomorrow.
+            vi: Ngày mai tôi sẽ gửi bạn tệp đó.
+      - type: quiz
+        title: Tự kiểm tra · Văn phong thân mật và trang trọng
+        items:
+          - q: Would you mind ___ here for a minute? (wait)
+            answer: waiting
+          - q: Viết dạng đầy đủ thay cho “We’re ready.”
+            answer:
+              - We are ready.
+              - We are ready
+keywords: common errors formal informal register collocations

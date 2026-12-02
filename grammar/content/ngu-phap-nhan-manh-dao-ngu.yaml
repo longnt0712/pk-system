@@ -1,0 +1,113 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-nhan-manh-dao-ngu
+title: Câu chẻ, nhấn mạnh và đảo ngữ
+group: Nhấn mạnh & liên kết văn bản
+band: nang-cao
+order: 1
+level: Nâng cao
+status: can-duyet
+subtitle: Đổi phần được nhấn trong câu, luyện đảo ngữ với những từ dễ hiểu.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/c1
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Câu chẻ It-cleft và What-cleft
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu chẻ It-cleft và What-cleft
+        items:
+          - formula: It is/was + phần cần nhấn + that/who + phần còn lại
+            hint: Đặt người, vật, nơi hoặc thời gian sau be nếu đó là thông tin muốn làm nổi bật.
+            en: It was [[Lan]] who found the keys.
+            vi: Chính Lan là người tìm thấy chìa khóa.
+          - formula: What + S + V + be + phần cần nhấn
+            hint: What-clause nêu ý đã biết hoặc câu hỏi ngầm. Vế sau be đưa thông tin chính.
+            en: What I need is [[a glass of water]].
+            vi: Điều tôi cần là một cốc nước.
+        teacher: >-
+          Đọc ba câu nhấn vào người, vật và thời gian. Sau mỗi câu, hỏi học sinh vì sao thông tin đó được
+          nhấn.
+      - type: quiz
+        title: Tự kiểm tra · Câu chẻ It-cleft và What-cleft
+        items:
+          - q: 'Dùng that: It was at the bus stop ___ I met her.'
+            answer: that
+          - q: ___ I like best is the music. (dùng mẫu What-cleft)
+            answer: What
+  - title: Nhấn mạnh với do và đưa thành phần lên đầu
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nhấn mạnh với do và đưa thành phần lên đầu
+        items:
+          - formula: do/does/did + V trong câu khẳng định nhấn mạnh
+            hint: Dùng để khẳng định lại hoặc đối chiếu với điều người khác nghĩ. Sau did giữ V nguyên mẫu.
+            en: I [[did call]] you, but your phone was off.
+            vi: Tôi có gọi cho bạn mà, nhưng điện thoại bạn tắt.
+          - formula: thành phần cần đối chiếu + dấu phẩy + câu
+            hint: >-
+              Đưa cụm từ lên trước để liên kết với ý vừa nhắc hoặc nhấn sự đối chiếu. Câu còn lại thường giữ
+              trật tự chủ ngữ–động từ.
+            en: '[[This book]], I really like. The other one is too long.'
+            vi: Cuốn này thì tôi rất thích. Cuốn kia dài quá.
+      - type: quiz
+        title: Tự kiểm tra · Nhấn mạnh với do và đưa thành phần lên đầu
+        items:
+          - q: He ___ like the film, but he thinks it is too long. (do nhấn mạnh, dùng hiện tại)
+            answer: does
+          - q: 'Dùng do nhấn mạnh ở quá khứ: I ___ see your message.'
+            answer: did
+  - title: Đảo ngữ sau Never, Rarely và Only
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Đảo ngữ sau Never, Rarely và Only
+        items:
+          - formula: Never/Rarely/Not until/Only then + trợ động từ + S + V
+            hint: >-
+              Sau một cụm hạn chế hoặc phủ định đưa lên đầu, đổi trật tự ở mệnh đề chính. Nếu chưa có trợ động
+              từ, dùng do/does/did.
+            en: Only then [[did I see]] the open door.
+            vi: Chỉ lúc đó tôi mới thấy cánh cửa mở.
+          - formula: Not until + mốc/mệnh đề + trợ động từ + S + V
+            hint: Đảo sau toàn bộ cụm Not until, ở vế chính. Vế chỉ thời gian bên trong giữ trật tự thường.
+            en: Not until I got home [[did I read]] the note.
+            vi: Mãi đến khi về nhà tôi mới đọc lời nhắn.
+      - type: quiz
+        title: Tự kiểm tra · Đảo ngữ sau Never, Rarely và Only
+        items:
+          - q: Only then ___ we understand why she left. (quá khứ)
+            answer: did
+          - q: Not until the bus stopped ___ we get off. (quá khứ)
+            answer: did
+  - title: Hardly, No sooner và đảo địa điểm
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hardly, No sooner và đảo địa điểm
+        items:
+          - formula: Hardly/Scarcely had + S + V3 + when · No sooner had + S + V3 + than
+            hint: Diễn đạt một việc vừa xảy ra thì việc khác xảy ra ngay.
+            en: No sooner [[had we sat down]] than the bell rang.
+            vi: Chúng tôi vừa ngồi xuống thì chuông reo.
+          - formula: Here/There + V + cụm danh từ · Here/There + đại từ + V
+            hint: Có thể đảo khi chủ ngữ là cụm danh từ. Với đại từ, thường giữ đại từ trước động từ.
+            en: Here [[comes the bus]]. There {{it goes}}.
+            vi: Xe buýt đến rồi. Nó đi rồi kìa.
+      - type: quiz
+        title: Tự kiểm tra · Hardly, No sooner và đảo địa điểm
+        items:
+          - q: Hardly had I closed the door ___ someone knocked. (when / than)
+            answer: when
+          - q: 'Chọn đúng với đại từ: Here comes it. / Here it comes.'
+            answer:
+              - Here it comes.
+              - Here it comes
+keywords: cleft sentences inversion emphasis fronting

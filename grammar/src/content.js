@@ -5,17 +5,25 @@ const files = import.meta.glob(['../content/*.{yaml,yml}', '!../content/_*.{yaml
 
 // Groups on the home page, in this order. A group appears only when it has a topic; unknown groups go last.
 export const GROUP_ORDER = [
-  'Global Success',
+  'Cấu trúc câu & câu hỏi',
+  'Từ loại & cụm danh từ',
+  'Tính từ, trạng từ & so sánh',
+  'Giới từ & cụm động từ',
   'Thì',
+  'Động từ khuyết thiếu',
   'Động từ nguyên mẫu & V-ing',
   'Câu bị động',
   'Câu điều kiện',
+  'Mệnh đề & liên từ',
   'Mệnh đề quan hệ',
   'Câu tường thuật',
-  'So sánh',
-  'Từ loại & giới từ'
+  'Nhấn mạnh & liên kết văn bản',
+  'Cấu tạo từ & văn phong',
+  'Global Success'
 ];
 
+export const SCHOOL_COLLECTION = 'global-success';
+export const BANDS = { 'nen-tang': 'Nền tảng', 'trung-cap': 'Trung cấp', 'nang-cao': 'Nâng cao' };
 const TONES = { cam: 'or', xanh: 'bl', toi: 'ink' };
 
 export const topics = Object.entries(files)
@@ -27,9 +35,13 @@ export function findTopic(id) {
   return topics.find((topic) => topic.id === id) || null;
 }
 
-export function groupedTopics() {
+export function isSchoolTopic(topic) {
+  return topic.group === 'Global Success';
+}
+
+export function groupedTopics(school) {
   const groups = new Map();
-  for (const topic of topics) {
+  for (const topic of topics.filter((entry) => isSchoolTopic(entry) === school)) {
     const name = topic.group || 'Khác';
     if (!groups.has(name)) { groups.set(name, []); }
     groups.get(name).push(topic);
@@ -40,7 +52,7 @@ export function groupedTopics() {
   };
   return [...groups.entries()]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b, 'vi'))
-    .map(([name, list]) => ({ name, topics: list }));
+    .map(([name, list]) => ({ name, topics: list.sort((a, b) => (a.order || 0) - (b.order || 0)) }));
 }
 
 export function partTone(part) {

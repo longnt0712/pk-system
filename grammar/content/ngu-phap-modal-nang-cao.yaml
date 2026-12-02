@@ -1,0 +1,124 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-modal-nang-cao
+title: Suy đoán và modal perfect
+group: Động từ khuyết thiếu
+band: nang-cao
+order: 2
+level: Nâng cao
+status: can-duyet
+subtitle: Suy luận về hiện tại và quá khứ, diễn đạt khả năng chưa thành và điều lẽ ra nên làm.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/c1
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Suy đoán về hiện tại
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Suy đoán về hiện tại
+        items:
+          - formula: must + V · may/might/could + V · can’t + V
+            hint: >-
+              Must thường là suy luận mạnh. Might/could nêu khả năng. Can’t nêu khả năng rất khó tin hoặc bị
+              loại.
+            en: The lights are on. Someone [[must be]] inside.
+            vi: Đèn đang bật. Hẳn có người bên trong.
+          - formula: modal + be + V-ing
+            hint: Dùng để suy đoán về hành động đang tiến hành.
+            en: They aren’t answering. They [[might be driving]].
+            vi: Họ không nghe máy. Có thể họ đang lái xe.
+      - type: quiz
+        title: Tự kiểm tra · Suy đoán về hiện tại
+        items:
+          - q: 'Dùng must hoặc can’t: This ___ be the right key. It doesn’t fit.'
+            answer:
+              - can’t
+              - can't
+              - cannot
+          - q: 'Dùng may: She ___ working in the next room.'
+            answer: may be
+  - title: Suy đoán về quá khứ
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Suy đoán về quá khứ
+        items:
+          - formula: must/might/can’t + have + V3
+            hint: Dạng have + V3 đưa suy luận về thời điểm trước hiện tại.
+            en: The package is gone. It [[must have arrived]] while I was away.
+            vi: Gói hàng không còn ở đó. Hẳn nó đã đến lúc tôi vắng nhà.
+          - formula: can’t/couldn’t have + V3
+            hint: Dùng khi bằng chứng khiến người nói bác bỏ một cách giải thích về quá khứ.
+            en: Nora was at home. She [[can’t have been]] at the party.
+            vi: Nora ở nhà. Cô ấy không thể có mặt ở bữa tiệc.
+      - type: quiz
+        title: Tự kiểm tra · Suy đoán về quá khứ
+        items:
+          - q: 'Dùng might: He ___ left before lunch.'
+            answer: might have
+          - q: 'Dùng can’t: They ___ seen us. We never went there.'
+            answer:
+              - can’t have
+              - can't have
+              - cannot have
+  - title: Đánh giá và cơ hội đã qua
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Đánh giá và cơ hội đã qua
+        items:
+          - formula: should/ought to have + V3 · shouldn’t have + V3
+            hint: >-
+              Nói việc lẽ ra nên làm hoặc lẽ ra không nên làm. Dạng này cũng có thể nói một điều đáng lẽ đã
+              xảy ra theo dự kiến.
+            en: I [[should have checked]] the date before booking.
+            vi: Lẽ ra tôi nên kiểm tra ngày trước khi đặt.
+          - formula: could have + V3 · would have + V3
+            hint: >-
+              Could have có thể nói cơ hội đã bỏ lỡ hoặc khả năng. Would have nói kết quả giả định trong quá
+              khứ khi có điều kiện.
+            en: I [[could have called]], but I decided to wait.
+            vi: Tôi đã có thể gọi, nhưng tôi quyết định đợi.
+        teacher: >-
+          Đưa cùng một tình huống và so sánh shouldn't have, couldn't have, might have. Hỏi câu nào là phê
+          bình và câu nào là suy đoán.
+      - type: quiz
+        title: Tự kiểm tra · Đánh giá và cơ hội đã qua
+        items:
+          - q: They should have ___ you about the change. (tell)
+            answer: told
+          - q: 'Dùng would: I ___ helped if I’d known.'
+            answer:
+              - would have
+              - '''d have'
+  - title: Việc không cần làm trong quá khứ
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Việc không cần làm trong quá khứ
+        items:
+          - formula: needn’t have + V3
+            hint: Người nói đã làm việc đó, rồi nhận xét rằng việc ấy không cần thiết.
+            en: I [[needn’t have brought]] a cup. There were cups on the table.
+            vi: Tôi đã mang cốc nhưng không cần, vì trên bàn có sẵn cốc.
+          - formula: didn’t need to + V
+            hint: Nói việc không cần thiết. Riêng cấu trúc này không khẳng định việc đó đã làm hay chưa.
+            en: I [[didn’t need to book]] anything because there were plenty of seats.
+            vi: Tôi không cần đặt trước vì còn nhiều chỗ.
+      - type: quiz
+        title: Tự kiểm tra · Việc không cần làm trong quá khứ
+        items:
+          - q: You needn’t have ___ lunch. I had already cooked. (buy)
+            answer: bought
+          - q: 'Dùng động từ need ở dạng phủ định với did: We ___ to pay before the trip.'
+            answer:
+              - didn’t need
+              - didn't need
+              - did not need
+keywords: modal perfect deduction probability past modals

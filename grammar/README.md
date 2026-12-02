@@ -1,6 +1,14 @@
 # Ngữ pháp tiếng Anh · IELTS Room
 
-Trang `/grammar/` dùng chung nội dung YAML cho chế độ đọc, bài tự kiểm tra và trình chiếu. Chọn **Global Success**, khối lớp và **Chiếu mục này** ở Unit muốn dạy. Nút **Trình chiếu** ở đầu chuyên đề mở từ slide bìa.
+Trang `/grammar/` dùng chung nội dung YAML cho chế độ đọc, bài tự kiểm tra và trình chiếu. Chọn **Ngữ pháp tổng quát** để học theo mức độ hoặc **Global Success lớp 1–12** để học theo sách. **Chiếu mục này** mở thẳng bài đang chọn. Nút **Trình chiếu** ở đầu chuyên đề mở từ slide bìa.
+
+## Lộ trình tổng quát
+
+- **Nền tảng**. Thành phần câu, câu hỏi, phủ định, danh từ, đại từ, mạo từ, lượng từ, tính từ, trạng từ, giới từ và các thì trước hết cần để giao tiếp.
+- **Trung cấp**. Quá khứ và tương lai, so sánh, cụm động từ, các dạng theo sau động từ, bị động, sai khiến, điều kiện, mệnh đề, tường thuật và phối hợp thì.
+- **Nâng cao**. Điều ước và giả định, suy đoán, câu chẻ, đảo ngữ, bàng thái cách và liên kết văn bản.
+
+Các mức trên phân loại độ khó của cấu trúc. Câu ví dụ và bài tập dùng từ vựng thông dụng ở mức A1–B1, kể cả khi cấu trúc thuộc mức nâng cao. Phạm vi tham khảo các nhóm kiến thức trong sách của Mai Lan Hương và Hà Thanh Uyên cùng tài liệu LearnEnglish. Phần giảng, ví dụ và bài tập được soạn riêng cho trang web. [Bản đọc thử của Zenbooks](https://file.hstatic.net/1000230347/file/giai_thich_ngu_phap_tieng_anh_demo_a771236bda8d489f8fa5c0da91a7b2f7.pdf#page=3) · [British Council LearnEnglish](https://learnenglish.britishcouncil.org/free-resources/grammar) · [Danh mục từ vựng Oxford](https://www.oxfordlearnersdictionaries.com/about/wordlists/oxford3000-5000)
 
 ## Chạy thử và kiểm tra
 
@@ -17,7 +25,7 @@ Mở địa chỉ Vite in ra sau khi chạy `dev`. Kiểm tra nội dung trong m
 ## Thêm và sửa chuyên đề
 
 - Sao chép `content/_mau.yaml` sang một tệp mới có tên không dấu. Trường `id` phải duy nhất và được dùng trong đường dẫn.
-- Đặt `group` để xếp chuyên đề trên trang chủ, `grade` để lọc theo lớp, `parts` để chia Unit. Mỗi mục trong `blocks` sẽ hiện ở trang đọc và tạo slide tương ứng.
+- Đặt `group` để xếp chuyên đề và `order` để sắp xếp trong nhóm. Dùng `band` để lọc theo mức độ cho bộ tổng quát, hoặc nhóm `Global Success` và `grade` để lọc theo lớp. Mỗi mục trong `blocks` sẽ hiện ở trang đọc và tạo slide tương ứng.
 - Trong ví dụ, `[[...]]` tô cam, `{{...}}` tô xanh và `__...__` gạch chân. Trường `teacher` dùng cho ghi chú trên màn hình giáo viên. `answer` nhận một chuỗi hoặc một danh sách đáp án được chấp nhận.
 - Bộ Global Success gồm 12 tệp `content/global-success-lop-*.yaml`. Phần giải thích, ví dụ và bài tập do IELTS Room soạn theo phạm vi từng Unit. Mục **Nguồn đối chiếu** nằm cuối trang bài học. Dùng trạng thái `can-duyet` trong thời gian rà soát và đổi sang `da-duyet` sau khi kiểm tra.
 - Chạy `npm run check` sau khi sửa. Script báo tệp, phần và block có lỗi.

@@ -1,0 +1,143 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-tuong-lai
+title: Cách diễn đạt tương lai
+group: Thì
+band: trung-cap
+order: 3
+level: Trung cấp
+status: can-duyet
+subtitle: Will, going to, lịch và kế hoạch, tương lai tiếp diễn và tương lai hoàn thành.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Will và be going to
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Will và be going to
+        items:
+          - formula: will + V · am/is/are going to + V
+            hint: >-
+              Will thường nói quyết định lúc nói hoặc dự đoán. Going to thường nói dự định đã có hoặc dự đoán
+              có dấu hiệu hiện tại.
+            en: I’ll [[get]] the phone. Look at those clouds. It’s {{going to rain}}.
+            vi: Tôi sẽ nghe máy. Nhìn mây kìa. Trời sắp mưa.
+          - formula: will + V cho cam kết, lời đề nghị và dự đoán · will not/won’t + V
+            hint: Lời hứa với will nói người phát ngôn cam kết thực hiện.
+            en: I [[won’t tell]] anyone your name.
+            vi: Tôi sẽ không cho ai biết tên bạn.
+      - type: quiz
+        title: Tự kiểm tra · Will và be going to
+        items:
+          - q: 'Dùng going to: We ___ paint the kitchen this weekend. (we have already decided)'
+            answer:
+              - are going to
+              - '''re going to'
+          - q: 'Điền dạng rút gọn phủ định: We ___ be late.'
+            answer:
+              - won’t
+              - won't
+  - title: Lịch cố định và kế hoạch đã sắp xếp
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Lịch cố định và kế hoạch đã sắp xếp
+        items:
+          - formula: hiện tại đơn cho lịch · hiện tại tiếp diễn cho sắp xếp đã có
+            hint: >-
+              Một lịch công bố được mô tả bằng hiện tại đơn. Cuộc hẹn đã thu xếp thường dùng hiện tại tiếp
+              diễn.
+            en: The play [[starts]] at seven. We’re {{meeting}} at the café at six.
+            vi: Vở kịch bắt đầu lúc bảy. Chúng ta hẹn nhau ở quán lúc sáu.
+          - formula: be about to + V · be due to + V
+            hint: Be about to nói việc sắp xảy ra rất gần. Be due to nói việc theo lịch hoặc dự kiến.
+            en: Please take your seats. The film is [[about to start]].
+            vi: Mời quý vị ngồi. Phim sắp bắt đầu rồi.
+        teacher: >-
+          Đưa hai tình huống: vừa nghe điện thoại reo và nhìn thấy đám mây đen. Cho học sinh chọn dạng tương
+          lai phù hợp rồi giải thích.
+      - type: quiz
+        title: Tự kiểm tra · Lịch cố định và kế hoạch đã sắp xếp
+        items:
+          - q: 'Dùng hiện tại đơn: The last train ___ at 11:40 tonight. (leave)'
+            answer: leaves
+          - q: The flight is due ___ land at 6:25.
+            answer: to
+  - title: Tương lai tiếp diễn (Future Continuous)
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Tương lai tiếp diễn (Future Continuous)
+        items:
+          - formula: will be + V-ing
+            hint: Nói việc sẽ đang diễn ra tại một thời điểm tương lai.
+            en: At this time tomorrow, I [[will be flying]] to Japan.
+            vi: Giờ này ngày mai tôi sẽ đang bay đến Nhật.
+          - formula: Will + S + be + V-ing?
+            hint: Có thể dùng để hỏi kế hoạch một cách trung tính hoặc lịch sự.
+            en: '[[Will]] you {{be using}} the meeting room after lunch?'
+            vi: Bạn có dùng phòng họp sau bữa trưa không?
+      - type: quiz
+        title: Tự kiểm tra · Tương lai tiếp diễn (Future Continuous)
+        items:
+          - q: At eight tonight, I ___ my students online. (teach, tương lai tiếp diễn)
+            answer:
+              - will be teaching
+              - '''ll be teaching'
+          - q: Will your team be ___ the room tomorrow? (use)
+            answer: using
+  - title: Tương lai hoàn thành (Future Perfect)
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Tương lai hoàn thành (Future Perfect)
+        items:
+          - formula: will have + V3/ed
+            hint: Dùng khi một việc sẽ hoàn tất vào hoặc trước mốc tương lai.
+            en: By Monday, Rosa [[will have finished]] the report.
+            vi: Chậm nhất vào thứ Hai, Rosa sẽ hoàn thành báo cáo.
+          - formula: by + hạn chót · by the time + hiện tại đơn
+            hint: Trong mệnh đề thời gian của câu tương lai thường dùng hiện tại đơn.
+            en: By the time you [[arrive]], I {{will have cleaned}} the room.
+            vi: Khi bạn đến, tôi sẽ đã dọn xong phòng.
+      - type: quiz
+        title: Tự kiểm tra · Tương lai hoàn thành (Future Perfect)
+        items:
+          - q: By the end of May we ___ all ten lessons. (complete, tương lai hoàn thành)
+            answer:
+              - will have completed
+              - '''ll have completed'
+          - q: By the time she ___ here, we’ll have eaten. (get)
+            answer: gets
+  - title: Tương lai hoàn thành tiếp diễn (Future Perfect Continuous)
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Tương lai hoàn thành tiếp diễn (Future Perfect Continuous)
+        items:
+          - formula: will have been + V-ing
+            hint: Nhấn khoảng thời gian của một quá trình tính đến mốc tương lai.
+            en: In June, I [[will have been working]] here for ten years.
+            vi: Đến tháng Sáu, tôi sẽ làm việc ở đây được mười năm.
+          - formula: will have + V3 cho kết quả · will have been + V-ing cho quá trình
+            hint: Với động từ trạng thái như own, dạng không tiếp diễn thường tự nhiên hơn.
+            en: In May, she [[will have owned]] the shop for a year.
+            vi: Đến tháng Năm, cô ấy sẽ sở hữu cửa hàng được một năm.
+      - type: quiz
+        title: Tự kiểm tra · Tương lai hoàn thành tiếp diễn (Future Perfect Continuous)
+        items:
+          - q: By six, we ___ for five hours. (drive, tương lai hoàn thành tiếp diễn)
+            answer:
+              - will have been driving
+              - '''ll have been driving'
+          - q: 'Điền từ còn thiếu: In April, he’ll have ___ studying French for a year.'
+            answer: been
+keywords: future simple future continuous future perfect continuous future forms

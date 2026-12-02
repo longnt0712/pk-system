@@ -1,0 +1,109 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-chinh-ta-dau-cau
+title: Chính tả, dấu câu và cách viết câu
+group: Cấu tạo từ & văn phong
+band: nen-tang
+order: 2
+level: Nền tảng
+status: can-duyet
+subtitle: Viết hoa, nháy đơn, dấu phẩy và các đuôi -s, -ed, -ing.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Viết hoa và dấu kết câu
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Viết hoa và dấu kết câu
+        items:
+          - formula: Viết hoa đầu câu, I, tên riêng, ngày, tháng và quốc tịch.
+            hint: Dùng dấu hỏi cho câu hỏi trực tiếp. Câu kể có phần hỏi gián tiếp thường kết thúc bằng dấu chấm.
+            en: I met [[Lan]] on [[Tuesday]].
+            vi: Tôi gặp Lan vào thứ Ba.
+          - formula: Dùng dấu hỏi khi cả câu là câu hỏi.
+            hint: Nếu cả câu là câu hỏi, có thể có dấu ? dù một phần bên trong giữ trật tự câu kể.
+            en: Could you tell me where the station is[[?]]
+            vi: Bạn có thể cho tôi biết ga ở đâu không?
+      - type: quiz
+        title: Tự kiểm tra · Viết hoa và dấu kết câu
+        items:
+          - q: Chọn A hoặc B. A. We met on Monday. B. We met on monday.
+            answer: A
+          - q: 'Điền đúng dấu câu: Where are my shoes___'
+            answer: '?'
+  - title: Dấu nháy đơn và dạng rút gọn
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Dấu nháy đơn và dạng rút gọn
+        items:
+          - formula: ’ thay chữ bị lược hoặc đánh dấu sở hữu
+            hint: Phân biệt it’s = it is/has và its = của nó. Dấu nháy không dùng để viết số nhiều thông thường.
+            en: '[[It’s]] cold, and the cat is washing {{its}} paws.'
+            vi: Trời lạnh và con mèo đang liếm chân.
+          - formula: you’re = you are · they’re = they are · your/their chỉ sở hữu
+            hint: Đọc cả cụm theo nghĩa trước khi chọn dạng. There thường nêu nơi chốn hoặc làm chủ ngữ giả.
+            en: '[[They’re]] looking for {{their}} keys.'
+            vi: Họ đang tìm chìa khóa của mình.
+      - type: quiz
+        title: Tự kiểm tra · Dấu nháy đơn và dạng rút gọn
+        items:
+          - q: 'Chọn its hoặc it’s: The dog is playing with ___ ball.'
+            answer: its
+          - q: 'Chọn your hoặc you’re: I think ___ right.'
+            answer:
+              - you’re
+              - you're
+  - title: Dấu phẩy và ranh giới giữa các câu
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Dấu phẩy và ranh giới giữa các câu
+        items:
+          - formula: mệnh đề phụ đứng đầu, + mệnh đề chính
+            hint: Dùng dấu phẩy để tách phần dẫn dài. Cũng dùng dấu phẩy hai bên thông tin chèn thêm.
+            en: '[[After we ate dinner]], we played cards.'
+            vi: Sau khi ăn tối, chúng tôi chơi bài.
+          - formula: mệnh đề độc lập. However, mệnh đề độc lập.
+            hint: >-
+              Tách hai câu hoàn chỉnh bằng chấm, chấm phẩy hoặc liên từ phù hợp. Một dấu phẩy đơn thường không
+              đủ để nối chúng.
+            en: The book was long. [[However]], I read it in one day.
+            vi: Sách dài. Tuy nhiên tôi đọc hết trong một ngày.
+        teacher: 'Viết một câu ghép nối sai bằng dấu phẩy và để lớp sửa theo hai cách: tách câu hoặc dùng liên từ.'
+      - type: quiz
+        title: Tự kiểm tra · Dấu phẩy và ranh giới giữa các câu
+        items:
+          - q: 'Điền dấu câu: When the bus arrived___ we got on. (dùng dấu phẩy)'
+            answer: ','
+          - q: 'Thêm dấu phẩy sau từ nối: However___ I came back. (chỉ nhập dấu)'
+            answer: ','
+  - title: Chính tả của -s, -ed và -ing
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Chính tả của -s, -ed và -ing
+        items:
+          - formula: phụ âm + y → -ies hoặc -ied · nguyên âm + y thường giữ y
+            hint: Try thành tries/tried, play thành plays/played. Trước -ing, try giữ y.
+            en: She [[studies]] at home, but yesterday she {{studied}} at the library.
+            vi: Cô ấy học ở nhà, nhưng hôm qua học ở thư viện.
+          - formula: bỏ e câm trước -ing · gấp phụ âm cuối trong run → running, stop → stopped
+            hint: Với từ dài, vị trí trọng âm cũng ảnh hưởng. Write → writing, lie → lying.
+            en: He’s [[writing]] a note while the children are {{running}}.
+            vi: Cậu ấy đang viết lời nhắn trong khi các em đang chạy.
+      - type: quiz
+        title: Tự kiểm tra · Chính tả của -s, -ed và -ing
+        items:
+          - q: My sister ___ English every day. (study)
+            answer: studies
+          - q: They are ___ in the pool. (swim)
+            answer: swimming
+keywords: spelling punctuation capitalisation capitalization apostrophes

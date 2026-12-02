@@ -113,13 +113,20 @@ for (const file of files) {
   catch (error) { report(file, `YAML không hợp lệ. ${error.mark ? `Kiểm tra dòng ${error.mark.line + 1}.` : error.message}`); continue; }
   if (!record(topic)) { report(file, 'nội dung phải là một chuyên đề'); continue; }
   strings(topic, ['id', 'title', 'group', 'status'], file);
-  strings(topic, ['subtitle', 'level', 'summary', 'tip'], file, true);
+  strings(topic, ['subtitle', 'level', 'summary', 'tip', 'keywords'], file, true);
   if (nonempty(topic.id)) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(topic.id)) { report(file, '`id` chỉ dùng chữ thường không dấu, số và dấu gạch ngang'); }
+    if (topic.id === 'global-success') { report(file, '`global-success` là đường dẫn của bộ Global Success'); }
     if (ids.has(topic.id)) { report(file, `\`id\` trùng với ${ids.get(topic.id)}`); }
     ids.set(topic.id, file);
   }
   if (!['da-duyet', 'can-duyet'].includes(topic.status)) { report(file, '`status` cần là `da-duyet` hoặc `can-duyet`'); }
+  if (topic.band !== undefined && !['nen-tang', 'trung-cap', 'nang-cao'].includes(topic.band)) {
+    report(file, '`band` cần là `nen-tang`, `trung-cap` hoặc `nang-cao`');
+  }
+  if (topic.order !== undefined && (!Number.isInteger(topic.order) || topic.order < 1)) {
+    report(file, '`order` phải là số nguyên dương');
+  }
   if (topic.grade !== undefined && (!Number.isInteger(topic.grade) || topic.grade < 1 || topic.grade > 12)) { report(file, '`grade` phải là số nguyên từ 1 đến 12'); }
   list(topic, 'sources', file, (source, location) => {
     if (!record(source)) { report(location, 'cần có tiêu đề và đường dẫn nguồn'); return; }

@@ -1,0 +1,129 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-so-sanh
+title: So sánh tính từ và trạng từ
+group: Tính từ, trạng từ & so sánh
+band: trung-cap
+order: 2
+level: Trung cấp
+status: can-duyet
+subtitle: So sánh hơn, nhất, ngang bằng, bội số và các mẫu so sánh kép.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: So sánh hơn
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: So sánh hơn
+        items:
+          - formula: adj/adv ngắn + -er · more + adj/adv dài + than
+            hint: >-
+              Tính từ một âm tiết thường thêm -er. Trạng từ -ly thường dùng more. Động từ cần trạng từ khi so
+              sánh cách làm.
+            en: The first route is [[shorter]] and drivers move {{more slowly}} on it.
+            vi: Tuyến đầu ngắn hơn và tài xế đi chậm hơn trên đó.
+          - formula: good/well → better · bad/badly → worse · far → farther/further
+            hint: Farther và further đều có thể chỉ khoảng cách; further cũng chỉ thêm về mức độ hoặc thông tin.
+            en: The new speaker works [[better]] than the old one.
+            vi: Loa mới hoạt động tốt hơn loa cũ.
+      - type: quiz
+        title: Tự kiểm tra · So sánh hơn
+        items:
+          - q: Linh explained the rule ___ than I did. (clearly)
+            answer: more clearly
+          - q: This book is ___ than the first one. (good)
+            answer: better
+  - title: So sánh nhất
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: So sánh nhất
+        items:
+          - formula: the + adj-est · the most/least + adj
+            hint: Nêu phạm vi bằng in + nơi/nhóm hoặc of + các đối tượng được so sánh.
+            en: It’s [[the least expensive]] option of the three.
+            vi: Đây là lựa chọn ít tốn kém nhất trong ba lựa chọn.
+          - formula: one of the + so sánh nhất + N số nhiều
+            hint: Danh từ sau one of ở số nhiều. Khi cả cụm làm chủ ngữ, động từ chính hòa hợp với one.
+            en: This is one of the [[oldest bridges]] in the region.
+            vi: Đây là một trong những cây cầu lâu đời nhất vùng.
+      - type: quiz
+        title: Tự kiểm tra · So sánh nhất
+        items:
+          - q: Mila is the ___ runner on the team. (fast)
+            answer: fastest
+          - q: This was one of the most difficult ___. (question)
+            answer: questions
+  - title: So sánh ngang bằng và bội số
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: So sánh ngang bằng và bội số
+        items:
+          - formula: (not) as + adj/adv + as
+            hint: Giữ tính từ hoặc trạng từ ở dạng gốc. Dạng phủ định nói một đối tượng không đạt cùng mức.
+            en: The second chair isn’t [[as comfortable as]] the first.
+            vi: Chiếc ghế thứ hai không êm bằng chiếc đầu.
+          - formula: twice/three times + as + adj + as
+            hint: Mẫu này dễ hiểu khi nói kích thước hoặc số lượng gấp nhiều lần.
+            en: Their new room is [[twice as wide as]] the old one.
+            vi: Phòng mới của họ rộng gấp đôi phòng cũ.
+      - type: quiz
+        title: Tự kiểm tra · So sánh ngang bằng và bội số
+        items:
+          - q: She can type as ___ as I can. (quickly)
+            answer: quickly
+          - q: The blue box is ___ as heavy as the red one. (gấp đôi)
+            answer: twice
+  - title: Từ bổ nghĩa và so sánh tương đương
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Từ bổ nghĩa và so sánh tương đương
+        items:
+          - formula: much/far/a lot · a little/slightly + so sánh hơn
+            hint: Dùng much để nhấn chênh lệch lớn; slightly nêu chênh lệch nhỏ.
+            en: The bus was [[slightly faster]] than we expected.
+            vi: Xe buýt nhanh hơn dự đoán một chút.
+          - formula: that/those hoặc đại từ sở hữu thay cụm danh từ cùng loại
+            hint: So sánh hai thứ tương ứng, như lương với lương hoặc bản đồ với bản đồ.
+            en: Her notes are clearer than [[mine]].
+            vi: Ghi chép của cô ấy rõ hơn ghi chép của tôi.
+      - type: quiz
+        title: Tự kiểm tra · Từ bổ nghĩa và so sánh tương đương
+        items:
+          - q: 'Chọn much hoặc very: The questions are ___ harder this time.'
+            answer: much
+          - q: 'Điền đại từ sở hữu: Your room is bigger than my room. → Your room is bigger than ___.'
+            answer: mine
+  - title: So sánh kép
+    label: Bài 05
+    color: cam
+    blocks:
+      - type: structures
+        title: So sánh kép
+        items:
+          - formula: comparative + and + comparative · more and more + adj
+            hint: Diễn đạt một xu hướng tăng dần theo thời gian.
+            en: The nights are getting [[colder and colder]].
+            vi: Đêm ngày càng lạnh.
+          - formula: The + comparative + clause, the + comparative + clause
+            hint: Hai xu hướng có liên hệ. Dùng the trước cả hai vế so sánh.
+            en: '[[The longer]] we wait, {{the more expensive}} the tickets become.'
+            vi: Càng đợi lâu, vé càng đắt.
+        teacher: Viết The more you practise, … rồi để học sinh hoàn thành theo nhiều kết quả hợp lý.
+      - type: quiz
+        title: Tự kiểm tra · So sánh kép
+        items:
+          - q: The town is becoming more and ___ crowded.
+            answer: more
+          - q: The harder we work, ___ we finish. (càng sớm)
+            answer: the sooner
+keywords: comparatives superlatives equality comparative adjectives

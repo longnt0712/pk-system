@@ -1,0 +1,83 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-dong-tu-bat-quy-tac
+title: Động từ bất quy tắc và dạng động từ
+group: Thì
+band: nen-tang
+order: 4
+level: Nền tảng
+status: can-duyet
+subtitle: Phân biệt V, V2 và V3 với các nhóm động từ thường gặp.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: V2 và V3 có dạng khác nhau
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: V2 và V3 có dạng khác nhau
+        items:
+          - formula: go–went–gone · see–saw–seen · take–took–taken · write–wrote–written
+            hint: Dùng V2 ở câu kể quá khứ đơn, V3 sau have/has/had hoặc trong bị động.
+            en: I [[wrote]] a letter yesterday. She has {{written}} two today.
+            vi: Hôm qua tôi viết một lá thư. Hôm nay cô ấy đã viết hai lá.
+          - formula: do–did–done · eat–ate–eaten · drink–drank–drunk
+            hint: Khi did là trợ động từ câu hỏi, động từ chính về nguyên mẫu.
+            en: What [[did]] you {{eat}}? I [[ate]] some bread.
+            vi: Bạn đã ăn gì? Tôi ăn một ít bánh mì.
+        teacher: Đọc câu hiện tại, quá khứ rồi câu có have. Để người học đổi cùng một động từ qua ba cột V, V2, V3.
+      - type: quiz
+        title: Tự kiểm tra · V2 và V3 có dạng khác nhau
+        items:
+          - q: We have ___ this film before. (see)
+            answer: seen
+          - q: Did you ___ your homework? (do)
+            answer: do
+  - title: V2 và V3 giống nhau
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: V2 và V3 giống nhau
+        items:
+          - formula: buy–bought–bought · think–thought–thought · make–made–made
+            hint: Các dạng giống nhau vẫn có vai trò khác nhau. Nhìn trợ động từ và thời gian để chọn cách dùng.
+            en: We [[bought]] a lamp last week. Sara has {{bought}} one too.
+            vi: Tuần trước chúng tôi mua một chiếc đèn. Sara cũng đã mua một chiếc.
+          - formula: bring–brought–brought · find–found–found · leave–left–left
+            hint: Học động từ theo ba dạng và đặt mỗi dạng vào một câu ngắn.
+            en: I have [[found]] my book, but I’ve {{left}} my keys at home.
+            vi: Tôi tìm được sách rồi, nhưng để quên chìa khóa ở nhà.
+      - type: quiz
+        title: Tự kiểm tra · V2 và V3 giống nhau
+        items:
+          - q: I ___ a cake yesterday. (make)
+            answer: made
+          - q: She had ___ the book by noon. (bring)
+            answer: brought
+  - title: Động từ giữ nguyên hình thức
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Động từ giữ nguyên hình thức
+        items:
+          - formula: cut–cut–cut · put–put–put · hit–hit–hit · set–set–set
+            hint: Nhìn chủ ngữ, trợ động từ và mốc thời gian để nhận diện thì vì dạng từ không thay đổi.
+            en: He [[put]] the keys down an hour ago.
+            vi: Một tiếng trước cậu ấy đã đặt chìa khóa xuống.
+          - formula: read–read–read có chính tả giống nhau
+            hint: Dạng gốc read phát âm gần với “reed”. V2 và V3 read phát âm giống red.
+            en: I [[read]] the email yesterday. I’ve {{read}} it twice now.
+            vi: Tôi đọc thư hôm qua. Tính đến giờ tôi đã đọc hai lần.
+      - type: quiz
+        title: Tự kiểm tra · Động từ giữ nguyên hình thức
+        items:
+          - q: The bread has been ___. (cut)
+            answer: cut
+          - q: Viết quá khứ của read.
+            answer: read
+keywords: irregular verbs past participle

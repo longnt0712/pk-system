@@ -1,0 +1,109 @@
+# Lời giảng, ví dụ và bài tập tự soạn cho IELTS Room.
+id: ngu-phap-bi-dong
+title: Câu bị động
+group: Câu bị động
+band: trung-cap
+order: 1
+level: Trung cấp
+status: can-duyet
+subtitle: Bị động theo thì, với động từ khuyết thiếu, hai tân ngữ và động từ tường thuật.
+sources:
+  - title: LearnEnglish · British Council
+    url: https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2
+  - title: English Grammar Today · Cambridge Dictionary
+    url: https://dictionary.cambridge.org/us/grammar/british-grammar/
+parts:
+  - title: Chủ động và bị động
+    label: Bài 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Chủ động và bị động
+        items:
+          - formula: tân ngữ cũ + be + V3/ed (+ by + tác nhân)
+            hint: >-
+              Chọn bị động để đặt đối tượng chịu tác động ở đầu câu. Bỏ by + tác nhân khi không biết hoặc
+              không cần nêu.
+            en: The cake [[was made]] by my sister.
+            vi: Chiếc bánh do chị tôi làm.
+          - formula: by + tác nhân · with + công cụ hoặc vật liệu
+            hint: By giới thiệu người/vật gây ra hành động. With đưa công cụ hoặc vật liệu.
+            en: The sign was painted [[by the students]] {{with a small brush}}.
+            vi: Tấm biển được học sinh sơn bằng cọ nhỏ.
+        teacher: >-
+          Cho hai bản tin cùng sự kiện, một câu chủ động và một câu bị động. Hỏi đầu câu nên nhấn vào người
+          làm hay đối tượng bị tác động.
+      - type: quiz
+        title: Tự kiểm tra · Chủ động và bị động
+        items:
+          - q: The roof was ___ last month. (repair)
+            answer: repaired
+          - q: The door was opened ___ another key. (by / with)
+            answer: with
+  - title: Bị động theo thì và động từ khuyết thiếu
+    label: Bài 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Bị động theo thì và động từ khuyết thiếu
+        items:
+          - formula: am/is/are/was/were + V3 · be + being + V3 · have/has been + V3
+            hint: Giữ thì và thể của câu bằng trợ động từ. Động từ chính giữ dạng V3/ed.
+            en: The equipment [[is being tested]], and the results {{have been recorded}}.
+            vi: Thiết bị đang được thử và kết quả đã được ghi lại.
+          - formula: modal + be + V3 · modal + have been + V3
+            hint: Dùng be sau động từ khuyết thiếu. Have been đưa hành động bị động về trước mốc đang xét.
+            en: All bags [[must be checked]]. One label {{might have been lost}}.
+            vi: Tất cả túi phải được kiểm tra. Một nhãn có thể đã bị thất lạc.
+      - type: quiz
+        title: Tự kiểm tra · Bị động theo thì và động từ khuyết thiếu
+        items:
+          - q: The road ___ right now. (repair, hiện tại tiếp diễn bị động)
+            answer: is being repaired
+          - q: The forms should ___ before Friday. (send, bị động)
+            answer: be sent
+  - title: Bị động với hai tân ngữ và cụm động từ
+    label: Bài 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Bị động với hai tân ngữ và cụm động từ
+        items:
+          - formula: người nhận + be + given/sent + vật · vật + be + given/sent + to + người
+            hint: Với give/send, thường chọn người nhận hoặc vật làm chủ ngữ tùy điều cần nhấn.
+            en: Nina [[was given]] a prize. A prize {{was given to}} Nina.
+            vi: Nina được trao giải. Giải được trao cho Nina.
+          - formula: be + V3 + tiểu từ hoặc giới từ
+            hint: Khi chuyển một cụm có tân ngữ sang bị động, thường giữ tiểu từ hoặc giới từ cần thiết.
+            en: The match [[was called off]] because of heavy rain.
+            vi: Trận đấu bị hủy do mưa to.
+      - type: quiz
+        title: Tự kiểm tra · Bị động với hai tân ngữ và cụm động từ
+        items:
+          - q: Nina was given a book. → A book was given ___ Nina.
+            answer: to
+          - q: The child was looked ___ by her aunt. (nghĩa “được chăm sóc”)
+            answer: after
+  - title: Bị động tường thuật
+    label: Bài 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Bị động tường thuật
+        items:
+          - formula: It is said/believed/reported that + clause
+            hint: Mẫu với it thường dùng khi đưa tin hoặc tường thuật một quan điểm mà chưa cần nêu nguồn ngay.
+            en: It [[is believed that]] the tower is over 200 years old.
+            vi: Người ta tin tòa tháp hơn 200 năm tuổi.
+          - formula: S + be said/believed + to V · to have + V3
+            hint: Dùng to have + V3 khi sự việc xảy ra trước thời điểm tường thuật.
+            en: The artist [[is believed to have painted]] the door himself.
+            vi: Người ta tin rằng họa sĩ đã tự sơn cánh cửa.
+      - type: quiz
+        title: Tự kiểm tra · Bị động tường thuật
+        items:
+          - q: It is ___ that the shop will open on Tuesday. (report)
+            answer: reported
+          - q: The guests are believed ___ have left early.
+            answer: to
+keywords: passive voice passive reporting verbs
