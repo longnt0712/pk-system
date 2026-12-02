@@ -1,6 +1,8 @@
 # Ngữ pháp tiếng Anh · IELTS Room
 
-Trang `/grammar/` dùng chung nội dung YAML cho chế độ đọc, bài tự kiểm tra và trình chiếu. Chọn **Ngữ pháp tổng quát** để học theo mức độ hoặc **Global Success lớp 1–12** để học theo sách. **Chiếu mục này** mở thẳng bài đang chọn. Nút **Trình chiếu** ở đầu chuyên đề mở từ slide bìa.
+Trang `/grammar/` dùng chung nội dung YAML cho chế độ đọc, bài tự kiểm tra và trình chiếu. Chọn **Ngữ pháp tổng quát** để học theo mức độ hoặc **Global Success lớp 1–12** để học theo sách. Chọn **Chiếu mục này** để mở slide bài đang đọc hoặc **Chiếu cả chuyên đề** trong mục lục để bắt đầu từ slide bìa.
+
+Trang đọc mở từng bài. Dùng mục lục để chuyển bài hoặc chọn **Xem cả chuyên đề** khi cần tra cứu. Trả lời đúng toàn bộ câu luyện tập hoặc bấm **Đánh dấu đã học** để cập nhật tiến độ. Nút **Học tiếp** trên trang chủ nhớ bài trên trình duyệt đang dùng.
 
 ## Lộ trình tổng quát
 
@@ -21,6 +23,15 @@ npm run check
 ```
 
 Mở địa chỉ Vite in ra sau khi chạy `dev`. Kiểm tra nội dung trong một terminal khác. Mũi tên hoặc Space hiện lần lượt nội dung và đáp án. Dùng **F** để bật hoặc tắt toàn màn hình, **S** để mở ghi chú giáo viên, **Esc** để xem tổng quan và **B** để tạm che slide. Có thể gửi đường dẫn đang hiển thị trên thanh địa chỉ để người khác mở đúng slide. Với **In / lưu PDF** trên Chrome, chọn lưu PDF, tắt lề và bật in đồ họa nền. [Hướng dẫn in của Reveal.js](https://revealjs.com/pdf-export/)
+
+<details>
+<summary>Ảnh bìa trang Grammar</summary>
+
+Ảnh được tạo bằng công cụ ImageGen tích hợp. Hai kích thước WebP nằm trong `src/assets/`.
+
+> Use case: photorealistic-natural. Asset type: featured image for the right side of an English grammar learning website hero. A quiet study corner in morning daylight. Open cream exercise notebook with subtly ruled pages, a simple dark forest-green hardcover book, a sharpened terracotta pencil and three small lavender and green paper tabs, on a warm cream oak desk. Include only abstract tiny pen underlines on the notebook, no recognizable letters or words. Editorial study photography, tactile paper and linen, soft directional sunlight from the top left and clean natural shadows, slightly angled close-up from overhead. Center the open notebook and books so they remain recognizable in a wide crop at 2:1 as well as landscape 4:3. Calm, welcoming, contemporary. Use warm ivory, deep pine green, soft dusty lavender, and muted terracotta. No people, no logos, no watermarks, no text overlay, no interface elements.
+
+</details>
 
 ## Thêm và sửa chuyên đề
 

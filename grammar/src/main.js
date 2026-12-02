@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/read.css';
+import './styles/study.css';
 import { findTopic, SCHOOL_COLLECTION } from './content.js';
 import { plain } from './markup.js';
 import { mountHome, renderHome, renderNotFound } from './views/home.js';
@@ -24,6 +25,7 @@ function route() {
 
 async function render() {
   const request = ++navigation;
+  const focusReading = app.contains(document.activeElement);
   if (cleanup) { cleanup(); cleanup = null; }
   const { id, section, slide } = route();
   if (!id || id === SCHOOL_COLLECTION) {
@@ -58,9 +60,11 @@ async function render() {
   }
   previousTopic = id;
   previousSection = section;
-  app.innerHTML = renderTopic(topic);
+  app.innerHTML = renderTopic(topic, section);
   syncThemeButton(app);
-  document.title = `${plain(topic.title)} · ${SITE}`;
+  const heading = app.querySelector('.topic-main h1');
+  if (focusReading) { heading.focus({ preventScroll: true }); }
+  document.title = `${heading.textContent} · ${SITE}`;
   cleanup = mountTopic(app, topic, section);
 }
 

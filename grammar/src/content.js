@@ -23,6 +23,7 @@ export const GROUP_ORDER = [
 ];
 
 export const SCHOOL_COLLECTION = 'global-success';
+export const ALL_LESSONS = 'tat-ca';
 export const BANDS = { 'nen-tang': 'Nền tảng', 'trung-cap': 'Trung cấp', 'nang-cao': 'Nâng cao' };
 const TONES = { cam: 'or', xanh: 'bl', toi: 'ink' };
 
@@ -69,7 +70,7 @@ export function splitLabel(label, index) {
 
 // Stable, readable anchors for every part and block of a topic (used by the contents list and links).
 export function outline(topic) {
-  const used = new Set(['bia', 'lo-trinh', 'ket-thuc', 'trinh-chieu']);
+  const used = new Set(['bia', 'lo-trinh', 'ket-thuc', 'trinh-chieu', ALL_LESSONS]);
   const unique = (base) => {
     const root = base || 'muc';
     let id = root;
