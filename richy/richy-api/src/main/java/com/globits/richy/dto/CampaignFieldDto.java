@@ -15,6 +15,7 @@ public class CampaignFieldDto {
         public Long id;
         public String saintName;
         public String fullName;
+        public String primaryClassName;
         public List<String> classes = new ArrayList<>();
     }
     public static class Garden extends Participant {

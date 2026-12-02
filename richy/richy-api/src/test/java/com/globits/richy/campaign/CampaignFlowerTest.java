@@ -349,6 +349,15 @@ public class CampaignFlowerTest {
         service.check(tokenA, 5L, today, key, false); assertFalse(service.sheet(tokenA, 5L, 0).entries.get(0).completed); assertEquals(2, saved.size());
         assertEquals("Đa Minh", a.student.saintName); assertEquals("Nguyễn Văn An", a.student.fullName);
         assertEquals(Collections.singletonList("Thiếu Nhi 1"), a.student.classes);
+        assertEquals("Thiếu Nhi 1", a.student.primaryClassName);
+        EnrolmentClass extra = new EnrolmentClass(); extra.setName("Ca đoàn"); extra.setSchoolId(2);
+        when(context.getBean(EnrolmentClassRepository.class).findOne(11L)).thenReturn(extra);
+        studentA.setEnrollmentClassIds(Collections.singleton(11L));
+        CampaignFlowerDto.Student withExtraClass = service.sheet(tokenA, 5L, 0).student;
+        assertEquals(Arrays.asList("Ca đoàn", "Thiếu Nhi 1"), withExtraClass.classes);
+        assertEquals("Thiếu Nhi 1", withExtraClass.primaryClassName);
+        studentA.getPerson().setEnrollmentClassId(null);
+        assertNull(service.sheet(tokenA, 5L, 0).student.primaryClassName);
         JsonNode studentJson = new ObjectMapper().valueToTree(a.student);
         assertFalse(studentJson.has("phoneNumber")); assertFalse(studentJson.has("password")); assertFalse(studentJson.has("email"));
         verify(entries, atLeastOnce()).findByCampaignIdAndStudentIdAndDateAndItemKey(5L, 7L, today, key);

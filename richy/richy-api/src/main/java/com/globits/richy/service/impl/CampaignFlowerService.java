@@ -433,10 +433,15 @@ public class CampaignFlowerService {
         dto.fullName = person == null ? student.getUsername() : (clean(person.getLastName()) + " " + clean(person.getFirstName())).trim();
         if (dto.fullName.isEmpty()) { dto.fullName = person == null ? student.getUsername() : clean(person.getDisplayName()); }
         Set<Long> ids = new TreeSet<>(student.getEnrollmentClassIds());
-        if (person != null && person.getEnrollmentClassId() != null && person.getEnrollmentClassId() > 0) { ids.add(person.getEnrollmentClassId().longValue()); }
+        Long primaryClassId = person == null || person.getEnrollmentClassId() == null ? null : person.getEnrollmentClassId().longValue();
+        if (primaryClassId != null && primaryClassId > 0) { ids.add(primaryClassId); }
         for (Long id : ids) {
             EnrolmentClass enrollment = classes.findOne(id);
-            if (enrollment != null && (enrollment.getSchoolId() == null || enrollment.getSchoolId() == 2)) { dto.classes.add(clean(enrollment.getName())); }
+            if (enrollment != null && (enrollment.getSchoolId() == null || enrollment.getSchoolId() == 2)) {
+                String name = clean(enrollment.getName());
+                dto.classes.add(name);
+                if (id.equals(primaryClassId)) { dto.primaryClassName = name; }
+            }
         }
         return dto;
     }

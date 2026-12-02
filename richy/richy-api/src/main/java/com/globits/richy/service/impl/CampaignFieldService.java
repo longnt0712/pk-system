@@ -48,9 +48,10 @@ public class CampaignFieldService {
     }
 
     @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
-    public CampaignFieldDto.SheetPage weeklySheets(Long id, Integer week, Long classId, String search, Long afterId, int size) {
+    public CampaignFieldDto.SheetPage weeklySheets(Long id, Integer week, List<Long> classIds, String search, Long afterId, int size) {
         Campaign campaign = campaign(id);
-        String text = validateFilters(id, classId, search, size);
+        List<Long> selectedClasses = classIds == null ? Collections.emptyList() : new ArrayList<>(new LinkedHashSet<>(classIds));
+        String text = validateFilters(id, selectedClasses, search, size);
         if (afterId != null && afterId < 1) { throw invalid(); }
         CampaignFlowerService.SheetWeek dates = new CampaignFlowerService.SheetWeek(campaign, week, LocalDate.now(clock));
         CampaignFieldDto.SheetPage dto = new CampaignFieldDto.SheetPage();
@@ -59,8 +60,8 @@ public class CampaignFieldService {
         String prayerKey = advent ? AdventFlowerRules.PRAYER_KEY : null;
         List<String> keys = itemKeys(campaign);
         String start = dates.first.toString(), end = dates.last.toString();
-        List<Object[]> rows = field.weeklyParticipants(id, keys, prayerKey, start, end, classId, text, afterId, size + 1);
-        if (afterId == null) { dto.total = field.countWeeklyParticipants(id, keys, prayerKey, start, end, classId, text); }
+        List<Object[]> rows = field.weeklyParticipants(id, keys, prayerKey, start, end, selectedClasses, text, afterId, size + 1);
+        if (afterId == null) { dto.total = field.countWeeklyParticipants(id, keys, prayerKey, start, end, selectedClasses, text); }
         Map<Long, CampaignFieldDto.WeeklySheet> owners = new LinkedHashMap<>();
         for (Object[] row : rows.subList(0, Math.min(size, rows.size()))) {
             CampaignFieldDto.WeeklySheet sheet = new CampaignFieldDto.WeeklySheet();
@@ -131,7 +132,9 @@ public class CampaignFieldService {
         return value;
     }
     private CampaignFieldDto read(Long id,Long classId,String search,String cursor,int size,boolean managers,boolean unassigned,boolean byId) {
-        Campaign campaign=campaign(id); String text=validateFilters(id, classId, search, size);
+        Campaign campaign=campaign(id);
+        List<Long> classIds = classId == null ? Collections.emptyList() : Collections.singletonList(classId);
+        String text=validateFilters(id, classIds, search, size);
         Long afterCount=null,afterId=null;
         if(cursor!=null && !cursor.isEmpty()) {
             if(!cursor.matches("[0-9]{1,10}:[1-9][0-9]{0,18}")){throw invalid();}
@@ -143,7 +146,7 @@ public class CampaignFieldService {
         String end=LocalDate.now(clock).toString();
         String lastPracticeDate = AdventFlowerRules.lastPracticeDate(campaign);
         if (end.compareTo(lastPracticeDate) > 0) { end = lastPracticeDate; }
-        List<Object[]> rows=field.page(id,keys,campaign.getStartDate(),end,classId,text,afterCount,afterId,size+1,managers,unassigned,byId);
+        List<Object[]> rows=field.page(id,keys,campaign.getStartDate(),end,classIds,text,afterCount,afterId,size+1,managers,unassigned,byId);
         dto.hasMore=rows.size()>size;
         Map<Long,CampaignFieldDto.Garden> owners=new LinkedHashMap<>();
         for(Object[] row:rows.subList(0,Math.min(size,rows.size()))) {
@@ -168,10 +171,13 @@ public class CampaignFieldService {
         if(dto.hasMore) {CampaignFieldDto.Garden last=dto.gardens.get(dto.gardens.size()-1); dto.nextCursor=last.completedCount+":"+last.id;}
         return dto;
     }
-    private String validateFilters(Long id, Long classId, String search, int size) {
+    private String validateFilters(Long id, List<Long> classIds, String search, int size) {
         String text = search == null ? "" : search.trim();
-        if (size < 1 || size > 12 || text.length() > 100 || (classId != null && classId < 1)) { throw invalid(); }
-        if (classId != null && classes(id).stream().noneMatch(c -> c.id.equals(classId))) { throw invalid(); }
+        if (size < 1 || size > 12 || text.length() > 100 || classIds.stream().anyMatch(classId -> classId == null || classId < 1)) { throw invalid(); }
+        if (!classIds.isEmpty()) {
+            Set<Long> available = classes(id).stream().map(c -> c.id).collect(Collectors.toSet());
+            if (!available.containsAll(classIds)) { throw invalid(); }
+        }
         return text;
     }
     private static void fillParticipant(CampaignFieldDto.Participant participant, Object[] row) {
@@ -185,7 +191,9 @@ public class CampaignFieldService {
         for (Object[] row : field.participantClasses(new ArrayList<>(owners.keySet()))) {
             CampaignFieldDto.Participant participant = owners.get(number(row[0]));
             String name = clean(row[2]);
-            if (participant != null && !name.isEmpty() && !participant.classes.contains(name)) { participant.classes.add(name); }
+            if (participant == null || name.isEmpty()) { continue; }
+            if (number(row[3]) == 1) { participant.primaryClassName = name; }
+            if (row[4] != null && !participant.classes.contains(name)) { participant.classes.add(name); }
         }
         for (CampaignFieldDto.Participant participant : owners.values()) { Collections.sort(participant.classes); }
     }

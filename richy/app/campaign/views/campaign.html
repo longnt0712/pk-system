@@ -30,7 +30,7 @@
         <div class="campaign-actions" ng-if="vm.fieldEnabled(vm.targetCampaign)"><button type="button" class="btn campaign-garden-button" ng-click="vm.openField(vm.targetCampaign)" ng-disabled="vm.scanBusy">Cánh đồng hoa ✿</button></div>
     </section>
     <p ng-if="vm.studentMode && vm.student && !vm.needsScan && !vm.isGuestAdventSheet()" class="campaign-no-print"><button type="button" class="btn btn-default" ng-click="vm.scanAnotherStudent()">Quét thẻ học sinh khác</button></p>
-    <section ng-if="vm.studentMode && vm.student && !vm.campaign" class="campaign-student-summary campaign-no-print"><h1>Phiếu hoa thiêng của em</h1><p>Tên: <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> - Lớp: <strong>{{vm.student.classes.join(', ') || 'Chưa xếp lớp'}}</strong></p><p ng-if="vm.campaigns.length">Chọn chiến dịch để ghi lại những việc em đã làm.</p></section>
+    <section ng-if="vm.studentMode && vm.student && !vm.campaign" class="campaign-student-summary campaign-no-print"><h1>Phiếu hoa thiêng của em</h1><p>Tên: <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> - Lớp: <strong>{{vm.student.primaryClassName || 'Chưa có lớp chính'}}</strong></p><p ng-if="vm.campaigns.length">Chọn chiến dịch để ghi lại những việc em đã làm.</p></section>
 
     <div class="campaign-alert campaign-no-print" role="alert" ng-if="vm.error">{{vm.error}} <button class="btn btn-default" ng-click="vm.retry()">Tải lại</button></div>
     <p class="campaign-loading campaign-no-print" role="status" ng-if="vm.loading"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Đang tải chiến dịch…</p>
@@ -154,7 +154,7 @@
                 </div>
             </div>
             <p ng-if="vm.studentMode" class="campaign-sheet-identity campaign-no-print">
-                <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> · {{vm.student.classes.join(', ') || 'Chưa xếp lớp'}}
+                <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> · {{vm.student.primaryClassName || 'Chưa có lớp chính'}}
             </p>
             <p ng-if="vm.studentMode && !vm.canEditAnyFlowerDay()" class="campaign-muted campaign-no-print">Em tích những việc đã làm trong ngày hôm nay.</p>
             <p ng-if="vm.checkError" class="campaign-alert campaign-no-print" role="alert">{{vm.checkError}}</p>
@@ -185,7 +185,7 @@
             <ul class="campaign-practice-notes campaign-no-print"><li ng-repeat="item in vm.campaign.flowerItems track by $index" ng-if="item.instructions"><strong>{{item.name}}:</strong> <span class="campaign-preline">{{item.instructions}}</span></li></ul>
             <div class="campaign-week-nav"><button class="btn btn-default campaign-no-print" ng-click="vm.setWeek(vm.weekIndex - 1)" ng-disabled="vm.weekIndex === 0">← Tuần trước</button><strong>Tuần {{vm.weekIndex + 1}} / {{vm.weekCount}}</strong><button class="btn btn-default campaign-no-print" ng-click="vm.setWeek(vm.weekIndex + 1)" ng-disabled="vm.weekIndex + 1 >= vm.weekCount">Tuần sau →</button></div>
             <p ng-if="!vm.studentMode" class="campaign-sheet-identity">Tên: ...................................................... - Lớp: ............................</p>
-            <p ng-if="vm.studentMode" class="campaign-sheet-identity">Tên: <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> - Lớp: <strong>{{vm.student.classes.join(', ') || 'Chưa xếp lớp'}}</strong></p>
+            <p ng-if="vm.studentMode" class="campaign-sheet-identity">Tên: <strong>{{vm.student.saintName}} {{vm.student.fullName}}</strong> - Lớp: <strong>{{vm.student.primaryClassName || 'Chưa có lớp chính'}}</strong></p>
             <p ng-if="vm.studentMode && !vm.canEditAnyFlowerDay()" class="campaign-muted campaign-no-print">Em chỉ tích hoặc bỏ tích cho ngày hôm nay. Các ngày đã qua sẽ được khóa và giữ kết quả đã lưu.</p>
             <p ng-if="vm.studentMode && vm.canEditAnyFlowerDay()" class="campaign-muted campaign-no-print">Admin có thể tích hoặc bỏ tích cho mọi ngày trong thời gian chiến dịch.</p>
             <p ng-if="vm.checkError" class="campaign-alert campaign-no-print" role="alert">{{vm.checkError}}</p><p ng-if="vm.saveNotice" class="campaign-muted campaign-no-print" role="status">{{vm.saveNotice}}</p>

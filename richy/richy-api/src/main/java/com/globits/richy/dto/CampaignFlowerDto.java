@@ -7,6 +7,7 @@ public class CampaignFlowerDto {
         public String studentCode;
         public String saintName;
         public String fullName;
+        public String primaryClassName;
         public List<String> classes = new ArrayList<>();
     }
     public static class Access {

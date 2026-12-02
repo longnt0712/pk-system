@@ -70,7 +70,7 @@
                             ng-attr-aria-pressed="{{vm.weeklySheets.week === $index}}" ng-click="vm.openWeeklySheets($index)">Tuần {{$index + 1}}</button>
                     </nav>
                     <div class="field-class-filter field-weekly-class-filter">
-                        <class-tree-picker classes="vm.classes" ng-model="vm.weeklySheets.classId"
+                        <class-tree-picker classes="vm.classes" ng-model="vm.weeklySheets.classIds" multiple="true"
                             on-change="vm.openWeeklySheets(vm.weeklySheets.week)" loading="vm.starting" load-error="vm.classesError" on-retry="vm.start()"
                             placeholder="Tất cả lớp" label="Chọn lớp để lọc phiếu Hoa Thiêng"></class-tree-picker>
                     </div>
@@ -99,7 +99,7 @@
     <section class="field-dialog" ng-if="vm.selected" role="dialog" aria-modal="true" aria-labelledby="field-dialog-title" campaign-field-dialog>
         <div class="field-dialog-card" ng-class="{'field-sheet-dialog': vm.sheet}">
             <header>
-                <div><h2 id="field-dialog-title">{{vm.selected.saintName}} {{vm.selected.fullName}}</h2><p>{{vm.selected.classes.join(', ') || 'Chưa xếp lớp'}} · {{vm.selected.completedCount}} lượt tích<span ng-if="vm.isAdvent"> · {{vm.selected.colors.length}} cánh đã tô</span></p></div>
+                <div><h2 id="field-dialog-title">{{vm.selected.saintName}} {{vm.selected.fullName}}</h2><p>{{vm.sheet ? (vm.selected.primaryClassName || 'Chưa có lớp chính') : (vm.selected.classes.join(', ') || 'Chưa xếp lớp')}} · {{vm.selected.completedCount}} lượt tích<span ng-if="vm.isAdvent"> · {{vm.selected.colors.length}} cánh đã tô</span></p></div>
                 <div class="field-dialog-actions">
                     <button type="button" class="field-button" ng-click="vm.closeGarden()">Đóng</button>
                     <button type="button" class="field-link-button" ng-if="vm.canSeeManagers()" ng-click="vm.sheet ? vm.closeSheet() : vm.openSheet(vm.selected)">{{vm.sheet ? 'Về vườn hoa' : 'Xem phiếu Hoa Thiêng'}}</button>

@@ -317,23 +317,35 @@ public class CampaignFieldTest {
         assertEquals(Long.valueOf(2), first.total);
         assertEquals(Long.valueOf(1), first.nextAfterId);
         assertEquals(2, first.sheets.get(0).checks.size());
+        assertEquals("Thiếu 1", first.sheets.get(0).primaryClassName);
         CampaignFieldDto.SheetPage second = service.weeklySheets(5L, 0, null, "", first.nextAfterId, 1);
         assertNull(second.nextAfterId);
         assertEquals(Long.valueOf(2), second.sheets.get(0).id);
         assertTrue(second.sheets.get(0).prayerWritten);
         assertEquals("Lời nguyện của em", second.sheets.get(0).prayerText);
         assertTrue(second.sheets.get(0).checks.isEmpty());
-        assertEquals(Long.valueOf(1), service.weeklySheets(5L, 0, 12L, "", null, 6).total);
-        assertEquals(Long.valueOf(1), service.weeklySheets(5L, 0, 13L, "Em 2", null, 6).total);
-        assertEquals(Long.valueOf(10), service.weeklySheets(5L, 1, null, "", null, 6).sheets.get(0).id);
+        assertEquals(Long.valueOf(1), service.weeklySheets(5L, 0, Collections.singletonList(12L), "", null, 6).total);
+        CampaignFieldDto.SheetPage secondaryClass = service.weeklySheets(5L, 0, Collections.singletonList(13L), "Em 1", null, 6);
+        assertEquals(Long.valueOf(1), secondaryClass.total);
+        assertEquals("Thiếu 1", secondaryClass.sheets.get(0).primaryClassName);
+        assertTrue(secondaryClass.sheets.get(0).classes.contains("Ấu 1"));
+        assertEquals(Long.valueOf(2), service.weeklySheets(5L, 0, Arrays.asList(12L, 13L, 13L), "", null, 6).total);
+        CampaignFieldDto.WeeklySheet unassigned = service.weeklySheets(5L, 1, null, "", null, 6).sheets.get(0);
+        assertEquals(Long.valueOf(10), unassigned.id);
+        assertNull(unassigned.primaryClassName);
         assertEquals(Long.valueOf(0), service.weeklySheets(5L, 4, null, "", null, 6).total);
 
         MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RestCampaignFieldController.class)).build();
-        MvcResult result = mvc.perform(get("/api/campaigns/5/field/sheets").param("week", "0")).andExpect(status().isOk())
+        MvcResult result = mvc.perform(get("/api/campaigns/5/field/sheets").param("week", "0").param("classIds", "12", "13")).andExpect(status().isOk())
                 .andExpect(header().string("Cache-Control", "no-store, max-age=0")).andReturn();
-        com.fasterxml.jackson.databind.JsonNode json = new com.fasterxml.jackson.databind.ObjectMapper().readTree(result.getResponse().getContentAsByteArray());
+        com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        com.fasterxml.jackson.databind.JsonNode json = mapper.readTree(result.getResponse().getContentAsByteArray());
         assertEquals("Lời nguyện của em", json.path("sheets").get(1).path("prayerText").asText());
         assertTrue(json.path("sheets").get(0).path("prayerText").isNull());
+        assertEquals("Thiếu 1", json.path("sheets").get(0).path("primaryClassName").asText());
+        MvcResult singleClass = mvc.perform(get("/api/campaigns/5/field/sheets").param("week", "0").param("classId", "12"))
+                .andExpect(status().isOk()).andReturn();
+        assertEquals(1, mapper.readTree(singleClass.getResponse().getContentAsByteArray()).path("total").asInt());
         mvc.perform(get("/public/campaigns/5/field/sheets")).andExpect(status().isNotFound());
         assertFalse(json.toString().contains("paintColor"));
         assertFalse(json.toString().contains("token"));
