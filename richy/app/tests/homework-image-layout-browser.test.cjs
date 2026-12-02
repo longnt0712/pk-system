@@ -78,3 +78,86 @@ test('homework PNG layout bounds column widths and wraps full titles/comments in
         } finally {await page.close();}
     }
 });
+
+test('a class without previous homework can preview and download current attendance', async () => {
+    const button = listing.match(/<button[^>]*class="btn btn-primary btn-sm class-homework-export-btn"[\s\S]*?<\/button>/)[0];
+    const modalTemplate = listing.match(/<script type="text\/ng-template" id="class_image_preview_modal\.html">([\s\S]*?)<\/script>/)[1];
+    const reviewExport = controller.slice(controller.indexOf('        function homeworkExportValue('),
+        controller.indexOf('        function prepareHomeworkTasksImageElement('));
+    const page = await browser.newPage({viewport:{width:1024,height:768},acceptDownloads:true});
+    try {
+        await page.route('**/*', route => route.abort());
+        await page.setContent('<!doctype html><html><head><style>' + styles + '</style></head><body>' +
+            '<section class="class-schedule-day-modal-window">' + button + markup + '</section></body></html>');
+        for (const script of ['angular.min.js', 'ui-bootstrap-tpls.min.js', 'moment.min.js']) {
+            await page.addScriptTag({path:path.join(app,'assets/scripts/external',script)});
+        }
+        if (process.env.HTML2CANVAS_PATH) { await page.addScriptTag({path:process.env.HTML2CANVAS_PATH}); }
+        await page.evaluate(({reviewExport,modalTemplate}) => {
+            const rows = [
+                {id:1,name:'An',username:'student1',cells:[],label:'Chưa có Tasks để đối chiếu',attendance:{present:true}},
+                {id:2,name:'Bình',username:'student2',cells:[],label:'Chưa có Tasks để đối chiếu',attendance:{present:false,editNotes:'Nghỉ có phép'}}
+            ];
+            const vm = {
+                scheduleClass:{name:'Lớp 9'},scheduleStudents:rows,scheduleDay:{scheduleDate:'2026-12-02'},
+                previousHomeworkDay:{scheduleDate:'2026-11-28'},previousHomeworkTasks:[],
+                scheduleAttendanceLoaded:false,filteredHomeworkRows:()=>rows,isHomeworkColumnVisible:()=>true,
+                scheduleDayLabel:()=> '02/12/2026'
+            };
+            const raster = window.html2canvas;
+            window.html2canvas = (element, options) => {
+                window.attendanceExport = {
+                    title:element.querySelector('h2').textContent,subtitle:element.querySelector('h2 + div').textContent,
+                    headers:Array.from(element.querySelectorAll('th'),th=>th.textContent.trim()),
+                    rows:Array.from(element.querySelectorAll('tbody tr'),tr=>tr.textContent.replace(/\s+/g, ' ').trim()),
+                    controls:element.querySelectorAll('input,select,button').length
+                };
+                if (raster) { return raster(element, options); }
+                const canvas = document.createElement('canvas');
+                canvas.width = options.width;
+                canvas.height = options.height;
+                return Promise.resolve(canvas);
+            };
+            angular.module('AttendanceExportFixture',['ui.bootstrap'])
+                .run(['$rootScope','$templateCache','$uibModal', (root,cache,modal) => {
+                    root.vm = vm;
+                    cache.put('class_image_preview_modal.html',modalTemplate);
+                    const notify = Object.fromEntries(['warning','error','success'].map(key => [key,() => {}]));
+                    new Function('vm','angular','document','$scope','modal','moment','toastr',reviewExport)
+                        (vm,angular,document,root,modal,moment,notify);
+                }]);
+            angular.bootstrap(document.body,['AttendanceExportFixture']);
+        },{reviewExport,modalTemplate});
+
+        const open = page.getByRole('button',{name:'Xem trước ảnh điểm danh',exact:true});
+        assert.equal(await open.isDisabled(),true,'waits for attendance to load');
+        await page.evaluate(() => {
+            const root = angular.element(document.body).injector().get('$rootScope');
+            root.$apply(() => { root.vm.scheduleAttendanceLoaded = true; });
+        });
+        await open.click();
+        await page.getByRole('heading',{name:'Xem trước điểm danh'}).waitFor();
+        const exported = await page.evaluate(() => window.attendanceExport);
+        assert.equal(exported.title,'ĐIỂM DANH');
+        assert.equal(exported.subtitle,'Lớp 9 · Buổi học 02/12/2026 · 2 học sinh');
+        assert.deepEqual(exported.headers,['#','Học sinh','Điểm danh02/12/2026']);
+        assert.equal(exported.controls,0);
+        assert.match(exported.rows[0],/An.*Có đi học/);
+        assert.match(exported.rows[1],/Bình.*Nghỉ học.*Nghỉ có phép/);
+        const [download] = await Promise.all([
+            page.waitForEvent('download'),page.getByRole('button',{name:'Tải ảnh PNG'}).click()
+        ]);
+        assert.match(download.suggestedFilename(),/^diem_danh_2026-12-02_\d{4}\.png$/);
+        const png = fs.readFileSync(await download.path());
+        assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+
+        await page.evaluate(() => {
+            const root = angular.element(document.body).injector().get('$rootScope');
+            root.$apply(() => { root.vm.previousHomeworkDay = null; });
+        });
+        await open.click();
+        await page.getByRole('heading',{name:'Xem trước điểm danh'}).waitFor();
+    } finally {
+        await page.close();
+    }
+});

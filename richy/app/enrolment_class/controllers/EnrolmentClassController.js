@@ -1411,7 +1411,7 @@
             return banner;
         }
 
-        function prepareHomeworkImageElement(sourceTable) {
+        function prepareHomeworkImageElement(sourceTable, attendanceOnly) {
             var root = document.createElement('div');
             // Export layout is independent of the interactive table's intrinsic
             // widths and hidden comment measurements.
@@ -1420,14 +1420,15 @@
                 + 'box-sizing:border-box;padding:22px;background:#fff;border:0;border-radius:0;color:#25324b;pointer-events:none;';
 
             var title = document.createElement('h2');
-            title.textContent = 'TIẾN ĐỘ BÀI TẬP VỀ NHÀ';
+            title.textContent = attendanceOnly ? 'ĐIỂM DANH' : 'TIẾN ĐỘ BÀI TẬP VỀ NHÀ';
             title.style.cssText = 'margin:0 0 6px;color:#25324b;font:700 20px Arial,sans-serif;';
             root.appendChild(title);
 
             var subtitle = document.createElement('div');
             subtitle.textContent = (vm.scheduleClass && vm.scheduleClass.name ? vm.scheduleClass.name + ' · ' : '')
-                + 'Buổi học ' + vm.previousHomeworkLabel() + ' · '
-                + vm.filteredHomeworkRows().length + ' học sinh · ' + vm.previousHomeworkTasks.length + ' tasks';
+                + 'Buổi học ' + (attendanceOnly ? vm.scheduleDayLabel() : vm.previousHomeworkLabel()) + ' · '
+                + vm.filteredHomeworkRows().length + ' học sinh'
+                + (attendanceOnly ? '' : ' · ' + vm.previousHomeworkTasks.length + ' tasks');
             subtitle.style.cssText = 'margin-bottom:16px;color:#64748b;font:13px Arial,sans-serif;';
             root.appendChild(subtitle);
             // Keep display:flex — html2canvas 1.4.1 drops the text of inline-flex boxes.
@@ -1435,9 +1436,12 @@
             if (makeup) { root.appendChild(makeup); }
 
             var table = sourceTable.cloneNode(true);
+            if (attendanceOnly) {
+                angular.forEach(table.querySelectorAll('.class-homework-review-overall'), function (cell) { cell.remove(); });
+            }
             var columns = document.createElement('colgroup');
             var tableWidth = 0;
-            angular.forEach(sourceTable.querySelectorAll('thead tr:first-child > th'), function (header) {
+            angular.forEach(table.querySelectorAll('thead tr:first-child > th'), function (header) {
                 var width = header.classList.contains('class-homework-review-cell') ? 260
                     : header.classList.contains('class-homework-review-name') ? 200
                     : header.classList.contains('class-attendance-cell') ? 210
@@ -1582,23 +1586,30 @@
             });
         }
 
+        vm.canExportHomeworkReviewImage = function () {
+            return vm.filteredHomeworkRows().length > 0 && (vm.previousHomeworkTasks.length > 0
+                || (vm.scheduleAttendanceLoaded && vm.isHomeworkColumnVisible('attendance')));
+        };
+
         vm.exportHomeworkReviewImage = function () {
             if (vm.exportingHomeworkImage) { return; }
             if (!window.html2canvas) { toastr.error('Thiếu thư viện html2canvas để xuất ảnh.', 'Lỗi'); return; }
-            if (!vm.previousHomeworkTasks.length || !vm.filteredHomeworkRows().length) {
+            if (!vm.canExportHomeworkReviewImage()) {
                 toastr.warning('Không có dữ liệu để xuất ảnh.', 'Thông báo'); return;
             }
             var source = document.querySelector('.class-schedule-day-modal-window .class-homework-review-table table');
             if (!source) { toastr.error('Không tìm thấy bảng tiến độ để xuất ảnh.', 'Lỗi'); return; }
 
             vm.exportingHomeworkImage = true;
-            var exportElement = prepareHomeworkImageElement(source);
+            var attendanceOnly = !vm.previousHomeworkTasks.length;
+            var day = attendanceOnly ? vm.scheduleDay : vm.previousHomeworkDay;
+            var exportElement = prepareHomeworkImageElement(source, attendanceOnly);
             renderClassImagePreview(exportElement, {
-                fileName: 'tien_do_homework_' + (vm.previousHomeworkDay.scheduleDate || moment().format('YYYY-MM-DD'))
+                fileName: (attendanceOnly ? 'diem_danh_' : 'tien_do_homework_') + ((day && day.scheduleDate) || moment().format('YYYY-MM-DD'))
                     + '_' + moment().format('HHmm') + '.png',
-                title: 'Xem trước tiến độ Homework',
-                description: 'Kiểm tra nội dung và bảng tiến độ trước khi tải ảnh.',
-                errorMessage: 'Có lỗi khi tạo ảnh xem trước bảng tiến độ.',
+                title: attendanceOnly ? 'Xem trước điểm danh' : 'Xem trước tiến độ Homework',
+                description: attendanceOnly ? 'Kiểm tra điểm danh buổi học trước khi tải ảnh.' : 'Kiểm tra nội dung và bảng tiến độ trước khi tải ảnh.',
+                errorMessage: attendanceOnly ? 'Có lỗi khi tạo ảnh điểm danh.' : 'Có lỗi khi tạo ảnh xem trước bảng tiến độ.',
                 onDone: function () { vm.exportingHomeworkImage = false; }
             });
         };

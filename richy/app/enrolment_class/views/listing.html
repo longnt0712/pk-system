@@ -1477,14 +1477,14 @@
                             </details>
                             <button type="button" class="btn btn-primary btn-sm class-homework-export-btn"
                                     data-ng-click="vm.exportHomeworkReviewImage()"
-                                data-ng-disabled="vm.exportingHomeworkImage || !vm.previousHomeworkTasks.length || !vm.filteredHomeworkRows().length">
+                                    data-ng-disabled="vm.exportingHomeworkImage || !vm.canExportHomeworkReviewImage()">
                                 <i class="fa" data-ng-class="vm.exportingHomeworkImage ? 'fa-spinner fa-spin' : 'fa-image'"></i>
-                                {{vm.exportingHomeworkImage ? 'Đang tạo ảnh...' : 'Xem trước ảnh'}}
+                                {{vm.exportingHomeworkImage ? 'Đang tạo ảnh...' : (vm.previousHomeworkTasks.length ? 'Xem trước ảnh' : 'Xem trước ảnh điểm danh')}}
                             </button>
                         </div>
                         <div class="class-homework-review-table" data-ng-if="vm.scheduleStudents.length" tabindex="0" aria-label="Bảng tiến độ Homework, cuộn để xem thêm">
                             <table>
-                                <thead><tr><th scope="col" class="class-homework-review-number" data-ng-if="vm.isHomeworkColumnVisible('number')">#</th><th scope="col" class="class-homework-review-name">Học sinh</th><th scope="col" data-ng-if="vm.isHomeworkColumnVisible('overall')">Tình trạng chung</th>
+                                <thead><tr><th scope="col" class="class-homework-review-number" data-ng-if="vm.isHomeworkColumnVisible('number')">#</th><th scope="col" class="class-homework-review-name">Học sinh</th><th scope="col" class="class-homework-review-overall" data-ng-if="vm.isHomeworkColumnVisible('overall')">Tình trạng chung</th>
                                     <th scope="col" class="class-attendance-cell" data-ng-if="vm.isHomeworkColumnVisible('attendance')">Điểm danh<small class="class-homework-review-note">{{vm.scheduleDayLabel()}}</small></th>
                                     <th scope="col" class="class-homework-review-cell" data-ng-repeat="task in vm.previousHomeworkTasks track by task.id" data-ng-if="vm.isHomeworkTaskColumnVisible(task)">
                                         <span class="class-homework-task-title" data-ng-attr-title="{{task.title}}">{{task.title}}</span>
@@ -1510,7 +1510,7 @@
                                     <tr data-ng-repeat="row in vm.filteredHomeworkRows() track by row.id">
                                         <td class="class-homework-review-number" data-ng-if="vm.isHomeworkColumnVisible('number')">{{$index + 1}}</td>
                                         <td class="class-homework-review-name"><strong>{{row.name}}</strong><small class="class-homework-review-note">{{row.username}}</small></td>
-                                        <td data-ng-if="vm.isHomeworkColumnVisible('overall')"><span class="class-homework-status" data-ng-class="{'is-done': row.status === 'DONE', 'is-review': row.status === 'NEEDS_REVIEW', 'is-todo': row.status === 'INCOMPLETE'}">{{row.label}}</span><small class="class-homework-review-note" data-ng-if="row.total">{{row.done}}/{{row.total}} Tasks đã làm</small></td>
+                                        <td class="class-homework-review-overall" data-ng-if="vm.isHomeworkColumnVisible('overall')"><span class="class-homework-status" data-ng-class="{'is-done': row.status === 'DONE', 'is-review': row.status === 'NEEDS_REVIEW', 'is-todo': row.status === 'INCOMPLETE'}">{{row.label}}</span><small class="class-homework-review-note" data-ng-if="row.total">{{row.done}}/{{row.total}} Tasks đã làm</small></td>
                                         <td class="class-attendance-cell" data-ng-if="vm.isHomeworkColumnVisible('attendance')">
                                             <div class="class-attendance-flags">
                                                 <label class="class-attendance-present" data-ng-class="{'is-present': row.attendance.present}">
