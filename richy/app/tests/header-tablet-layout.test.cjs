@@ -94,7 +94,7 @@ for (const viewport of [
             }
         }
         assert.equal(await page.locator('.learning-nav-brand--ielts .learning-brand-text').isVisible(),
-            viewport.width < 768 || viewport.width > 1366, 'tablet keeps the logo without the brand text');
+            viewport.width < 768 || viewport.width > 1535, 'tablet and small laptop keep the logo without the brand text');
         assert.equal(await page.locator('.learning-nav-brand--ielts .learning-brand-icon').isVisible(), true);
         assert.equal((await page.locator('.battle-modes-nav > a').textContent()).trim(), 'BATTLE');
         assert.equal((await page.locator('.test-room-nav > a').textContent()).trim(), 'TEST');

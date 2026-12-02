@@ -4063,7 +4063,8 @@ textarea,
     }
 }
 
-@media (min-width: 768px) and (max-width: 1366px) {
+/* Logo only until the IELTS menu (incl. NGỮ PHÁP) and account actions fit on one row with the brand text. */
+@media (min-width: 768px) and (max-width: 1535px) {
     .learning-login-nav .learning-nav-brand--ielts .learning-brand-text {
         display: none;
     }
