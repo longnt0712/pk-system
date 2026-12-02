@@ -1,6 +1,6 @@
 <div class="campaign-advent-sheet-scroll" campaign-advent-pinch>
     <div class="campaign-advent-paper">
-        <img class="campaign-advent-art" ng-src="{{vm.adventWeek.image}}" width="1654" height="1166" ng-attr-loading="{{vm.readOnly ? 'lazy' : undefined}}"
+        <img class="campaign-advent-art" ng-src="{{vm.adventWeek.image}}" width="1654" height="1166" ng-attr-loading="{{vm.readOnly && !vm.exporting ? 'lazy' : undefined}}"
             alt="Phiếu tuần {{vm.weekIndex + 1}}. {{vm.adventWeek.title}}. Viết một lời cầu nguyện với Chúa Hài Đồng." draggable="false">
         <div ng-if="vm.studentMode && vm.student" aria-hidden="true">
             <span class="campaign-advent-identity campaign-advent-name"

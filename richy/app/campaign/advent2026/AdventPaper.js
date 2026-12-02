@@ -1,7 +1,8 @@
 (function () {
     'use strict';
-    angular.module('Hrm.Campaign').directive('campaignAdventPaper', ['$window', function ($window) {
-        return {restrict: 'E', scope: {vm: '<model'}, templateUrl: 'campaign/views/advent-paper.html?v=' + $window.APP_VERSION};
+    angular.module('Hrm.Campaign').constant('AdventPaperTemplateUrl', 'campaign/views/advent-paper.html?v=' + window.APP_VERSION);
+    angular.module('Hrm.Campaign').directive('campaignAdventPaper', ['AdventPaperTemplateUrl', function (templateUrl) {
+        return {restrict: 'E', scope: {vm: '<model'}, templateUrl: templateUrl};
     }]);
     angular.module('Hrm.Campaign').directive('campaignAdventIdentity', ['$window', function ($window) {
         return {restrict: 'A', link: function (scope, element, attrs) {

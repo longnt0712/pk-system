@@ -56,7 +56,14 @@
     <section class="field-dialog field-weekly-dialog" ng-if="vm.weeklySheets && vm.canSeeManagers()" role="dialog" aria-modal="true" aria-labelledby="field-weekly-title" campaign-field-dialog>
         <div class="field-weekly-shell">
             <header class="field-weekly-toolbar">
-                <div class="field-weekly-heading"><h2 id="field-weekly-title">Phiếu Hoa Thiêng</h2><button type="button" class="field-button" ng-click="vm.closeWeeklySheets()">Về cánh đồng hoa</button></div>
+                <div class="field-weekly-heading">
+                    <h2 id="field-weekly-title">Phiếu Hoa Thiêng</h2>
+                    <div class="field-weekly-actions">
+                        <button type="button" class="field-button field-export-button" ng-click="vm.exportWeeklyPdf()"
+                            ng-disabled="vm.weeklySheets.week == null || vm.weeklySheets.pdf.busy" title="Xuất các phiếu có dữ liệu trong tuần, gồm mọi lớp">Xuất PDF tuần này</button>
+                        <button type="button" class="field-button" ng-click="vm.closeWeeklySheets()">Về cánh đồng hoa</button>
+                    </div>
+                </div>
                 <div class="field-weekly-controls">
                     <nav class="campaign-advent-weeks" aria-label="Chọn tuần Hoa Thiêng">
                         <button type="button" class="btn btn-default" ng-repeat="week in vm.adventWeeks track by $index"
@@ -71,6 +78,12 @@
                 <p class="field-weekly-count" role="status" ng-if="vm.weeklySheets.total != null">
                     <strong>{{vm.weeklySheets.total}} phiếu</strong> · {{vm.weeklySheets.dates[0]}} – {{vm.weeklySheets.dates[vm.weeklySheets.dates.length - 1]}}
                 </p>
+                <p class="field-weekly-export-status" role="status" ng-if="vm.weeklySheets.pdf.busy">
+                    Đang tạo PDF · {{vm.weeklySheets.pdf.pages}}<span ng-if="vm.weeklySheets.pdf.total != null">/{{vm.weeklySheets.pdf.total}}</span> phiếu
+                    <button type="button" class="field-link-button" ng-click="vm.cancelWeeklyPdf()">Hủy xuất PDF</button>
+                </p>
+                <p class="field-weekly-export-status" role="status" ng-if="vm.weeklySheets.pdf.message">{{vm.weeklySheets.pdf.message}}</p>
+                <p class="field-error" role="alert" ng-if="vm.weeklySheets.pdf.error">{{vm.weeklySheets.pdf.error}}</p>
             </header>
             <div class="field-weekly-grid">
                 <article class="field-weekly-paper" ng-repeat="paper in vm.weeklySheets.papers track by paper.student.id" aria-label="Phiếu Hoa Thiêng của {{::paper.student.fullName}}">

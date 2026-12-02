@@ -1,8 +1,8 @@
 (function () {
     'use strict';
     var app = angular.module('Hrm.Campaign');
-    app.controller('CampaignFieldController', ['$scope', '$state', '$stateParams', '$window', '$timeout', 'settings', 'CampaignService', 'AuthSession',
-        function ($scope, $state, $stateParams, $window, $timeout, settings, service, auth) {
+    app.controller('CampaignFieldController', ['$scope', '$state', '$stateParams', '$window', '$timeout', 'settings', 'CampaignService', 'AuthSession', 'AdventSheetPdf',
+        function ($scope, $state, $stateParams, $window, $timeout, settings, service, auth, sheetPdf) {
             var vm = this, generation = 0, timer, destroyed = false, deniedManaged = false, seen = {};
             var exportGeneration = 0, exporter = $window.GardenImageExport;
             vm.settings = settings;
@@ -152,6 +152,17 @@
             };
             vm.closeWeeklySheets = function () { vm.weeklySheets = null; };
             function formatSheetDate(date) { return date.split('-').reverse().join('/'); }
+            function paperModels(data) {
+                var days = data.dates.map(function (date) { return {date: date}; });
+                return data.sheets.map(function (sheet) {
+                    var checks = Object.create(null);
+                    sheet.checks.forEach(function (check) { checks[check.itemKey + ':' + check.date] = true; });
+                    return {student: sheet, studentMode: true, readOnly: true,
+                        adventWeek: vm.adventWeeks[data.week], weekIndex: data.week, weekDays: days,
+                        adventItems: vm.adventItems, checks: checks, prayerText: sheet.prayerText,
+                        formatDate: formatSheetDate};
+                });
+            }
             vm.openWeeklySheets = function (week) {
                 if (!vm.canSeeManagers() || !vm.adventItems) { return; }
                 var previous = vm.weeklySheets;
@@ -171,20 +182,61 @@
                     if (data.total != null) { gallery.total = data.total; }
                     gallery.dates = data.dates.map(formatSheetDate);
                     gallery.afterId = data.nextAfterId;
-                    var days = data.dates.map(function (date) { return {date: date}; });
-                    data.sheets.forEach(function (sheet) {
-                        var checks = Object.create(null);
-                        sheet.checks.forEach(function (check) { checks[check.itemKey + ':' + check.date] = true; });
-                        gallery.papers.push({student: sheet, studentMode: true, readOnly: true,
-                            adventWeek: vm.adventWeeks[data.week], weekIndex: data.week, weekDays: days,
-                            adventItems: vm.adventItems, checks: checks, prayerText: sheet.prayerText,
-                            formatDate: formatSheetDate});
-                    });
+                    gallery.papers = gallery.papers.concat(paperModels(data));
                 }, function (error) {
                     if (gallery !== vm.weeklySheets || !vm.canSeeManagers()) { return; }
                     if (error.status === 401 || error.status === 403) { loseManagedAccess(); return; }
                     gallery.error = (error.data && error.data.message) || 'Chưa tải được các phiếu Hoa Thiêng. Vui lòng thử lại.';
                 }).finally(function () { gallery.loading = false; });
+            };
+            vm.cancelWeeklyPdf = function () {
+                if (vm.weeklySheets) { vm.weeklySheets.pdf = null; }
+            };
+            vm.exportWeeklyPdf = function () {
+                var gallery = vm.weeklySheets;
+                if (!gallery || gallery.week == null || (gallery.pdf && gallery.pdf.busy) || !vm.canSeeManagers()) { return; }
+                var week = gallery.week, pdf;
+                var status = gallery.pdf = {busy: true, pages: 0};
+                function current() { return vm.weeklySheets === gallery && gallery.pdf === status && vm.canSeeManagers(); }
+                function checkCurrent() { if (!current()) { throw {cancelled: true}; } }
+                function readPage(afterId) {
+                    checkCurrent();
+                    return service.fieldSheets(vm.campaign.id, {week: week, afterId: afterId, size: 12}).then(function (response) {
+                        checkCurrent();
+                        var data = response.data;
+                        if (data.total != null) { status.total = data.total; }
+                        if (data.week !== week || (data.nextAfterId && (data.nextAfterId <= (afterId || 0) || !data.sheets.length))) {
+                            throw new Error('Danh sách phiếu theo tuần bị gián đoạn. Vui lòng thử lại.');
+                        }
+                        if (!data.sheets.length) { return; }
+                        var chain = pdf ? Promise.resolve(pdf) : sheetPdf.create(vm.adventWeeks[week]);
+                        chain = chain.then(function (file) { pdf = file; checkCurrent(); });
+                        paperModels(data).forEach(function (paper) {
+                            chain = chain.then(function () { checkCurrent(); return pdf.append(paper); })
+                                .then(function () { checkCurrent(); status.pages++; $scope.$evalAsync(); });
+                        });
+                        return chain.then(function () { if (data.nextAfterId) { return readPage(data.nextAfterId); } });
+                    });
+                }
+                return readPage().then(function () {
+                    checkCurrent();
+                    if (status.total != null && status.total !== status.pages) {
+                        throw new Error('Số phiếu của tuần vừa thay đổi. Vui lòng xuất lại.');
+                    }
+                    if (!status.pages) { status.message = 'Tuần này chưa có phiếu để xuất.'; return; }
+                    return pdf.save().then(function (blob) {
+                        checkCurrent();
+                        exporter.download(blob, 'Hoa-Thieng-Sao-Belem-Tuan-' + ('0' + (week + 1)).slice(-2) + '.pdf');
+                        status.message = 'Đã xuất ' + status.pages + ' phiếu.';
+                    });
+                }).catch(function (error) {
+                    if (!current() || error.cancelled) { return; }
+                    if (error.status === 401 || error.status === 403) { loseManagedAccess(); return; }
+                    status.error = error.message || (error.data && error.data.message) || 'Chưa xuất được PDF. Vui lòng thử lại.';
+                }).finally(function () {
+                    if (pdf) { pdf.close(); }
+                    if (current()) { status.busy = false; $scope.$evalAsync(); }
+                });
             };
             vm.back = function () { $state.go('campaigns'); };
             function loseManagedAccess() {

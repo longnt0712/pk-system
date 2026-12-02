@@ -6,6 +6,7 @@ const os = require('node:os');
 const {chromium} = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
 const app = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(app, file), 'utf8');
+const pdfLibrary = 'assets/vendor/pdf-lib/pdf-lib.min.js';
 
 test('Hoa thiêng uses the real class tree with public filtering on desktop and mobile', {timeout: 60000}, async () => {
     const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
@@ -51,6 +52,7 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                         const week = url.searchParams.get('week'), afterId = url.searchParams.get('afterId');
                         const classId = url.searchParams.get('classId');
                         galleryReads.push([week, afterId, classId]);
+                        if (url.searchParams.get('size') === '12') { assert.equal(url.searchParams.has('q'), false); }
                         const firstWeek = week !== '1';
                         const dates = ['29', '30'].map(day => '2026-11-' + day).concat(['01', '02', '03', '04', '05'].map(day => '2026-12-' + day));
                         const students = afterId || classId ? [{id: 2, fullName: 'Em Bình', classes: ['Lucia - Vâng Lời'], checks: [], prayerText: 'Lạy Chúa, xin giúp con sống yêu thương.'}]
@@ -76,12 +78,28 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                 angular.module('Hrm.Campaign', ['Hrm.Common', 'ui.bootstrap'])
                     .value('settings', {campaignsEnabled: true, permissionsLoaded: true, isStudentManagerment: manager, api: {baseUrl: '/service/'}})
                     .value('AuthSession', {hasCredentials: () => manager})
+                    .value('$ocLazyLoad', {load: url => new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = url; script.onload = resolve; script.onerror = reject; document.head.appendChild(script);
+                    })})
                     .value('$state', {go() {}}).value('$stateParams', {campaignCode: 'c'.repeat(32)});
             }, manager);
             for (const file of ['common/directives/ClassTreePicker.js', 'campaign/business/CampaignService.js',
                 'campaign/advent2026/AdventCampaign2026.js', 'campaign/advent2026/AdventPaper.js',
-                'campaign/rosary2026/FlowerGarden2026.js', 'campaign/controllers/CampaignFieldController.js']) {
+                'campaign/advent2026/AdventSheetPdf.js', 'campaign/rosary2026/FlowerGarden2026.js',
+                'campaign/rosary2026/GardenImageExport.js', 'campaign/controllers/CampaignFieldController.js']) {
                 await page.addScriptTag({path: path.join(app, file)});
+            }
+            if (manager && process.env.PK_FIELD_PDF_HTML2CANVAS) {
+                await page.addScriptTag({path: process.env.PK_FIELD_PDF_HTML2CANVAS});
+            } else if (manager) {
+                await page.evaluate(() => {
+                    window.html2canvas = paper => {
+                        if (!paper.querySelector('.campaign-advent-name > span').textContent) { throw new Error('Paper was not filled'); }
+                        const canvas = document.createElement('canvas'); canvas.width = canvas.height = 16;
+                        return Promise.resolve(canvas);
+                    };
+                });
             }
             await page.evaluate(() => angular.bootstrap(document.body, ['Hrm.Campaign']));
             await page.waitForFunction(() => {
@@ -121,11 +139,29 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                     await gallery.getByText('1 phiếu', {exact: true}).waitFor();
                     assert.equal(await paper.count(), 0);
                     assert.match(await weeklyClass.innerText(), /Ấu Nhi.*Lucia/);
+                    const [download] = await Promise.all([
+                        Promise.race([
+                            page.waitForEvent('download', {timeout: 20000}).catch(async error => {
+                                throw new Error(error.message + '\n' + await gallery.locator('.field-weekly-toolbar').innerText());
+                            }),
+                            gallery.locator('.field-error').waitFor({timeout: 22000}).then(async () => {
+                                throw new Error(await gallery.locator('.field-error').innerText());
+                            })
+                        ]),
+                        gallery.getByRole('button', {name: 'Xuất PDF tuần này'}).click()
+                    ]);
+                    assert.equal(download.suggestedFilename(), 'Hoa-Thieng-Sao-Belem-Tuan-01.pdf');
+                    const {PDFDocument} = require(path.join(app, pdfLibrary));
+                    const pdf = await PDFDocument.load(fs.readFileSync(await download.path()));
+                    assert.equal(pdf.getPageCount(), 2, 'Export includes all classes and pages in the selected week');
+                    assert.ok(pdf.getPages().every(page => page.getWidth() > page.getHeight()));
+                    await gallery.getByText('Đã xuất 2 phiếu.').waitFor();
+                    if (process.env.PK_FIELD_PDF_OUTPUT) { await download.saveAs(process.env.PK_FIELD_PDF_OUTPUT); }
                     await gallery.getByRole('button', {name: 'Tuần 2', exact: true}).click();
                     await gallery.getByText('0 phiếu', {exact: true}).waitFor();
                     assert.equal(await gallery.getByRole('article').count(), 0);
                     assert.match(await weeklyClass.innerText(), /Lucia/);
-                    assert.deepEqual(galleryReads, [[null, null, null], ['0', '1', null], ['0', null, '11'], ['1', null, '11']]);
+                    assert.deepEqual(galleryReads, [[null, null, null], ['0', '1', null], ['0', null, '11'], ['0', null, null], ['0', '1', null], ['1', null, '11']]);
                     await gallery.getByRole('button', {name: 'Về cánh đồng hoa'}).click();
                     await page.evaluate(() => {
                         const injector = angular.element(document.body).injector();
