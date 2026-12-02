@@ -417,6 +417,18 @@
             </a>
         </div>
 
+        <!-- NGỮ PHÁP: separate static site in /grammar/, so leave the Angular router with a full page load. -->
+        <div class="learning-tile-wrap" ng-if="settings.ieltsRoom == true">
+            <a href="/grammar/" target="_self" class="learning-tile learning-tile-grammar">
+                <span class="learning-tile-icon"><i class="fa fa-paragraph"></i></span>
+                <span class="learning-tile-title">NGỮ PHÁP</span>
+                <span class="learning-tile-desc">Công thức, ví dụ và bài tự kiểm tra</span>
+                <span class="learning-tile-go"><i class="fa fa-arrow-right"></i></span>
+                <span class="learning-blob learning-blob-1"></span>
+                <span class="learning-blob learning-blob-2"></span>
+            </a>
+        </div>
+
 
         <!-- IELTS READING -->
         <div
@@ -1700,6 +1712,9 @@
     }
 
     .learning-tile-daily-listening {background: linear-gradient(135deg, #0e7490 0%, #4f46e5 100%);}
+
+    /* Grammar site colours: orange (to V) to blue (bare V). */
+    .learning-tile-grammar {background: linear-gradient(135deg, #f0643a 0%, #2c55c7 100%);}
 
     @media (max-width: 767px) {
         .learning-hub-brand-mark { display:none !important; }

@@ -108,6 +108,11 @@
                     </ul>
                 </li>
 
+                <!-- GRAMMAR: separate static site in /grammar/, so leave the Angular router with a full page load. -->
+                <li class="grammar-nav" ng-if="settings.ieltsRoom == true">
+                    <a href="/grammar/" target="_self">NGỮ PHÁP</a>
+                </li>
+
                 <!-- BATTLE MODES -->
                 <li class="dropdown battle-modes-nav"
                     ng-class="{'is-route-active': $state.includes('application.quiz_battle_2') || $state.includes('application.battle_quiz_online') || $state.includes('application.battle_quiz_online_room') || $state.includes('application.battle_music_config') || $state.includes('application.battle_online_admin')}"
