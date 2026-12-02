@@ -1,7 +1,9 @@
 const storageKey = 'ieltsroom-grammar-progress';
 let inMemory = {};
+let memoryOnly = false;
 
 export function readProgress() {
+  if (memoryOnly) { return inMemory; }
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     return saved && typeof saved === 'object' ? saved : inMemory;
@@ -26,7 +28,9 @@ export function rememberLesson(topicId, lessonId, isComplete) {
   if (isComplete === false) { entry.completed.delete(lessonId); }
   progress[topicId] = { lastLesson: lessonId, visitedAt: Date.now(), completed: [...entry.completed] };
   inMemory = progress;
-  try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch { /* Keep progress for this tab. */ }
+  if (!memoryOnly) {
+    try { localStorage.setItem(storageKey, JSON.stringify(progress)); } catch { memoryOnly = true; }
+  }
   return entry.completed;
 }
 
