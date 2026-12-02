@@ -197,6 +197,42 @@ public class CampaignFieldTest {
         String json=response.getResponse().getContentAsString();assertFalse(json.contains("\"id\":3,"));assertFalse(json.contains("token"));assertFalse(json.contains("username"));assertFalse(json.contains("email"));
         mvc.perform(post("/public/campaigns/5/field")).andExpect(status().isMethodNotAllowed());
     }
+    @Test public void adventGalleryPublishesEarnedColorsAndNeverPublishesPrayers() throws Exception {
+        campaign.setName("Hoa Thiêng Mùa Vọng – Giáng Sinh 2026");
+        campaign.setStartDate("2026-11-29");
+        campaign.setEndDate("2027-01-03");
+        campaign.getFlowerItems().get(0).setName("Tham dự Thánh lễ");
+        ReflectionTestUtils.setField(service, "clock", Clock.fixed(Instant.parse("2027-01-03T05:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
+        check(1, "2026-11-30", key, true);
+        colors.get(colors.size() - 1).setPaintColor("#F48FB1");
+        check(1, "2026-11-30", "advent-mass-bonus", false);
+        colors.get(colors.size() - 1).setPaintColor("#EF5350");
+        check(1, "2026-12-01", "advent-weekly-prayer", true);
+        CampaignFlowerEntry prayer = colors.get(colors.size() - 1);
+        prayer.setPaintColor("#81D4FA");
+        prayer.setPrayerText("Lời nguyện riêng của em");
+        check(1, "2026-12-06", "advent-weekly-prayer", true);
+        colors.get(colors.size() - 1).setPaintColor("#FFE082");
+        check(2, "2027-01-03", key, true);
+
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RestCampaignFieldController.class)).build();
+        MvcResult response = mvc.perform(get("/public/campaigns/5/field"))
+                .andExpect(status().isOk()).andReturn();
+        String json = response.getResponse().getContentAsString();
+        com.fasterxml.jackson.databind.JsonNode gardens = new com.fasterxml.jackson.databind.ObjectMapper().readTree(json).path("gardens");
+        com.fasterxml.jackson.databind.JsonNode garden = gardens.get(0);
+        assertEquals(1L, garden.path("id").asLong());
+        assertEquals(1L, garden.path("completedCount").asLong());
+        assertEquals(0L, gardens.get(1).path("completedCount").asLong());
+        com.fasterxml.jackson.databind.JsonNode published = garden.path("colors");
+        assertEquals(3, published.size());
+        assertEquals("advent-mass-bonus", published.get(1).path("itemKey").asText());
+        assertEquals("advent-weekly-prayer", published.get(2).path("itemKey").asText());
+        assertEquals("2026-11-29", published.get(2).path("date").asText());
+        assertEquals("#81D4FA", published.get(2).path("paintColor").asText());
+        assertFalse(json.contains("prayerText"));
+        verify(entries, never()).save(any(CampaignFlowerEntry.class));
+    }
     @Test public void classExportRequiresAdminAndIncludesManagersAndZeroGardens() {
         for(String role:Arrays.asList("ROLE_STUDENT","ROLE_STAFF","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT")){
             login(role);try{service.exportGardens(5L,12L,"",12);fail("Export must require Admin");}catch(AccessDeniedException expected){}

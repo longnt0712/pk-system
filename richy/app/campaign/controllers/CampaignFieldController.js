@@ -72,7 +72,8 @@
                     checkExport(request);
                     if (!count) { throw new Error('Các lớp đã chọn chưa có vườn hoa để xuất.'); }
                     var blob = zip.finish(); checkExport(request);
-                    exporter.download(blob, 'Canh-dong-hoa-Man-Coi-2026.zip'); vm.exportStatus = 'Đã xuất ' + count + ' ảnh trong file ZIP.';
+                    exporter.download(blob, vm.isAdvent ? 'Canh-dong-hoa-Sao-Belem-2026.zip' : 'Canh-dong-hoa-Man-Coi-2026.zip');
+                    vm.exportStatus = 'Đã xuất ' + count + ' ảnh trong file ZIP.';
                 }).catch(function (error) {
                     if (exportCurrent(request) && !error.cancelled) {
                         vm.exportError = error.message || errorMessage(error); vm.exportStatus = '';
@@ -124,8 +125,9 @@
                 vm.starting = true; vm.startError = '';
                 return service.getByShareCode($stateParams.campaignCode).then(function (response) {
                     if (destroyed) { return; }
-                    if (!$window.FlowerGarden2026.enabled(response.data)) { throw {data: {message: 'Chiến dịch này chưa có cánh đồng hoa Mân Côi.'}}; }
+                    if (!$window.FlowerGarden2026.fieldEnabled(response.data)) { throw {data: {message: 'Chiến dịch này chưa có cánh đồng hoa.'}}; }
                     vm.campaign = response.data;
+                    vm.isAdvent = $window.FlowerGarden2026.isAdvent(vm.campaign);
                     vm.reload();
                     return service.fieldClasses(vm.campaign.id).then(function (result) { if (!destroyed) { vm.classes = result.data; vm.classesLoaded = true; vm.classesError = ''; } }, function () {
                         if (!destroyed) { vm.classesError = 'Chưa tải được danh sách lớp.'; }

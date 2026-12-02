@@ -204,6 +204,7 @@
                 <p id="campaign-weekly-prayer-help" class="campaign-muted">{{vm.prayerWordCount()}}/25 từ · {{vm.weeklyPrayer.text.length}}/120 ký tự · Mỗi tuần viết một lời nguyện. Lưu xong, em có thể tự tô cánh thứ 6 của hoa Chúa nhật tuần này.</p>
                 <button type="button" class="btn btn-default" ng-click="vm.saveWeeklyPrayer()" ng-disabled="!vm.canEditWeeklyPrayer() || vm.weeklyPrayer.saving || !vm.hasUnsavedPrayer()">{{vm.weeklyPrayer.saving ? 'Đang lưu…' : 'Lưu lời nguyện'}}</button>
                 <button type="button" class="btn campaign-garden-button" ng-if="vm.gardenEnabled()" ng-click="vm.openGarden()" ng-disabled="vm.sheetLoading || vm.weeklyPrayer.saving || vm.saveNotice === 'Đang lưu…'">Tô vườn hoa 🌼</button>
+                <button type="button" class="btn campaign-garden-button" ng-if="vm.fieldEnabled(vm.campaign)" ng-click="vm.openField(vm.campaign)" ng-disabled="vm.sheetLoading || vm.weeklyPrayer.saving || vm.saveNotice === 'Đang lưu…'">Cánh đồng hoa ✿</button>
                 <button type="button" class="btn btn-default" ng-if="vm.isGuestAdventSheet()" ng-click="vm.scanAnotherStudent()" ng-disabled="vm.weeklyPrayer.saving">Quét thẻ học sinh khác</button>
             </div>
             <p ng-if="vm.weeklyPrayer.limitNotice" class="campaign-muted campaign-no-print" role="status">{{vm.weeklyPrayer.limitNotice}}</p>

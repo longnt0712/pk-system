@@ -16,7 +16,7 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
     const css = ['assets/css/external/bootstrap.min.css', 'assets/css/external/font-awesome.min.css',
         'common/class-tree-picker.css', 'campaign/field.css'].map(read).join('\n');
     try {
-        for (const width of [1366, 390]) {
+        for (const {width, advent} of [{width: 1366}, {width: 390}, {width: 390, advent: true}]) {
             const page = await browser.newPage({viewport: {width, height: 850}});
             const requests = [], errors = [];
             let classReads = 0;
@@ -28,11 +28,16 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                     assert.equal(request.headers().authorization, undefined);
                     let result;
                     if (url.pathname.startsWith('/service/public/campaigns/by-code/')) {
-                        result = {id: 5, shareCode: 'c'.repeat(32), name: 'Cùng Mẹ, em yêu mến Chúa', startDate: '2026-10-01', endDate: '2026-10-31', flowerItems: []};
+                        const campaign = advent
+                            ? {name: 'Hoa Thiêng Mùa Vọng – Giáng Sinh 2026', startDate: '2026-11-29', endDate: '2027-01-03'}
+                            : {name: 'Cùng Mẹ, em yêu mến Chúa', startDate: '2026-10-01', endDate: '2026-10-31'};
+                        result = {...campaign, id: 5, shareCode: 'c'.repeat(32), flowerItems: []};
                     } else if (url.pathname === '/service/public/campaigns/5/field/classes') {
                         classReads++; result = classes;
                     } else if (url.pathname === '/service/public/campaigns/5/field') {
-                        requests.push(Object.fromEntries(url.searchParams)); result = {gardens: [], hasMore: false};
+                        requests.push(Object.fromEntries(url.searchParams));
+                        const colors = [{date: '2026-11-29', itemKey: 'advent-weekly-prayer', paintColor: '#81D4FA'}];
+                        result = {gardens: advent ? [{id: 1, fullName: 'Em An', completedCount: 2, classes: ['Ấu Nhi'], colors}] : [], hasMore: false};
                     } else { throw Error('Unexpected API ' + url.pathname); }
                     return route.fulfill({contentType: 'application/json', body: JSON.stringify(result)});
                 }
@@ -47,14 +52,14 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                 await page.addScriptTag({path: path.join(app, 'assets/scripts/external', file)});
             }
             await page.evaluate(() => {
-                window.FlowerGarden2026 = {enabled: () => true, svgMarkup: () => ''};
                 angular.module('Hrm.Common', []);
                 angular.module('Hrm.Campaign', ['Hrm.Common', 'ui.bootstrap'])
                     .value('settings', {campaignsEnabled: true, permissionsLoaded: true, api: {baseUrl: '/service/'}})
                     .value('AuthSession', {hasCredentials: () => false})
                     .value('$state', {go() {}}).value('$stateParams', {campaignCode: 'c'.repeat(32)});
             });
-            for (const file of ['common/directives/ClassTreePicker.js', 'campaign/business/CampaignService.js', 'campaign/controllers/CampaignFieldController.js']) {
+            for (const file of ['common/directives/ClassTreePicker.js', 'campaign/business/CampaignService.js',
+                'campaign/advent2026/AdventCampaign2026.js', 'campaign/rosary2026/FlowerGarden2026.js', 'campaign/controllers/CampaignFieldController.js']) {
                 await page.addScriptTag({path: path.join(app, file)});
             }
             await page.evaluate(() => angular.bootstrap(document.body, ['Hrm.Campaign']));
@@ -63,6 +68,17 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                 return scope && scope.picker.classes.length === 3;
             });
             assert.equal(requests.length, 1); assert.equal(classReads, 1);
+            if (advent) {
+                const card = page.locator('.field-garden-card');
+                assert.equal(await page.getByRole('heading', {name: 'Cánh đồng hoa Sao Bêlem'}).count(), 1);
+                assert.match(await card.innerText(), /2 lượt tích\s+1 cánh đã tô/);
+                assert.equal(await card.locator('.field-art-advent svg path[fill="#81D4FA"]').count(), 1);
+                assert.equal(await card.locator('img[src*="vuon-hoa-phung-khoang-background"]').count(), 0);
+                await card.getByRole('button', {name: 'Xem lớn vườn hoa của Em An'}).click();
+                const gardenDialog = page.getByRole('dialog', {name: 'Em An'});
+                assert.equal(await gardenDialog.locator('.field-art-advent svg path[fill="#81D4FA"]').count(), 1);
+                await gardenDialog.getByRole('button', {name: 'Đóng'}).click();
+            }
             const trigger = page.getByRole('button', {name: 'Chọn lớp để lọc Hoa thiêng', exact: true});
             const dialog = page.locator('.class-tree-dialog');
             await trigger.click();

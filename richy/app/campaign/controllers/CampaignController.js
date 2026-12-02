@@ -120,8 +120,10 @@
         };
         vm.openField = function (campaign) {
             if (!vm.fieldEnabled(campaign) || vm.gardenBusy || vm.sheetLoading || vm.scanBusy || Object.keys(vm.pendingChecks || {}).length) { return; }
-            if (vm.fullscreen && vm.toggleFullscreen) { vm.toggleFullscreen(); }
-            return $state.go('campaign_field', {campaignCode: campaign.shareCode}, {inherit: false});
+            return finishPrayerBefore(function () {
+                if (vm.fullscreen && vm.toggleFullscreen) { vm.toggleFullscreen(); }
+                return $state.go('campaign_field', {campaignCode: campaign.shareCode}, {inherit: false});
+            });
         };
         function renderGarden() {
             if (!vm.gardenEnabled()) { return; }

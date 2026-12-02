@@ -15,7 +15,7 @@ test('Advent flowers reserve the sixth petal in each week for a manually painted
     campaign.flowerItems.forEach((item, index) => {item.itemKey = 'practice-' + index;});
     const config = window.FlowerGarden2026;
     assert.equal(config.enabled(campaign), true);
-    assert.equal(config.fieldEnabled(campaign), false);
+    assert.equal(config.fieldEnabled(campaign), true);
     const entries = [
         {date: '2026-12-02', itemKey: 'practice-1', completed: true},
         {date: '2026-11-29', itemKey: 'advent-weekly-prayer', completed: true, prayerText: 'Lạy Chúa, xin giúp con.'},
@@ -48,6 +48,15 @@ test('Advent flowers reserve the sixth petal in each week for a manually painted
     assert.equal(cleared.used, 1);
     assert.equal(cleared.flowers[0].prayerPetal.locked, true);
     assert.equal(cleared.flowers[0].prayerPetal.color, '#FFFFFF');
+});
+test('Advent gallery renders a validated Sunday prayer color without the prayer text', () => {
+    const campaign = window.AdventCampaign2026.draft();
+    const entries = [{date: '2026-11-29', itemKey: 'advent-weekly-prayer', paintColor: '#81D4FA'}];
+    const config = window.FlowerGarden2026;
+    assert.equal(config.build(campaign, entries, '2026-12-02').flowers[0].prayerPetal.color, '#FFFFFF');
+    const markup = config.svgMarkup(campaign, entries);
+    assert.match(markup.split('</g>')[0], /fill="#81D4FA"/);
+    assert.equal(markup.match(/fill="#81D4FA"/g).length, 1);
 });
 test('typing limits preserve word boundaries and bound pasted prayers to three lines', () => {
     const config = window.AdventCampaign2026;

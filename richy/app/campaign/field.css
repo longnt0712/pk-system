@@ -30,8 +30,10 @@
 .field-garden-card { align-self:start; background:#fffdfa; border:1px solid #dedac7; border-radius:20px; padding:18px; box-shadow:0 8px 24px #4260380d; overflow:hidden; content-visibility:auto; contain-intrinsic-size:auto 800px; }
 .field-garden-card header { min-height:110px; }.field-garden-card h2 { font-size:19px; line-height:1.4; color:#304d3e; font-weight:700; margin:12px 0 5px; overflow-wrap:anywhere; }.field-garden-card header p { font-size:13px; color:#718074; margin:0 0 14px; }
 .field-count { display:inline-block; color:#745629; background:#f6edd9; border-radius:30px; padding:5px 10px; font-size:12px; }.field-count span { color:#a6893c; margin-right:4px; }
+.field-paint-count { color:#4c356a; background:#eee2f4; }
 .field-art-button { display:block; width:100%; padding:0; background:none; border:0; color:#32764b; cursor:pointer; border-radius:12px; }
 .field-art { position:relative; aspect-ratio:940/1672; overflow:hidden; border-radius:12px; background:#c4e3a6; }
+.field-art-advent { background:#f7f0fa url('../assets/images/advent-2026/prayers/toa-sang-tin-mung.webp') no-repeat center 11% / 64% auto; }
 .field-art>img { display:block; width:100%; height:auto; }.field-art>svg { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
 .field-art>img.field-art-logo { position:absolute; top:1.125%; right:2%; width:11%; height:auto; border-radius:50%; opacity:.88; pointer-events:none; z-index:1; }
 .field-card-export { margin-top:14px; width:100%; }.field-export-button { background:#275882; border-color:#275882; }

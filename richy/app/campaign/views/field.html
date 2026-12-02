@@ -2,8 +2,15 @@
     <div class="field-shell" ng-attr-inert="{{vm.selected || vm.exportDialog ? '' : undefined}}" ng-attr-aria-hidden="{{vm.selected || vm.exportDialog ? 'true' : undefined}}">
         <header class="field-header">
             <nav><a ui-sref="campaigns">← Chiến dịch Hoa thiêng</a><span>THIẾU NHI THÁNH THỂ · PHÙNG KHOANG</span></nav>
-            <div class="field-heading"><span class="field-symbol" aria-hidden="true">✿</span><div><p class="field-eyebrow">THÁNG MÂN CÔI 2026</p><h1>Cánh đồng hoa Mân Côi</h1><p class="field-subtitle">Cùng Đức Mẹ yêu mến Chúa Giê-su</p></div></div>
-            <p class="field-intro">Mỗi việc tốt là một đóa hoa dâng Mẹ. Cùng ngắm những vườn hoa các em chăm sóc mỗi ngày.</p>
+            <div class="field-heading">
+                <span class="field-symbol" aria-hidden="true">✿</span>
+                <div>
+                    <p class="field-eyebrow" ng-if="vm.campaign">{{vm.isAdvent ? 'MÙA VỌNG · GIÁNG SINH 2026' : 'THÁNG MÂN CÔI 2026'}}</p>
+                    <h1>Cánh đồng hoa<span ng-if="vm.campaign"> {{vm.isAdvent ? 'Sao Bêlem' : 'Mân Côi'}}</span></h1>
+                    <p class="field-subtitle" ng-if="vm.campaign">{{vm.isAdvent ? 'Mái ấm Bêlem – Tỏa sáng Tin Mừng' : 'Cùng Đức Mẹ yêu mến Chúa Giê-su'}}</p>
+                </div>
+            </div>
+            <p class="field-intro" ng-if="vm.campaign">{{vm.isAdvent ? 'Cùng ngắm những vườn hoa các em dâng Chúa Hài Đồng trong mùa Vọng và Giáng Sinh.' : 'Mỗi việc tốt là một đóa hoa dâng Mẹ. Cùng ngắm những vườn hoa các em chăm sóc mỗi ngày.'}}</p>
         </header>
         <form class="field-filters" ng-if="vm.campaign" ng-submit="vm.reload()">
             <div class="field-class-filter"><span class="field-filter-label">Chọn lớp</span><class-tree-picker classes="vm.classes" ng-model="vm.classId" on-change="vm.reload()" loading="vm.starting" load-error="vm.classesError" on-retry="vm.start()" placeholder="Tất cả lớp" label="Chọn lớp để lọc Hoa thiêng"></class-tree-picker></div>
@@ -17,9 +24,13 @@
         <div ng-if="vm.campaign" class="field-results-heading"><p>Những vườn có nhiều lượt tích được đặt trước</p><span>{{vm.gardens.length}} vườn đã mở</span></div>
         <section class="field-grid" aria-label="Vườn hoa của các em" ng-attr-aria-busy="{{vm.loading}}">
             <article class="field-garden-card" ng-repeat="garden in vm.gardens track by garden.id">
-                <header><span class="field-count"><span aria-hidden="true">✿</span> {{::garden.completedCount}} lượt tích</span><h2>{{::garden.saintName}} {{::garden.fullName}}</h2><p>{{::garden.classes.join(', ') || 'Chưa xếp lớp'}}</p></header>
+                <header>
+                    <span class="field-count"><span aria-hidden="true">✿</span> {{::garden.completedCount}} lượt tích</span>
+                    <span class="field-count field-paint-count" ng-if="vm.isAdvent">{{::garden.colors.length}} cánh đã tô</span>
+                    <h2>{{::garden.saintName}} {{::garden.fullName}}</h2><p>{{::garden.classes.join(', ') || 'Chưa xếp lớp'}}</p>
+                </header>
                 <button type="button" class="field-art-button" ng-click="vm.openGarden(garden)" aria-label="Xem lớn vườn hoa của {{::garden.fullName}}">
-                    <div class="field-art" campaign-field-art campaign="vm.campaign" colors="garden.colors"><img src="assets/images/rosary-2026/vuon-hoa-phung-khoang-background.png" alt="" width="940" height="1672" loading="lazy"><img class="field-art-logo" src="assets/images/logo-xu-doan.png" alt="" width="1001" height="1001" loading="lazy"></div>
+                    <div class="field-art" ng-class="{'field-art-advent': vm.isAdvent}" campaign-field-art campaign="vm.campaign" colors="garden.colors"><img ng-if="!vm.isAdvent" src="assets/images/rosary-2026/vuon-hoa-phung-khoang-background.png" alt="" width="940" height="1672" loading="lazy"><img class="field-art-logo" src="assets/images/logo-xu-doan.png" alt="" width="1001" height="1001" loading="lazy"></div>
                     <span class="field-art-caption">Ngắm vườn hoa <span aria-hidden="true">↗</span></span>
                 </button>
                 <p class="field-first-flower" ng-if="!garden.completedCount">Vườn đang chờ những đóa hoa đầu tiên.</p>
@@ -34,11 +45,11 @@
             <button type="button" class="field-button" ng-if="vm.hasMore" ng-click="vm.loadMore()" ng-disabled="vm.loading">{{vm.error ? 'Thử tải lại' : 'Xem thêm vườn hoa'}}</button>
             <p ng-if="vm.gardens.length && !vm.hasMore && !vm.loading">Đã ngắm hết các vườn hoa trong lựa chọn này.</p>
         </div>
-        <footer class="field-footer">Cùng Mẹ, em yêu mến Chúa · Hoa Mân Côi 01–31/10/2026</footer>
+        <footer class="field-footer" ng-if="vm.campaign">{{vm.isAdvent ? 'Mái ấm Bêlem · 29/11/2026 – 02/01/2027' : 'Cùng Mẹ, em yêu mến Chúa · Hoa Mân Côi 01–31/10/2026'}}</footer>
     </div>
     <section class="field-dialog" ng-if="vm.selected" role="dialog" aria-modal="true" aria-labelledby="field-dialog-title" campaign-field-dialog>
-        <div class="field-dialog-card"><header><div><h2 id="field-dialog-title">{{vm.selected.saintName}} {{vm.selected.fullName}}</h2><p>{{vm.selected.classes.join(', ') || 'Chưa xếp lớp'}} · {{vm.selected.completedCount}} lượt tích</p></div><button type="button" class="field-button" ng-click="vm.closeGarden()">Đóng</button></header>
-            <div class="field-art" campaign-field-art campaign="vm.campaign" colors="vm.selected.colors"><img src="assets/images/rosary-2026/vuon-hoa-phung-khoang-background.png" alt="Vườn hoa Mân Côi của {{vm.selected.fullName}}" width="940" height="1672"><img class="field-art-logo" src="assets/images/logo-xu-doan.png" alt="" width="1001" height="1001"></div>
+        <div class="field-dialog-card"><header><div><h2 id="field-dialog-title">{{vm.selected.saintName}} {{vm.selected.fullName}}</h2><p>{{vm.selected.classes.join(', ') || 'Chưa xếp lớp'}} · {{vm.selected.completedCount}} lượt tích<span ng-if="vm.isAdvent"> · {{vm.selected.colors.length}} cánh đã tô</span></p></div><button type="button" class="field-button" ng-click="vm.closeGarden()">Đóng</button></header>
+            <div class="field-art" ng-class="{'field-art-advent': vm.isAdvent}" campaign-field-art campaign="vm.campaign" colors="vm.selected.colors" role="img" aria-label="Vườn hoa của {{vm.selected.fullName}}"><img ng-if="!vm.isAdvent" src="assets/images/rosary-2026/vuon-hoa-phung-khoang-background.png" alt="" width="940" height="1672"><img class="field-art-logo" src="assets/images/logo-xu-doan.png" alt="" width="1001" height="1001"></div>
         </div>
     </section>
     <section class="field-dialog" ng-if="vm.exportDialog && vm.canExport()" role="dialog" aria-modal="true" aria-labelledby="field-export-title" campaign-field-dialog>

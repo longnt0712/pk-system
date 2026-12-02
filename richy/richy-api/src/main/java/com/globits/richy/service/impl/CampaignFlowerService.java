@@ -307,19 +307,19 @@ public class CampaignFlowerService {
         return gardenDto(campaign, student);
     }
 
-    private Set<String> itemKeys(Campaign campaign) {
+    private static Set<String> itemKeys(Campaign campaign) {
         Set<String> keys = new HashSet<>();
         for (int i = 0; i < campaign.getFlowerItems().size(); i++) { keys.add(CampaignDto.itemKey(campaign, campaign.getFlowerItems().get(i), i)); }
         return keys;
     }
-    private Set<String> paintKeys(Campaign campaign) {
+    private static Set<String> paintKeys(Campaign campaign) {
         Set<String> keys = itemKeys(campaign);
         if (AdventFlowerRules.matches(campaign)) {
             keys.add(AdventFlowerRules.MASS_BONUS_KEY);
         }
         return keys;
     }
-    private int earnedCredits(Campaign campaign, CampaignFlowerEntry entry) {
+    private static int earnedCredits(Campaign campaign, CampaignFlowerEntry entry) {
         if (!entry.isCompleted()) { return 0; }
         boolean advent = AdventFlowerRules.matches(campaign);
         for (int i = 0; i < campaign.getFlowerItems().size(); i++) {
@@ -355,8 +355,16 @@ public class CampaignFlowerService {
     }
     private CampaignFlowerDto.Garden gardenDto(Campaign campaign, User student) {
         CampaignFlowerDto.Garden dto = new CampaignFlowerDto.Garden(); dto.serverTime = System.currentTimeMillis(); dto.campaign = new CampaignDto(campaign, true);
-        Set<String> keys = paintKeys(campaign); List<CampaignFlowerEntry> values = paintOrder(allEntries(campaign, student));
+        dto.entries.addAll(gardenEntries(campaign, allEntries(campaign, student)));
+        return dto;
+    }
+
+    static List<CampaignFlowerDto.Entry> gardenEntries(Campaign campaign, List<CampaignFlowerEntry> entries) {
+        Set<String> keys = paintKeys(campaign);
+        List<CampaignFlowerEntry> values = paintOrder(entries);
+        List<CampaignFlowerDto.Entry> result = new ArrayList<>();
         boolean advent = AdventFlowerRules.matches(campaign);
+        String lastPracticeDate = AdventFlowerRules.lastPracticeDate(campaign);
         Map<String, CampaignFlowerEntry> prayers = new LinkedHashMap<>();
         Map<String, Integer> credit = new HashMap<>();
         for (CampaignFlowerEntry value : values) {
@@ -365,7 +373,7 @@ public class CampaignFlowerService {
         // Ignore retired items and cap display after an administrator removes a practice.
         for (CampaignFlowerEntry value : values) {
             if (advent && isPrayer(value) && value.getPrayerText() != null
-                    && value.getDate().compareTo(AdventFlowerRules.lastPracticeDate(campaign)) <= 0) {
+                    && value.getDate().compareTo(lastPracticeDate) <= 0) {
                 String sunday = LocalDate.parse(value.getDate()).with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY)).toString();
                 prayers.putIfAbsent(sunday, value);
             }
@@ -373,10 +381,10 @@ public class CampaignFlowerService {
             CampaignFlowerDto.Entry entry = entryDto(value); int remaining = credit.getOrDefault(value.getDate(), 0);
             if (entry.paintColor != null && PALETTE.contains(entry.paintColor) && remaining > 0) { credit.put(value.getDate(), remaining - 1); }
             else { entry.paintColor = null; }
-            dto.entries.add(entry);
+            result.add(entry);
         }
-        prayers.forEach((sunday, prayer) -> dto.entries.add(prayerDto(prayer, sunday)));
-        return dto;
+        prayers.forEach((sunday, prayer) -> result.add(prayerDto(prayer, sunday)));
+        return result;
     }
 
     private CampaignFlowerAccess access(String token, boolean write) {

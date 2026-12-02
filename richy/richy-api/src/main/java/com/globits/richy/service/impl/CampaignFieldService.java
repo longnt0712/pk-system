@@ -3,6 +3,7 @@ package com.globits.richy.service.impl;
 import java.time.*;
 import java.text.Normalizer;
 import java.util.*;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Service;
@@ -18,7 +19,6 @@ public class CampaignFieldService {
     @Autowired private CampaignRepository campaigns;
     @Autowired private CampaignFieldRepository field;
     @Autowired private CampaignFlowerEntryRepository entries;
-    private static final Set<String> PALETTE=new HashSet<>(Arrays.asList("#F48FB1","#EF5350","#FFB74D","#FFE082","#B39DDB","#81D4FA","#80CBC4"));
 
     public CampaignFieldDto students(Long id, Long classId, String search, String cursor, int size) {
         return read(id,classId,search,cursor,size,false,false,false);
@@ -46,8 +46,10 @@ public class CampaignFieldService {
         Campaign value=id==null || id<1 ? null : campaigns.findOne(id);
         if(value==null){throw new CampaignService.CampaignNotFoundException();}
         String name=Normalizer.normalize(clean(value.getName()),Normalizer.Form.NFD).replaceAll("\\p{M}","").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+"," ").trim();
-        if(!name.equals("cung me em yeu men chua") || !"2026-10-01".equals(value.getStartDate()) || !"2026-10-31".equals(value.getEndDate())) {
-            throw new CampaignService.InvalidCampaignException("Chiến dịch này chưa có cánh đồng hoa Mân Côi.");
+        boolean rosary = name.equals("cung me em yeu men chua") && "2026-10-01".equals(value.getStartDate())
+                && "2026-10-31".equals(value.getEndDate());
+        if (!rosary && !AdventFlowerRules.matches(value)) {
+            throw new CampaignService.InvalidCampaignException("Chiến dịch này chưa có cánh đồng hoa.");
         }
         return value;
     }
@@ -65,7 +67,8 @@ public class CampaignFieldService {
         CampaignFieldDto dto=new CampaignFieldDto(); dto.campaign=new CampaignDto(campaign,true); dto.serverTime=System.currentTimeMillis();
         if(keys.isEmpty()){return dto;}
         String end=LocalDate.now(clock).toString();
-        if(end.compareTo(campaign.getEndDate())>0){end=campaign.getEndDate();}
+        String lastPracticeDate = AdventFlowerRules.lastPracticeDate(campaign);
+        if (end.compareTo(lastPracticeDate) > 0) { end = lastPracticeDate; }
         List<Object[]> rows=field.page(id,keys,campaign.getStartDate(),end,classId,text,afterCount,afterId,size+1,managers,unassigned,byId);
         dto.hasMore=rows.size()>size;
         Map<Long,CampaignFieldDto.Garden> owners=new LinkedHashMap<>();
@@ -83,18 +86,16 @@ public class CampaignFieldService {
         }
         for(CampaignFieldDto.Garden garden:dto.gardens){Collections.sort(garden.classes);}
         List<CampaignFlowerEntry> values=entries.findByCampaignIdAndStudentIdInAndDateBetween(id,ids,campaign.getStartDate(),end);
-        Map<String,Integer> credits=new HashMap<>(); Set<String> validKeys=new HashSet<>(keys);
-        for(CampaignFlowerEntry entry:values) {
-            if(validKeys.contains(entry.getItemKey()) && entry.isCompleted()) {
-                String day=entry.getStudentId()+":"+entry.getDate(); credits.put(day,credits.getOrDefault(day,0)+1);
+        Map<Long, List<CampaignFlowerEntry>> byStudent = values.stream().collect(Collectors.groupingBy(CampaignFlowerEntry::getStudentId));
+        for (CampaignFieldDto.Garden garden : dto.gardens) {
+            for (CampaignFlowerDto.Entry entry : CampaignFlowerService.gardenEntries(campaign, byStudent.getOrDefault(garden.id, Collections.emptyList()))) {
+                if (entry.paintColor == null) { continue; }
+                CampaignFieldDto.Color color = new CampaignFieldDto.Color();
+                color.date = entry.date;
+                color.itemKey = entry.itemKey;
+                color.paintColor = entry.paintColor;
+                garden.colors.add(color);
             }
-        }
-        values.sort(Comparator.comparing(CampaignFlowerEntry::getDate).thenComparing(e->!e.isCompleted()).thenComparing(CampaignFlowerEntry::getItemKey));
-        for(CampaignFlowerEntry entry:values) {
-            String day=entry.getStudentId()+":"+entry.getDate(); int remaining=credits.getOrDefault(day,0);
-            if(!owners.containsKey(entry.getStudentId()) || !validKeys.contains(entry.getItemKey()) || !PALETTE.contains(entry.getPaintColor()) || remaining<1){continue;}
-            CampaignFieldDto.Color color=new CampaignFieldDto.Color(); color.date=entry.getDate(); color.itemKey=entry.getItemKey(); color.paintColor=entry.getPaintColor();
-            owners.get(entry.getStudentId()).colors.add(color); credits.put(day,remaining-1);
         }
         if(dto.hasMore) {CampaignFieldDto.Garden last=dto.gardens.get(dto.gardens.size()-1); dto.nextCursor=last.completedCount+":"+last.id;}
         return dto;

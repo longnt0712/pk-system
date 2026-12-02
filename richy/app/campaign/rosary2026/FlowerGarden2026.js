@@ -10,11 +10,11 @@
         {name: 'Tím', color: '#B39DDB'}, {name: 'Xanh dương', color: '#81D4FA'}, {name: 'Xanh ngọc', color: '#80CBC4'}
     ];
     function fieldEnabled(campaign) {
+        if (isAdvent(campaign)) { return true; }
         var name = String(campaign && campaign.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
         return name === 'cung me em yeu men chua' && campaign.startDate === '2026-10-01' && campaign.endDate === '2026-10-31';
     }
     function isAdvent(campaign) { return !!root.AdventCampaign2026 && root.AdventCampaign2026.matches(campaign); }
-    function enabled(campaign) { return fieldEnabled(campaign) || isAdvent(campaign); }
     function point(radius, angle) {
         return (radius * Math.cos(angle)).toFixed(2) + ' ' + (radius * Math.sin(angle)).toFixed(2);
     }
@@ -24,7 +24,7 @@
         return 'M ' + point(17, a) + ' C ' + point(58, a) + ', ' + point(82, center - half * .45) + ', ' + point(70, center) +
             ' C ' + point(82, center + half * .45) + ', ' + point(58, b) + ', ' + point(17, b) + ' A 17 17 0 0 0 ' + point(17, a) + ' Z';
     }
-    function build(campaign, entries, today) {
+    function build(campaign, entries, today, validatedColors) {
         var advent = isAdvent(campaign) ? root.AdventCampaign2026 : null;
         var byDate = {}, earnedTotal = 0, usedTotal = 0, availableTotal = 0;
         (entries || []).forEach(function (entry) { (byDate[entry.date] || (byDate[entry.date] = {}))[entry.itemKey] = entry; });
@@ -37,7 +37,7 @@
                 var entry = values[item.itemKey] || {}, color = palette.some(function (p) { return p.color === entry.paintColor; }) ? entry.paintColor : null;
                 var credit = advent ? advent.credit(campaign, entry) : (entry.completed === true ? 1 : 0);
                 var isPrayer = !!advent && item.itemKey === advent.prayerKey;
-                if (isPrayer && !credit) { color = null; }
+                if (isPrayer && !credit && !validatedColors) { color = null; }
                 earned += credit;
                 if (color) { used++; }
                 var petal = {key: item.itemKey, name: item.name, number: index + 1, path: petalPath(index, items.length),
@@ -61,7 +61,8 @@
     }
     function svgMarkup(campaign, entries) {
         var advent = isAdvent(campaign);
-        return build(campaign, entries, campaign.endDate).flowers.map(function (flower) {
+        // Gallery and PNG colors have already been validated by the server.
+        return build(campaign, entries, campaign.endDate, true).flowers.map(function (flower) {
             return '<g transform="translate(' + parseFloat(flower.left) * 9.4 + ' ' + parseFloat(flower.top) * 16.72 + ') scale(' + (advent ? '.7' : '.91') + ')">' +
                 '<path d="M 0 35 L 0 115" fill="none" stroke="#33713B" stroke-width="7"/>' +
                 '<path d="M 0 95 Q -55 82 -51 49 Q -9 53 0 95 M 0 103 Q 55 91 50 59 Q 9 65 0 103" fill="#73B950" stroke="#305630" stroke-width="3"/>' +
@@ -71,5 +72,5 @@
                 (advent ? '<text y="150" text-anchor="middle" fill="#4C356A" font-family="Arial,sans-serif" font-size="22">' + flower.dateLabel + '</text>' : '') + '</g>';
         }).join('');
     }
-    return {enabled: enabled, fieldEnabled: fieldEnabled, isAdvent: isAdvent, palette: palette, build: build, petalPath: petalPath, svgMarkup: svgMarkup};
+    return {enabled: fieldEnabled, fieldEnabled: fieldEnabled, isAdvent: isAdvent, palette: palette, build: build, petalPath: petalPath, svgMarkup: svgMarkup};
 }));
