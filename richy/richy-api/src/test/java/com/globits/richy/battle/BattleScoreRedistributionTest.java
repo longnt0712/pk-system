@@ -35,19 +35,19 @@ public class BattleScoreRedistributionTest {
         assertEquals(5, BattleScoreRedistribution.transferredPoints(changes));
     }
 
-    @Test public void stochasticRoundingKeepsSeventyPercentEvenForOneFreezeSlot() {
+    @Test public void stochasticRoundingKeepsFortyNinePercentEvenForOneFreezeSlot() {
         int total = 0;
-        for (int ticket = 0; ticket < 10; ticket++) {
+        for (int ticket = 0; ticket < 100; ticket++) {
             final int fixed = ticket;
             total += BattleScoreRedistribution.skillCount(1, new Random() {
                 @Override public int nextInt(int bound) { return fixed; }
             });
         }
-        assertEquals(7, total);
-        assertEquals(7, BattleScoreRedistribution.skillCount(10, new Random(1)));
+        assertEquals(49, total);
+        assertEquals(49, BattleScoreRedistribution.skillCount(100, new Random(1)));
     }
 
-    @Test public void eggsMatchFreezeOddsAndHaveAnOrdinaryFallback() {
+    @Test public void eligibleRedistributionEggsHaveAnOrdinaryFallbackWhenIneligible() {
         int[] ticket = {0};
         GiftDropGame game = new GiftDropGame(10, new Random() {
             @Override public int nextInt(int bound) { return ticket[0]; }

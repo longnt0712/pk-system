@@ -2,19 +2,30 @@ package com.globits.richy.battle;
 
 import java.util.*;
 import org.junit.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 import static org.junit.Assert.*;
 
 public class GiftDropGameTest {
-    @Test public void redistributionAndFreezeHaveTheSameNumberOfTicketsAfterModifiers() {
-        GiftDropGame game = new GiftDropGame(10, new Random(1), GiftDropGame.SKILL_TYPES);
-        for (boolean lightning : new boolean[] {false, true}) {
-            for (boolean perry : new boolean[] {false, true}) {
-                for (int stars : new int[] {0, 3, 7}) {
-                    int[] weights = org.springframework.test.util.ReflectionTestUtils.invokeMethod(game,
-                            "weightsForEffects", lightning, perry, stars, System.currentTimeMillis());
-                    assertTrue(weights[0] > 0);
-                    assertEquals(weights[0], weights[3]);
-                    assertEquals(1000000, Arrays.stream(weights).sum());
+    @Test public void redistributionUsesSeventyPercentOfItsTicketsWithOrWithoutFreeze() {
+        for (List<String> skills : Arrays.asList(GiftDropGame.SKILL_TYPES,
+                Collections.singletonList(BattleScoreRedistribution.SKILL_TYPE))) {
+            GiftDropGame game = new GiftDropGame(10, new Random(1), skills);
+            int index = skills.indexOf(BattleScoreRedistribution.SKILL_TYPE);
+            long now = System.currentTimeMillis();
+            for (boolean lightning : new boolean[] {false, true}) {
+                for (boolean perry : new boolean[] {false, true}) {
+                    for (int stars : new int[] {0, 3, 7}) {
+                        int[] weights = ReflectionTestUtils.invokeMethod(game, "weightsForEffects", lightning, perry, stars, now);
+                        int boundary = Arrays.stream(weights, 0, index).sum() + (int) Math.round(weights[index] * 0.70D);
+                        GiftDropGame.Gift kept = ReflectionTestUtils.invokeMethod(game, "giftForTicket",
+                                "kept", boundary - 1, lightning, perry, stars, now, 0, true);
+                        GiftDropGame.Gift replaced = ReflectionTestUtils.invokeMethod(game, "giftForTicket",
+                                "replaced", boundary, lightning, perry, stars, now, 0, true);
+                        assertEquals(BattleScoreRedistribution.SKILL_TYPE, kept.skillType);
+                        assertNull(replaced.skillType);
+                        assertTrue(replaced.points > 0D);
+                        assertEquals(1000000, Arrays.stream(weights).sum());
+                    }
                 }
             }
         }
@@ -88,7 +99,11 @@ public class GiftDropGameTest {
 
     /** Locate actual reward transitions using draws, without depending on internal weight fields. */
     private int firstTicketForLevel(GiftDropGame game, TicketRandom random, int level) {
-        int low = 0, high = 1000000;
+        return firstTicketForLevel(game, random, level, 0);
+    }
+
+    private int firstTicketForLevel(GiftDropGame game, TicketRandom random, int level, int low) {
+        int high = 1000000;
         while (low < high) {
             int middle = low + (high - low) / 2;
             if (giftAt(game,random,middle).rewardLevel < level) { low = middle + 1; }
@@ -267,15 +282,12 @@ public class GiftDropGameTest {
                 }
                 TicketRandom random = new TicketRandom();
                 GiftDropGame game = new GiftDropGame(10,random,skills,catalog);
-                int firstPet = firstTicketForLevel(game,random,0);
-                int low = 0, high = firstPet;
-                while (low < high) {
-                    int middle = low + (high - low) / 2;
-                    if (giftAt(game,random,middle).skillType != null) { low = middle + 1; }
-                    else { high = middle; }
-                }
-                int firstRotten = low;
-                high = firstPet;
+                int[] weights = ReflectionTestUtils.invokeMethod(game, "weightsForEffects",
+                        false, false, 0, System.currentTimeMillis());
+                int firstRotten = Arrays.stream(weights, 0, skills.size()).sum();
+                // The skill range can also contain fallback pets. Search after that range.
+                int firstPet = firstTicketForLevel(game, random, 0, firstRotten);
+                int low = firstRotten, high = firstPet;
                 while (low < high) {
                     int middle = low + (high - low) / 2;
                     if (giftAt(game,random,middle).rewardLevel == GiftDropGame.ROTTEN_EGG_LEVEL) { low = middle + 1; }
@@ -294,11 +306,17 @@ public class GiftDropGameTest {
                 }
                 assertEquals(0,giftAt(game,random,firstPet).rewardLevel);
                 int total = firstRotten + rottenTickets + hatTickets;
-                for (PetRewardCatalog.Reward reward : catalog) { total += ticketsForLevel(game,random,reward.level); }
+                Map<Integer, Integer> petTickets = new HashMap<>();
+                for (PetRewardCatalog.Reward reward : catalog) {
+                    int count = firstTicketForLevel(game, random, reward.level + 1, firstPet)
+                            - firstTicketForLevel(game, random, reward.level, firstPet);
+                    petTickets.put(reward.level, count);
+                    total += count;
+                }
                 assertEquals("The complete draw must still contain one million tickets",1000000,total);
-                assertEquals(ticketsForLevel(game,random,2),ticketsForLevel(game,random,21));
+                assertEquals(petTickets.get(2), petTickets.get(21));
                 for (int[] expected : new int[][] {{12,6300},{13,4700},{14,3600},{15,6200},{16,4600},{17,3500},{18,6100},{19,4500},{20,3400}}) {
-                    assertEquals(expected[1],ticketsForLevel(game,random,expected[0]));
+                    assertEquals(expected[1], petTickets.get(expected[0]).intValue());
                 }
             }
         }

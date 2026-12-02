@@ -8,15 +8,15 @@ import java.util.Random;
 
 public final class BattleScoreRedistribution {
     public static final String SKILL_TYPE = "REDISTRIBUTE_SCORE";
-    private static final int FREEZE_RATE_TENTHS = 7;
-    public static final double FREEZE_RATE_RATIO = FREEZE_RATE_TENTHS / 10D;
+    private static final int FREEZE_RATE_PERCENT = 49;
+    public static final double FREEZE_RATE_RATIO = FREEZE_RATE_PERCENT / 100D;
 
     private BattleScoreRedistribution() {}
 
     public static int skillCount(int freezeCount, Random random) {
-        int tenths = freezeCount * FREEZE_RATE_TENTHS;
-        int remainder = tenths % 10;
-        return tenths / 10 + (remainder > 0 && random.nextInt(10) < remainder ? 1 : 0);
+        int hundredths = freezeCount * FREEZE_RATE_PERCENT;
+        int remainder = hundredths % 100;
+        return hundredths / 100 + (remainder > 0 && random.nextInt(100) < remainder ? 1 : 0);
     }
 
     public static int donationPoints(double score) {

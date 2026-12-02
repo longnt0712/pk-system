@@ -278,14 +278,14 @@ public class BattleOnlineMatchControlsTest {
             int freezes = Collections.frequency(plan.values(), "FREEZE");
             int redistributions = Collections.frequency(plan.values(), BattleScoreRedistribution.SKILL_TYPE);
             assertTrue(mode, redistributions > 0);
-            assertEquals(mode, freezes * 0.7D, redistributions, 1D);
+            assertEquals(mode, freezes * 0.49D, redistributions, 1D);
             set(settings, "disabledSkillTypes", Collections.singletonList("FREEZE"));
             set(service, "random", new Random(1L));
             ReflectionTestUtils.invokeMethod(service, "buildCountdownSkillPlanLocked", room);
             assertFalse(mode, plan.containsValue("FREEZE"));
             int withoutFreeze = Collections.frequency(plan.values(), BattleScoreRedistribution.SKILL_TYPE);
             assertTrue(mode, withoutFreeze > 0);
-            assertEquals(mode, freezes * 0.7D, withoutFreeze, 1D);
+            assertEquals(mode, freezes * 0.49D, withoutFreeze, 1D);
 
             set(settings, "disabledSkillTypes", Collections.singletonList(BattleScoreRedistribution.SKILL_TYPE));
             ReflectionTestUtils.invokeMethod(service, "buildCountdownSkillPlanLocked", room);

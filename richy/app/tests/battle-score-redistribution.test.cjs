@@ -5,6 +5,28 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const controller = fs.readFileSync(path.join(__dirname, '../question/controllers/QuizBattle2Controller.js'), 'utf8');
+test('duel plans redistribution for 49 of 100 draws with one freeze slot', () => {
+    const planning = controller.slice(controller.indexOf('        function positionsToMap('),
+        controller.indexOf('        function applyBattleSkillsToQuestion('));
+    let draw = 0;
+    const context = vm.createContext({
+        vm: {totalCard: 20},
+        Math: Object.assign(Object.create(Math), {random: () => draw}),
+        angular: {forEach: (items, callback) => items.forEach(callback)},
+        buildBalancedFreezePositions: () => [5],
+        buildBalancedBreakStreakPositions: () => [],
+        buildBalancedStealScorePositions: (total, blocked, count) => count === 1 ? [8] : []
+    });
+    vm.runInContext(planning, context);
+    let appearances = 0;
+    for (let ticket = 0; ticket < 100; ticket++) {
+        draw = (ticket + 0.5) / 100;
+        context.buildBattleSkillPlan();
+        if (context.battleRedistributionMap[8]) { appearances++; }
+    }
+    assert.equal(appearances, 49);
+});
+
 function duel(first, second) {
     const excerpt = controller.slice(controller.indexOf('        function redistributableBattlePoints()'),
         controller.indexOf('        function clearBattleEffects()'));

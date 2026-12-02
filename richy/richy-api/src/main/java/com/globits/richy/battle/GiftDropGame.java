@@ -20,6 +20,7 @@ public class GiftDropGame {
     public static final List<String> SKILL_TYPES = Collections.unmodifiableList(Arrays.asList(
             "FREEZE", "STEAL_SCORE", "INVERT", BattleScoreRedistribution.SKILL_TYPE));
     private static final int SKILL_EGG_WEIGHT = 2500;
+    private static final double REDISTRIBUTION_EGG_RATE_MULTIPLIER = 0.70D;
     public static final int POOL_SIZE = 3;
     private static final int ROTTEN_EGG_WEIGHT = 10000;
     // Each new pet is 0.01 percentage points rarer in each matching form column.
@@ -471,7 +472,8 @@ public class GiftDropGame {
             remaining -= weight; index++;
         }
         if (index < skillWeights.length && (BattleScoreRedistribution.SKILL_TYPE.equals(skillTypes.get(index))
-                ? !allowRedistribution : finalPools)) {
+                ? !allowRedistribution || remaining >= Math.round(weights[index] * REDISTRIBUTION_EGG_RATE_MULTIPLIER)
+                : finalPools)) {
             // Fall back to a common pet without granting additional chances at rare rewards.
             for (int i = 0; i < rewards.size(); i++) {
                 PetRewardCatalog.Reward reward = rewards.get(i);
