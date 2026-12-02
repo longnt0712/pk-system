@@ -800,7 +800,7 @@
                 // });
                 // console.log('ROLE_STUDENT_MANAGEMENT');
             }
-            if(value.name === "ROLE_EDUCATION_MANAGEMENT"){
+            if(value.name === "ROLE_EDUCATION_MANAGEMENT" || value.educationManagement === true){
                 vm.isRoleEducationManagerment = true;
                 // angular.forEach(vm.roles, function(value1, key1) {
                 //     if(value1.name === "ROLE_STUDENT"){

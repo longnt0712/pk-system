@@ -353,7 +353,7 @@
                     } else if (value.name === "ROLE_STUDENT_MANAGEMENT") {
                         settings.isStudentManagerment = true;
                         console.log("isStudentManagerment");
-                    } else if (value.name === "ROLE_EDUCATION_MANAGEMENT") {
+                    } else if (value.name === "ROLE_EDUCATION_MANAGEMENT" || value.educationManagement === true) {
                         settings.isEducationManagerment = true;
                         console.log("isEducationManagerment");
                     }

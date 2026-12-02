@@ -61,4 +61,6 @@ public class RoleDto implements Serializable {
 	public String getAuthority() {
 		return this.name;
 	}
+
+    public boolean isEducationManagement() { return Role.grants(name, "ROLE_EDUCATION_MANAGEMENT"); }
 }

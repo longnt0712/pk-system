@@ -47,7 +47,7 @@ public class SpeakingServiceImpl {
         User user = users.findByUsernameAndPerson(((User)auth.getPrincipal()).getUsername());
         if (user == null || user.getId() == null) throw new AccessDeniedException("Tài khoản không còn tồn tại."); return user;
     }
-    private boolean role(User user, String name) { return user != null && user.getRoles() != null && user.getRoles().stream().anyMatch(r -> r != null && name.equals(r.getName())); }
+    private boolean role(User user, String name) { return user != null && user.hasRole(name); }
     public User requireAdmin() {
         User actor=currentUser();
         if (!role(actor,"ROLE_ADMIN")) throw new AccessDeniedException("Chỉ admin được import Speaking và quản lý danh sách nhập bài học sinh.");

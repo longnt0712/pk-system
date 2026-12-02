@@ -29,6 +29,7 @@ import javax.xml.bind.annotation.XmlRootElement;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -387,10 +388,19 @@ public class User extends BaseObject implements UserDetails {
 	public Collection<GrantedAuthority> getAuthorities() {
 		Set<GrantedAuthority> authorities = new HashSet<GrantedAuthority>();
 
-		authorities.addAll(roles);
+		if (roles != null) { authorities.addAll(roles); }
+        if (hasRole("ROLE_EDUCATION_MANAGEMENT") && authorities.stream().noneMatch(role ->
+                role != null && "ROLE_EDUCATION_MANAGEMENT".equals(role.getAuthority()))) {
+            authorities.add(new SimpleGrantedAuthority("ROLE_EDUCATION_MANAGEMENT"));
+        }
 
 		return authorities;
 	}
+
+    @Transient
+    public boolean hasRole(String roleName) {
+        return roles != null && roles.stream().anyMatch(role -> role != null && Role.grants(role.getName(), roleName));
+    }
 
 	public boolean isAccountNonExpired() {
 		return Boolean.TRUE.equals(this.accountNonExpired);
