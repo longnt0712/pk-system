@@ -31,13 +31,13 @@
 
         var vm = this;
 
-        vm.openFlowerDialog = function () {
-            var dialog = $window.document.getElementById('dashboard-flower-dialog');
+        vm.openDashboardDialog = function (id) {
+            var dialog = $window.document.getElementById(id);
             if (dialog && !dialog.open) { dialog.showModal(); }
         };
 
-        vm.closeFlowerDialog = function (event) {
-            var dialog = $window.document.getElementById('dashboard-flower-dialog');
+        vm.closeDashboardDialog = function (id, event) {
+            var dialog = $window.document.getElementById(id);
             if (!dialog || !dialog.open) { return; }
             if (event) {
                 if (event.target !== dialog) { return; }

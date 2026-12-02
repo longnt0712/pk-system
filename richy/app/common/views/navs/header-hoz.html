@@ -89,7 +89,7 @@
                     <a ui-sref="application.tntt_documents({tab:'notices',notice:null})" href="tai-lieu?tab=notices">THÔNG BÁO <span class="badge" ng-if="settings.tnttUnreadCount">{{settings.tnttUnreadCount}}</span></a>
                 </li>
                 <li class="dropdown vocabulary-nav"
-                    ng-class="{'is-route-active': $state.includes('application.daily_vocab') || $state.includes('application.question') || $state.includes('application.view') || $state.includes('application.topic') || $state.includes('application.topic_category') || $state.includes('application.vocabulary_duplicates')}"
+                    ng-class="{'is-route-active': $state.includes('application.daily_vocab') || $state.includes('application.question') || $state.includes('application.topic') || $state.includes('application.topic_category') || $state.includes('application.vocabulary_duplicates')}"
                     ng-if="settings.ieltsRoom == true && (settings.isViewer || settings.isAdmin || settings.isFlashCardUser)">
                     <a href="" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
                         Vocabulary <span class="caret"></span>
@@ -104,7 +104,6 @@
                         </li>
                         <li ng-class="{'active': $state.includes('application.topic') || $state.includes('application.question')}"><a href="topics"><i class="fa fa-book"></i> BÀI TỪ VỰNG</a></li>
                         <li ng-if="settings.isAdmin || settings.isFlashCardUser" ng-class="{'active': $state.includes('application.vocabulary_duplicates')}"><a ui-sref="application.vocabulary_duplicates" href="vocabulary_duplicates"><i class="fa fa-object-group"></i> QUẢN LÝ TỪ TRÙNG</a></li>
-                        <li ng-class="{'active': $state.includes('application.view')}"><a href="view/3"><i class="fa fa-gamepad"></i> GAME MODES</a></li>
                     </ul>
                 </li>
 
@@ -115,8 +114,8 @@
 
                 <!-- BATTLE MODES -->
                 <li class="dropdown battle-modes-nav"
-                    ng-class="{'is-route-active': $state.includes('application.quiz_battle_2') || $state.includes('application.battle_quiz_online') || $state.includes('application.battle_quiz_online_room') || $state.includes('application.battle_music_config') || $state.includes('application.battle_online_admin')}"
-                    ng-if="settings.ieltsRoom == true && (settings.isViewer || settings.isAdmin)">
+                    ng-class="{'is-route-active': $state.includes('application.view') || $state.includes('application.quiz_battle_2') || $state.includes('application.battle_quiz_online') || $state.includes('application.battle_quiz_online_room') || $state.includes('application.battle_music_config') || $state.includes('application.battle_online_admin')}"
+                    ng-if="settings.ieltsRoom == true && (settings.isViewer || settings.isAdmin || settings.isFlashCardUser)">
 
                     <a href=""
                        class="dropdown-toggle"
@@ -129,19 +128,22 @@
                     </a>
 
                     <ul class="dropdown-menu battle-modes-dropdown">
-                        <li ng-class="{'active': $state.includes('application.quiz_battle_2')}">
+                        <li ng-if="settings.isViewer || settings.isAdmin" ng-class="{'active': $state.includes('application.quiz_battle_2')}">
                             <a ui-sref="application.quiz_battle_2({listFlashCard: 3})"
                                href="quiz-battle-2/3">
                                 <i class="fa fa-bolt"></i>
                                 QUIZ BATTLE 2
                             </a>
                         </li>
-                        <li ng-class="{'active': $state.includes('application.battle_quiz_online') || $state.includes('application.battle_quiz_online_room')}">
+                        <li ng-if="settings.isViewer || settings.isAdmin" ng-class="{'active': $state.includes('application.battle_quiz_online') || $state.includes('application.battle_quiz_online_room')}">
                             <a ui-sref="application.battle_quiz_online"
                                href="battle-quiz-online">
                                 <i class="fa fa-globe"></i>
                                 BATTLE ONLINE 2
                             </a>
+                        </li>
+                        <li ng-class="{'active': $state.includes('application.view')}">
+                            <a ui-sref="application.view({listFlashCard: 3})" href="view/3"><i class="fa fa-gamepad"></i> GAME MODES</a>
                         </li>
                         <li data-ng-if="settings.isAdmin" ng-class="{'active': $state.includes('application.battle_music_config')}">
                             <a ui-sref="application.battle_music_config" href="battle-music-config">

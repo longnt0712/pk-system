@@ -256,134 +256,55 @@
         </div>
 
 
-        <!-- =================================================
-             BATTLE MODES
-             Click để mở / đóng các battle game bên dưới.
-             ================================================= -->
-        <div
-                class="learning-tile-wrap learning-battle-group"
-                ng-if="settings.ieltsRoom == true && (vm.isRoleView || vm.isRoleUser || vm.isRoleAdmin)">
-
-            <button
-                    type="button"
-                    class="learning-tile learning-tile-battle learning-battle-toggle"
-                    ng-click="battleModesOpen = !battleModesOpen"
-                    ng-attr-aria-expanded="{{battleModesOpen ? 'true' : 'false'}}">
-
-                <span class="learning-tile-tag learning-battle-tag">
-                    2 PLAYERS
-                </span>
-
-                <span class="learning-tile-icon">
-                    <i class="fa fa-bolt"></i>
-                </span>
-
-                <span class="learning-tile-title">
-                    BATTLE MODES
-                </span>
-
-                <span class="learning-tile-desc">
-                    Thi đấu 2 người, trả lời thật nhanh
-                </span>
-
-                <span
-                        class="learning-tile-go learning-battle-chevron"
-                        ng-class="{'is-open': battleModesOpen}">
-                    <i class="fa fa-chevron-down"></i>
-                </span>
-
-                <span class="learning-blob learning-blob-1"></span>
-                <span class="learning-blob learning-blob-2"></span>
+        <!-- BATTLE MODES -->
+        <div class="learning-tile-wrap"
+             ng-if="settings.ieltsRoom == true && (vm.isRoleView || vm.isRoleUser || vm.isRoleAdmin)">
+            <button type="button" class="learning-tile learning-tile-battle"
+                    ng-click="vm.openDashboardDialog('dashboard-battle-dialog')"
+                    aria-haspopup="dialog" aria-controls="dashboard-battle-dialog">
+                <span class="learning-tile-icon"><i class="fa fa-bolt" aria-hidden="true"></i></span>
+                <span class="learning-tile-title">BATTLE MODES</span>
+                <span class="learning-tile-desc">Chọn chế độ chơi</span>
+                <span class="learning-tile-go"><i class="fa fa-chevron-down" aria-hidden="true"></i></span>
+                <span class="learning-blob learning-blob-1"></span><span class="learning-blob learning-blob-2"></span>
             </button>
 
-            <!-- QUIZ BATTLE 2 -->
-            <div
-                    class="learning-battle-submenu"
-                    ng-if="battleModesOpen">
+            <dialog class="learning-battle-dialog" id="dashboard-battle-dialog" aria-labelledby="dashboard-battle-title"
+                    ng-click="vm.closeDashboardDialog('dashboard-battle-dialog', $event)">
+                <header class="learning-battle-dialog-header">
+                    <h2 id="dashboard-battle-title">Battle Modes</h2>
+                    <button type="button" class="learning-battle-dialog-close" aria-label="Đóng" autofocus
+                            ng-click="vm.closeDashboardDialog('dashboard-battle-dialog')">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                    </button>
+                </header>
 
-                <a
-                        ui-sref="application.quiz_battle_2({listFlashCard: 3})"
-                        href="quiz-battle-2/3"
-                        class="learning-battle-subtile">
-
-                    <span class="learning-battle-subtile-icon">
-                        <i class="fa fa-gamepad"></i>
-                    </span>
-
-                    <span class="learning-battle-subtile-copy">
-                        <strong>QUIZ BATTLE 2</strong>
-
-                        <small>
-                            PLAYER 1 vs PLAYER 2
-                            <span class="learning-battle-keyboard">
-                                Q W A S &nbsp;•&nbsp; I O K L
-                            </span>
-                        </small>
-                    </span>
-
-                    <span class="learning-battle-subtile-go">
-                        <i class="fa fa-arrow-right"></i>
-                    </span>
-                </a>
-
-                <!-- QUIZ BATTLE ONLINE -->
-                <a
-                        ui-sref="application.battle_quiz_online"
-                        href="battle-quiz-online"
-                        class="learning-battle-subtile learning-battle-subtile-online">
-
-                    <span class="learning-battle-subtile-icon learning-battle-online-icon">
-                        <i class="fa fa-globe"></i>
-                    </span>
-
-                    <span class="learning-battle-subtile-copy">
-                        <strong>QUIZ BATTLE ONLINE</strong>
-
-                        <small>
-                            MULTIPLAYER • TẠO PHÒNG • JOIN PHÒNG
-                            <span class="learning-battle-keyboard learning-battle-online-status">
-                                ONLINE
-                            </span>
-                        </small>
-                    </span>
-
-                    <span class="learning-battle-subtile-go learning-battle-online-go">
-                        <i class="fa fa-arrow-right"></i>
-                    </span>
-                </a>
-            </div>
-
-        </div>
-
-
-        <!-- GAME MODES -->
-        <div
-                class="learning-tile-wrap"
-                ng-if="settings.ieltsRoom == true && (vm.isRoleView || vm.isRoleUser || vm.isRoleAdmin)">
-
-            <a
-                    href="view/3"
-                    class="learning-tile learning-tile-games">
-
-                <span class="learning-tile-icon">
-                    <i class="fa fa-gamepad"></i>
-                </span>
-
-                <span class="learning-tile-title">
-                    GAME MODES
-                </span>
-
-                <span class="learning-tile-desc">
-                    Học bằng trò chơi
-                </span>
-
-                <span class="learning-tile-go">
-                    <i class="fa fa-arrow-right"></i>
-                </span>
-
-                <span class="learning-blob learning-blob-1"></span>
-                <span class="learning-blob learning-blob-2"></span>
-            </a>
+                <div class="learning-battle-options">
+                    <a class="learning-battle-option learning-battle-option-online"
+                       ui-sref="application.battle_quiz_online" href="battle-quiz-online">
+                        <span class="learning-battle-option-icon" aria-hidden="true"><i class="fa fa-globe"></i></span>
+                        <span class="learning-battle-option-copy">
+                            <strong>Battle Online</strong>
+                            <small>Tạo hoặc tham gia phòng để chơi cùng nhiều người.</small>
+                        </span>
+                        <span class="learning-battle-option-arrow" aria-hidden="true"><i class="fa fa-arrow-right"></i></span>
+                    </a>
+                    <a class="learning-battle-option" ui-sref="application.quiz_battle_2({listFlashCard: 3})" href="quiz-battle-2/3">
+                        <span class="learning-battle-option-icon" aria-hidden="true"><i class="fa fa-bolt"></i></span>
+                        <span class="learning-battle-option-copy">
+                            <strong>Quiz Battle 2</strong>
+                            <small>Hai người chơi trên cùng bàn phím</small>
+                        </span>
+                    </a>
+                    <a class="learning-battle-option" ui-sref="application.view({listFlashCard: 3})" href="view/3">
+                        <span class="learning-battle-option-icon" aria-hidden="true"><i class="fa fa-gamepad"></i></span>
+                        <span class="learning-battle-option-copy">
+                            <strong>Game Modes</strong>
+                            <small>Ôn từ vựng qua trò chơi</small>
+                        </span>
+                    </a>
+                </div>
+            </dialog>
         </div>
 
 
@@ -805,7 +726,7 @@
             </a>
         </div>
         <div class="learning-tile-wrap" ng-if="settings.campaignsEnabled === true">
-            <button type="button" class="learning-tile learning-tile-flower" ng-click="vm.openFlowerDialog()"
+            <button type="button" class="learning-tile learning-tile-flower" ng-click="vm.openDashboardDialog('dashboard-flower-dialog')"
                     aria-haspopup="dialog" aria-controls="dashboard-flower-dialog">
                 <span class="learning-tile-icon"><i class="fa fa-leaf" aria-hidden="true"></i></span>
                 <span class="learning-tile-title">HOA THIÊNG</span>
@@ -815,10 +736,10 @@
                 <span class="learning-blob learning-blob-2"></span>
             </button>
             <dialog class="learning-flower-dialog" id="dashboard-flower-dialog" aria-labelledby="dashboard-flower-title"
-                    ng-click="vm.closeFlowerDialog($event)">
+                    ng-click="vm.closeDashboardDialog('dashboard-flower-dialog', $event)">
                 <header class="learning-flower-dialog-header">
                     <h2 id="dashboard-flower-title">Hoa Thiêng</h2>
-                    <button type="button" class="learning-flower-dialog-close" ng-click="vm.closeFlowerDialog()" aria-label="Đóng" autofocus>
+                    <button type="button" class="learning-flower-dialog-close" ng-click="vm.closeDashboardDialog('dashboard-flower-dialog')" aria-label="Đóng" autofocus>
                         <i class="fa fa-times" aria-hidden="true"></i>
                     </button>
                 </header>
@@ -1405,19 +1326,6 @@
         color: #087c83;
     }
 
-    .learning-tile-games {
-        background:
-                linear-gradient(
-                        135deg,
-                        #527cf6 0%,
-                        #3d64e8 100%
-                );
-    }
-
-    /*
-     * BATTLE MODES:
-     * tông tím xanh mạnh hơn GAME MODES để phân biệt rõ.
-     */
     .learning-tile-battle {
         border: 0;
 
@@ -1436,14 +1344,6 @@
         cursor: pointer;
 
         font-family: inherit;
-    }
-
-    .learning-tile-battle:focus {
-        outline: none;
-    }
-
-    .learning-battle-tag {
-        color: #6445d8;
     }
 
     .learning-tile-flashcards {
@@ -1872,423 +1772,108 @@
 
 
 
-    /* =====================================================
-       BATTLE MODES - EXPAND / COLLAPSE
-       ===================================================== */
-
-    .learning-battle-group {
-        /*
-         * BATTLE là một nhóm:
-         * tile cha ở trên + game con ở dưới.
-         */
-        grid-column: span 2;
-
-        min-width: 0;
+    /* Battle mode picker */
+    .learning-battle-dialog {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: min(640px, calc(100% - 24px));
+        max-height: calc(100% - 24px);
+        padding: clamp(16px, 3vw, 26px);
+        overflow: auto;
+        overscroll-behavior: contain;
+        color: #262044;
+        background: #fff;
+        border: 1px solid #e5def9;
+        border-radius: 24px;
+        box-shadow: 0 24px 70px rgba(28, 20, 83, .30);
     }
 
-    .learning-battle-toggle {
-        width: 100%;
-
-        appearance: none;
-        -webkit-appearance: none;
-
+    .learning-battle-dialog::backdrop { background: rgba(21, 16, 47, .58); }
+    .learning-battle-dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .learning-battle-dialog-header h2 { margin: 0; color: inherit; font-size: 24px; font-weight: 800; }
+    .learning-battle-dialog-close {
+        flex: none;
+        width: 44px;
+        height: 44px;
         border: 0;
+        border-radius: 12px;
+        color: inherit;
+        background: #f2eefc;
+        cursor: pointer;
     }
+    .learning-battle-dialog-close:hover { box-shadow: inset 0 0 0 1px currentColor; }
 
-    .learning-battle-chevron {
-        transition:
-                transform .20s ease,
-                background .20s ease;
-    }
-
-    .learning-battle-chevron.is-open {
-        transform: rotate(180deg);
-
-        background: rgba(255,255,255,.28);
-    }
-
-    .learning-battle-submenu {
-        position: relative;
-
-        margin-top: 8px;
-
-        animation:
-                learningBattleDrop .20s ease both;
-    }
-
-    @keyframes learningBattleDrop {
-        from {
-            opacity: 0;
-            transform: translateY(-8px) scale(.985);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-    }
-
-    .learning-battle-subtile {
-        position: relative;
-        overflow: hidden;
-
-        min-height: 76px;
-
+    .learning-battle-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .learning-battle-option {
         display: flex;
         align-items: center;
-
-        gap: 12px;
-
-        padding: 11px 52px 11px 11px;
-
-        border: 1px solid rgba(105,85,220,.14);
-        border-radius: 19px;
-
-        text-decoration: none !important;
-
-        color: #3d356f;
-
-        background:
-                linear-gradient(
-                        135deg,
-                        #ffffff 0%,
-                        #f4f1ff 58%,
-                        #ece8ff 100%
-                );
-
-        box-shadow:
-                0 9px 22px rgba(76,67,143,.11);
-
-        transition:
-                transform .16s ease,
-                box-shadow .16s ease,
-                border-color .16s ease;
-    }
-
-    .learning-battle-subtile:before {
-        content: "";
-
-        position: absolute;
-
-        top: -48px;
-        right: -35px;
-
-        width: 110px;
-        height: 110px;
-
-        border-radius: 50%;
-
-        background: rgba(112,82,235,.08);
-
-        pointer-events: none;
-    }
-
-    .learning-battle-subtile:hover,
-    .learning-battle-subtile:focus {
-        color: #352d69;
-
-        text-decoration: none !important;
-
-        transform: translateY(-2px);
-
-        border-color: rgba(105,85,220,.25);
-
-        box-shadow:
-                0 13px 26px rgba(76,67,143,.16);
-    }
-
-    .learning-battle-subtile:active {
-        transform: scale(.99);
-    }
-
-    .learning-battle-subtile-icon {
-        position: relative;
-        z-index: 2;
-
-        flex: 0 0 48px;
-
-        width: 48px;
-        height: 48px;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        border-radius: 15px;
-
-        color: #fff;
-
-        background:
-                linear-gradient(
-                        135deg,
-                        #6558f5,
-                        #9856e8
-                );
-
-        box-shadow:
-                0 7px 15px rgba(105,85,220,.22);
-
-        font-size: 20px;
-    }
-
-    .learning-battle-subtile-copy {
-        position: relative;
-        z-index: 2;
-
         min-width: 0;
-
-        display: flex;
-        flex: 1 1 auto;
-        flex-direction: column;
-
-        gap: 4px;
+        min-height: 88px;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid #e5def9;
+        border-radius: 16px;
+        background: #f7f3ff;
+        color: #302461;
+        text-decoration: none !important;
+        transition: background .16s, border-color .16s;
     }
 
-    .learning-battle-subtile-copy strong {
-        color: #3b336f;
-
-        font-size: 13px;
-        line-height: 1.15;
-        font-weight: 850;
+    .learning-battle-option:hover { background: #ede6ff; color: #302461; border-color: #b4a1f0; }
+    .learning-battle-option-icon, .learning-battle-option-arrow {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #e9e0ff;
+        color: #5943a9;
+        font-size: 19px;
     }
 
-    .learning-battle-subtile-copy small {
-        color: #777f99;
-
-        font-size: 9px;
-        line-height: 1.4;
-        font-weight: 650;
-    }
-
-    .learning-battle-keyboard {
-        display: inline-block;
-
-        margin-left: 5px;
-
-        color: #7057dc;
-
-        font-weight: 850;
-
-        letter-spacing: .2px;
-    }
-
-    .learning-battle-subtile-go {
-        position: absolute;
-        z-index: 3;
-
-        top: 50%;
-        right: 12px;
-
-        width: 30px;
-        height: 30px;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        transform: translateY(-50%);
-
-        border-radius: 10px;
-
+    .learning-battle-option-copy { min-width: 0; }
+    .learning-battle-option-copy strong, .learning-battle-option-copy small { display: block; }
+    .learning-battle-option-copy strong { font-size: 16px; font-weight: 800; line-height: 1.25; }
+    .learning-battle-option-copy small { margin-top: 4px; color: #594e77; font-size: 12px; line-height: 1.4; }
+    .learning-battle-option-online {
+        grid-column: 1 / -1;
+        min-height: 166px;
+        gap: 18px;
+        padding: 22px;
         color: #fff;
-
-        background:
-                linear-gradient(
-                        135deg,
-                        #6558f5,
-                        #9656e7
-                );
-
-        font-size: 10px;
-
-        box-shadow:
-                0 6px 13px rgba(105,85,220,.18);
+        border-color: transparent;
+        background: radial-gradient(ellipse at 100% 0, rgba(98, 157, 255, .23), transparent 55%),
+                    linear-gradient(120deg, #322274, #4048a9 68%, #2d5897);
     }
 
-
-    /* DARK MODE:
-       Tile cha giữ nguyên màu.
-       Chỉ submenu con đổi sang nền tối để đồng bộ global dark. */
-    html.global-dark-mode
-    .learning-battle-subtile {
-        color: #e6e8ff;
-
-        border-color: #35415d;
-
-        background:
-                linear-gradient(
-                        135deg,
-                        #182337 0%,
-                        #20213c 100%
-                );
-
-        box-shadow:
-                0 10px 23px rgba(0,0,0,.24);
+    .learning-battle-option-online:hover { color: #fff; border-color: #a6b0ff; }
+    .learning-battle-option-online .learning-battle-option-icon { width: 60px; height: 60px; border-radius: 17px; font-size: 29px; }
+    .learning-battle-option-online .learning-battle-option-icon, .learning-battle-option-arrow { background: rgba(255, 255, 255, .16); color: #fff; }
+    .learning-battle-option-online strong { font-size: clamp(25px, 4vw, 35px); }
+    .learning-battle-option-online small { color: #eceaff; font-size: 14px; }
+    .learning-battle-option-arrow { margin-left: auto; }
+    .learning-battle-dialog :is(a, button):focus-visible, .learning-tile-battle:focus-visible {
+        outline: 2px solid #8666ee;
+        outline-offset: 3px;
     }
 
-    html.global-dark-mode
-    .learning-battle-subtile-copy strong {
-        color: #f0f1ff;
+    .global-dark-mode .learning-battle-dialog { background: #202139; border-color: #47456b; color: #f3efff; }
+    .global-dark-mode .learning-battle-dialog-close, .global-dark-mode .learning-battle-option:not(.learning-battle-option-online) {
+        background: #2d2b4a;
+        color: #f3efff;
+        border-color: #484466;
     }
+    .global-dark-mode .learning-battle-option:not(.learning-battle-option-online):hover { background: #3b355c; }
+    .global-dark-mode .learning-battle-option:not(.learning-battle-option-online) small { color: #d1c6ec; }
 
-    html.global-dark-mode
-    .learning-battle-subtile-copy small {
-        color: #a8b2c8;
-    }
-
-    html.global-dark-mode
-    .learning-battle-keyboard {
-        color: #b6a7ff;
-    }
-
-
-    /* MOBILE:
-       Battle Modes luôn full 2 cột để menu con nằm ngay bên dưới
-       và không đè / chen sang tile khác. */
-    @media (max-width: 599px) {
-        .learning-battle-group {
-            grid-column: 1 / -1;
-        }
-
-        .learning-battle-subtile {
-            min-height: 70px;
-
-            padding:
-                    10px
-                    46px
-                    10px
-                    10px;
-
-            border-radius: 17px;
-        }
-
-        .learning-battle-subtile-icon {
-            flex-basis: 43px;
-
-            width: 43px;
-            height: 43px;
-
-            border-radius: 13px;
-
-            font-size: 18px;
-        }
-
-        .learning-battle-subtile-copy strong {
-            font-size: 12px;
-        }
-
-        .learning-battle-subtile-copy small {
-            font-size: 8px;
-        }
-
-        .learning-battle-keyboard {
-            display: block;
-
-            margin-left: 0;
-            margin-top: 2px;
-        }
-    }
-
-
-    /* TABLET */
-    @media (min-width: 600px) and (max-width: 991px) {
-        .learning-battle-group {
-            grid-column: span 2;
-        }
-    }
-
-
-    /* DESKTOP:
-       Daily Vocab = 2 cột
-       Battle Modes = 2 cột
-       => hàng đầu đủ 4 cột, rất cân. */
-    @media (min-width: 992px) {
-        .learning-battle-group {
-            grid-column: span 2;
-        }
-
-        .learning-battle-subtile {
-            min-height: 82px;
-        }
-
-        .learning-battle-subtile-copy strong {
-            font-size: 14px;
-        }
-
-        .learning-battle-subtile-copy small {
-            font-size: 10px;
-        }
-    }
-
-
-
-    /* =====================================================
-       QUIZ BATTLE ONLINE - SUB TILE
-       ===================================================== */
-
-    .learning-hub-page
-    .learning-battle-subtile-online {
-        margin-top: 8px;
-
-        border-color: rgba(43,179,190,.18);
-
-        background:
-                linear-gradient(
-                        135deg,
-                        #ffffff 0%,
-                        #eefcff 58%,
-                        #e7f7ff 100%
-                );
-    }
-
-    .learning-hub-page
-    .learning-battle-online-icon {
-        background:
-                linear-gradient(
-                        135deg,
-                        #26b6c7,
-                        #4d7df3
-                );
-
-        box-shadow:
-                0 7px 15px rgba(38,182,199,.22);
-    }
-
-    .learning-hub-page
-    .learning-battle-online-go {
-        background:
-                linear-gradient(
-                        135deg,
-                        #26b6c7,
-                        #4d7df3
-                );
-
-        box-shadow:
-                0 6px 13px rgba(38,182,199,.18);
-    }
-
-    .learning-hub-page
-    .learning-battle-online-status {
-        color: #1599a8;
-    }
-
-    html.global-dark-mode
-    .learning-hub-page
-    .learning-battle-subtile-online {
-        border-color: #31536a;
-
-        background:
-                linear-gradient(
-                        135deg,
-                        #152735 0%,
-                        #18263d 100%
-                );
-    }
-
-    html.global-dark-mode
-    .learning-hub-page
-    .learning-battle-online-status {
-        color: #71e8ef;
+    @media (max-width: 479px) {
+        .learning-battle-options { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+        .learning-battle-option { min-height: 62px; padding: 10px 12px; }
+        .learning-battle-option-online { min-height: 138px; gap: 12px; padding: 16px 12px; }
+        .learning-battle-option-online .learning-battle-option-icon { width: 48px; height: 48px; font-size: 24px; }
+        .learning-battle-option-arrow { width: 28px; height: 28px; font-size: 14px; }
     }
 
 
@@ -2366,33 +1951,6 @@
        Bỏ hoàn toàn hiệu ứng lửa.
        Chỉ icon tia sét glow trắng + vàng.
        ========================================================= */
-
-    /*
-     * Battle Modes giữ kích thước 1 ô như các tile thường.
-     */
-    .learning-hub-page .learning-battle-group {
-        grid-column: auto !important;
-        min-width: 0 !important;
-    }
-
-    @media (max-width: 599px) {
-        .learning-hub-page .learning-battle-group {
-            grid-column: auto !important;
-        }
-    }
-
-    @media (min-width: 600px) and (max-width: 991px) {
-        .learning-hub-page .learning-battle-group {
-            grid-column: auto !important;
-        }
-    }
-
-    @media (min-width: 992px) {
-        .learning-hub-page .learning-battle-group {
-            grid-column: auto !important;
-        }
-    }
-
 
     /* =========================================================
        ICON BOX
