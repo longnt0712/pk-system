@@ -111,7 +111,7 @@
                     vm.isRoleStudentManagerment = true;
                     console.log('isRoleStudentManagerment');
                 }
-                if (value.name === "ROLE_EDUCATION_MANAGEMENT") {
+                if (value.name === "ROLE_EDUCATION_MANAGEMENT" || value.educationManagement === true) {
                     vm.isEducationManagerment = true;
                     console.log('isEducationManagerment');
                 }

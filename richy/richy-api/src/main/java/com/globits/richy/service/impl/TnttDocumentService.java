@@ -83,9 +83,7 @@ public class TnttDocumentService {
     }
 
     private static boolean role(User u, String name) {
-        return u != null
-                && u.getRoles() != null
-                && u.getRoles().stream().anyMatch(r -> name.equals(r.getName()));
+        return u != null && u.hasRole(name);
     }
 
     public static boolean editor(User u) {

@@ -2,13 +2,15 @@ package com.globits.richy.repository;
 
 import java.util.*;
 import javax.persistence.*;
+import com.globits.security.domain.Role;
 import org.springframework.stereotype.Repository;
 
 /** Scalar, bounded reads: never hydrate User or its eager roles/groups per garden. */
 @Repository
 public class CampaignFieldRepository {
     @PersistenceContext private EntityManager entityManager;
-    private static final String MANAGERS = "'ROLE_ADMIN','ROLE_EDUCATION_MANAGEMENT','ROLE_STUDENT_MANAGEMENT'";
+    private static final String MANAGERS = "'ROLE_ADMIN','ROLE_STUDENT_MANAGEMENT','"
+            + String.join("','", Role.educationManagementRoleNames()) + "'";
     private static final String IDENTITY = "u.id as participant_id, p.patron as saint_name, p.last_name as last_name,"
             + " p.first_name as first_name, p.display_name as display_name";
     private static final String PARTICIPANTS = " from tbl_user u left join tbl_person p on p.user_id=u.id";

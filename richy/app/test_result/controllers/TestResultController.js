@@ -684,6 +684,7 @@
             angular.forEach(getCurrentUser().roles || [], function (role) {
                 var roleName = role && (role.name || role.authority);
                 if (roleName) { roleNames[String(roleName).toUpperCase()] = true; }
+                if (role && role.educationManagement === true) { roleNames.ROLE_EDUCATION_MANAGEMENT = true; }
             });
             return roleNames;
         }
@@ -1598,7 +1599,7 @@
         vm.filter.active = true;
 
         angular.forEach(vm.roles, function(value1, key1) {
-            if(value1.name === "ROLE_STUDENT" || value1.name === "ROLE_STUDENT_MANAGEMENT" || value1.name === "ROLE_EDUCATION_MANAGEMENT" ){
+            if(value1.name === "ROLE_STUDENT" || value1.name === "ROLE_STUDENT_MANAGEMENT" || value1.name === "ROLE_EDUCATION_MANAGEMENT" || value1.educationManagement === true){
                 // vm.filter.roles = [];
                 if(vm.isRoleStudentManagerment == true || vm.isRoleEducationManagerment == true){
                     vm.filter.roles.push(value1);

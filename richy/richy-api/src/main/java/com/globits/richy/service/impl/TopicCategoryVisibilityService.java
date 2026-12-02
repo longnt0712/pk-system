@@ -115,14 +115,6 @@ public class TopicCategoryVisibilityService {
     }
 
     private boolean hasRole(User user, String roleName) {
-        if (user == null || user.getRoles() == null) {
-            return false;
-        }
-        for (Role role : user.getRoles()) {
-            if (role != null && roleName.equals(role.getName())) {
-                return true;
-            }
-        }
-        return false;
+        return user != null && user.hasRole(roleName);
     }
 }

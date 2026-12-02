@@ -120,7 +120,7 @@ public class RestUserController {
 		return userService.save(user);
 	}
 	
-	@PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT_MANAGERMENT') or hasRole('EDUCATION_MANAGERMENT')")
+	@PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT_MANAGEMENT') or hasRole('EDUCATION_MANAGEMENT')")
 	@PostMapping(path = "/api/update_users_basic_info")
 	public UserDto saveBasicInfo(@RequestBody UserDto user) {
 		return userService.saveBasicInfo(user);
@@ -132,7 +132,7 @@ public class RestUserController {
 		return userService.save(user);
 	}
 
-	@PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT_MANAGERMENT') or hasRole('EDUCATION_MANAGERMENT')")
+	@PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT_MANAGEMENT') or hasRole('EDUCATION_MANAGEMENT')")
 	@PutMapping(path = "/api/users/{userId}/tntt-profile")
 	public ResponseEntity<PersonDto> saveTnttProfile(@PathVariable("userId") Long userId,
 			@RequestBody PersonDto profile) {

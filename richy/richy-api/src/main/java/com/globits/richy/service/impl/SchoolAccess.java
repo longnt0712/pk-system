@@ -3,6 +3,7 @@ package com.globits.richy.service.impl;
 import com.globits.richy.domain.EducationProgram;
 import com.globits.richy.domain.EnrolmentClass;
 import com.globits.richy.domain.School;
+import com.globits.security.domain.Role;
 import java.util.*;
 import javax.persistence.*;
 import org.springframework.security.access.AccessDeniedException;
@@ -29,13 +30,17 @@ public class SchoolAccess {
         Authentication actor = SecurityContextHolder.getContext().getAuthentication();
         Set<Long> ids = new LinkedHashSet<>();
         if (actor == null || !actor.isAuthenticated()) { return ids; }
+        Set<String> roleNames = new LinkedHashSet<>(Arrays.asList(roles));
+        if (roleNames.stream().anyMatch(name -> EDUCATION.equals(Role.canonicalName(name)))) {
+            roleNames.addAll(Role.educationManagementRoleNames());
+        }
         String sql = "select distinct sr.school_id from dbo.tbl_user u"
             + " join dbo.tbl_user_role ur on ur.user_id=u.id join dbo.tbl_role r on r.id=ur.role_id"
             + " join dbo.tbl_school_role sr on sr.role_id=ur.role_id"
             + " join dbo.tbl_school s on s.id=sr.school_id where u.username=:username and u.active=1"
             + " and s.active=1 and r.role_name in (:roles)";
         for (Object id : em.createNativeQuery(sql).setParameter("username", actor.getName())
-                .unwrap(org.hibernate.query.NativeQuery.class).setParameterList("roles", Arrays.asList(roles)).list()) {
+                .unwrap(org.hibernate.query.NativeQuery.class).setParameterList("roles", roleNames).list()) {
             ids.add(((Number) id).longValue());
         }
         return ids;

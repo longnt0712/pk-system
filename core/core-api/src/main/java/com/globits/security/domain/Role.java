@@ -8,6 +8,10 @@ import javax.validation.constraints.Size;
 import javax.xml.bind.annotation.XmlRootElement;
 
 import org.springframework.security.core.GrantedAuthority;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 import com.globits.core.domain.BaseObject;
 
@@ -15,6 +19,22 @@ import com.globits.core.domain.BaseObject;
 @Table(name = "tbl_role")
 @Entity
 public class Role extends BaseObject implements GrantedAuthority {
+
+    private static final List<String> EDUCATION_MANAGEMENT_ROLES = Collections.unmodifiableList(Arrays.asList(
+            "ROLE_EDUCATION_MANAGEMENT", "ROLE_EDUCATION_MANAGERMENT",
+            "ROLE_TRUONG_XU_DOAN", "ROLE_DOAN_PHO_QUAN_TRI", "ROLE_DOAN_PHO_HUAN_LUYEN",
+            "ROLE_THU_KY", "ROLE_THU_QUY"));
+
+    public static List<String> educationManagementRoleNames() { return EDUCATION_MANAGEMENT_ROLES; }
+
+    public static boolean grants(String assignedRole, String requiredRole) {
+        String required = canonicalName(requiredRole);
+        return required != null && (Objects.equals(canonicalName(assignedRole), required)
+                || "ROLE_EDUCATION_MANAGEMENT".equals(required) && EDUCATION_MANAGEMENT_ROLES.contains(assignedRole));
+    }
+
+    @Transient
+    public boolean isEducationManagement() { return grants(getName(), "ROLE_EDUCATION_MANAGEMENT"); }
 
 	@Transient
 	private static final long serialVersionUID = 6318192070978248463L;

@@ -1093,7 +1093,7 @@ public class UserServiceImpl extends  GenericServiceImpl<User,Long> implements U
 	}
 
 	@Override
-	@PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT_MANAGERMENT') or hasRole('EDUCATION_MANAGERMENT')")
+	@PreAuthorize("hasRole('ADMIN') or hasRole('STUDENT_MANAGEMENT') or hasRole('EDUCATION_MANAGEMENT')")
 	@Transactional(rollbackFor = Exception.class)
 	public PersonDto saveTnttProfile(Long userId, PersonDto profile) {
 		if (profile == null || (!profile.isTnttMemberTypeSpecified()
