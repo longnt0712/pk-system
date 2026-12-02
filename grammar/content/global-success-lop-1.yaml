@@ -1,0 +1,272 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-1
+title: Global Success · Lớp 1
+grade: 1
+subtitle: Mẫu câu giao tiếp đầu tiên
+group: Global Success
+level: Tiếng Anh lớp 1
+status: can-duyet
+summary: Chào hỏi, gọi tên đồ vật, nói điều em thích, nghe chỉ dẫn và đếm những gì em nhìn thấy.
+sources:
+  - title: Học Liệu · Nội dung Tiếng Anh 1
+    url: https://cuppy.hoclieu.vn/book/g1-english-global-success
+  - title: Sách mềm Global Success · Tiểu học
+    url: https://gs.hoclieu.vn/
+parts:
+  - title: Chào và giới thiệu tên
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Chào và giới thiệu tên
+        items:
+          - formula: Hi, I’m + tên
+            hint: Dùng I’m khi nói tên mình và bye khi tạm biệt.
+            en: Hi, [[I'm]] Nam.
+            vi: Chào bạn, mình là Nam.
+        teacher: Cho từng cặp thay tên người nói. Một bạn chào, bạn kia đáp lại rồi đổi vai.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: Hi, I ___ Hoa.
+            answer: am
+  - title: Nói em có một đồ vật
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nói em có một đồ vật
+        items:
+          - formula: I have + a/an + vật
+            hint: Đặt have sau I để nói điều em có.
+            en: I [[have a spoon]].
+            vi: Em có một cái thìa.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: I ___ a cup.
+            answer: have
+  - title: Giới thiệu đồ của em
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Giới thiệu đồ của em
+        items:
+          - formula: This is my + vật
+            hint: Dùng my trước từ chỉ đồ của mình.
+            en: This is [[my bag]].
+            vi: Đây là cặp của em.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: This is ___ hat. (của em)
+            answer: my
+  - title: Gọi tên một đồ vật ở gần
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Gọi tên một đồ vật ở gần
+        items:
+          - formula: This is + a/an + vật
+            hint: This chỉ vật đang ở gần em.
+            en: '[[This is a]] toy car.'
+            vi: Đây là một ô tô đồ chơi.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: ___ is a ball. (ở gần)
+            answer: This
+  - title: Nói em thích gì
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Nói em thích gì
+        items:
+          - formula: I like + đồ ăn / đồ uống
+            hint: Like cho biết món em thích.
+            en: I [[like noodles]].
+            vi: Em thích mì.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: I ___ milk. (thích)
+            answer: like
+  - title: Gọi tên vật theo màu
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Gọi tên vật theo màu
+        items:
+          - formula: It is + a/an + màu + vật
+            hint: Nói màu trước tên đồ vật.
+            en: It's a [[green]] ruler.
+            vi: Đó là một chiếc thước xanh lá.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: It's a ___ pencil. (màu đỏ)
+            answer: red
+  - title: Nói ở đó có một vật
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Nói ở đó có một vật
+        items:
+          - formula: There is + a/an + vật
+            hint: Dùng there is để giới thiệu một thứ có ở nơi đó.
+            en: '[[There''s a]] flower by the wall.'
+            vi: Có một bông hoa cạnh tường.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: There ___ a tree.
+            answer: is
+  - title: Làm theo chỉ dẫn với touch
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Làm theo chỉ dẫn với touch
+        items:
+          - formula: Touch + your + bộ phận
+            hint: Câu chỉ dẫn bắt đầu bằng tên hành động.
+            en: '[[Touch your]] nose.'
+            vi: Hãy chạm vào mũi.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: ___ your ears. (chạm vào)
+            answer: Touch
+  - title: Đếm với How many
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Đếm với How many
+        items:
+          - formula: How many + danh từ số nhiều?
+            hint: Sau how many, gọi tên những thứ cần đếm ở số nhiều.
+            en: '[[How many]] cups? — Four.'
+            vi: Có bao nhiêu cái cốc? — Bốn.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: How ___ oranges? — Three.
+            answer: many
+  - title: Chỉ một vật ở xa
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Chỉ một vật ở xa
+        items:
+          - formula: That is + a/an + vật
+            hint: That dùng cho thứ ở xa người nói hơn this.
+            en: '[[That''s a]] giraffe.'
+            vi: Kia là một con hươu cao cổ.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: ___ is a zebra over there.
+            answer: That
+  - title: Tả bạn đang làm gì
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Tả bạn đang làm gì
+        items:
+          - formula: He/She is + V-ing
+            hint: Dùng is và động từ có đuôi -ing cho việc đang xảy ra.
+            en: She [[is waving]].
+            vi: Bạn ấy đang vẫy tay.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: He is ___ (jump) now.
+            answer: jumping
+  - title: Mời bạn nhìn
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mời bạn nhìn
+        items:
+          - formula: Look at + người/vật
+            hint: Nói look at rồi thêm người hoặc vật cần nhìn.
+            en: '[[Look at]] the duck.'
+            vi: Hãy nhìn con vịt.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: Look ___ the boat.
+            answer: at
+  - title: Nói bạn đang ăn hoặc uống
+    label: Unit 13
+    color: cam
+    blocks:
+      - type: structures
+        title: Nói bạn đang ăn hoặc uống
+        items:
+          - formula: He/She is having + món
+            hint: Having ở đây là đang ăn hoặc uống.
+            en: He [[is having]] some rice.
+            vi: Bạn ấy đang ăn cơm.
+      - type: quiz
+        title: Luyện tập Unit 13
+        items:
+          - q: She ___ having lunch.
+            answer: is
+  - title: Nói em nhìn thấy gì
+    label: Unit 14
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nói em nhìn thấy gì
+        items:
+          - formula: I can see + vật
+            hint: Sau can dùng see, giữ nguyên dạng từ.
+            en: I [[can see]] a red kite.
+            vi: Em nhìn thấy một chiếc diều đỏ.
+      - type: quiz
+        title: Luyện tập Unit 14
+        items:
+          - q: I can ___ a doll. (nhìn thấy)
+            answer: see
+  - title: Chỉ vào bộ phận cơ thể
+    label: Unit 15
+    color: cam
+    blocks:
+      - type: structures
+        title: Chỉ vào bộ phận cơ thể
+        items:
+          - formula: Point to + your + bộ phận
+            hint: Point đi với to khi nói chỉ vào đâu.
+            en: '[[Point to]] your foot.'
+            vi: Hãy chỉ vào bàn chân.
+      - type: quiz
+        title: Luyện tập Unit 15
+        items:
+          - q: Point ___ your hand.
+            answer: to
+  - title: Hỏi nhìn thấy bao nhiêu
+    label: Unit 16
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi nhìn thấy bao nhiêu
+        items:
+          - formula: How many + danh từ số nhiều + can you see?
+            hint: Đếm các vật rồi nói số lượng sau I can see.
+            en: '[[How many]] windows can you see? — Three.'
+            vi: Em nhìn thấy bao nhiêu cửa sổ? — Ba.
+      - type: quiz
+        title: Luyện tập Unit 16
+        items:
+          - q: How many chairs can you ___?
+            answer: see

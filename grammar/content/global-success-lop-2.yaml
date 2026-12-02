@@ -1,0 +1,272 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-2
+title: Global Success · Lớp 2
+grade: 2
+subtitle: Hỏi đáp ngắn về người, vật và hành động
+group: Global Success
+level: Tiếng Anh lớp 2
+status: can-duyet
+summary: Miêu tả, hỏi vị trí, tuổi, khả năng và hành động đang diễn ra bằng các mẫu câu ngắn.
+sources:
+  - title: Học Liệu · Nội dung Tiếng Anh 2
+    url: https://cuppy.hoclieu.vn/book/g2-english-global-success
+  - title: Sách mềm Global Success · Tiểu học
+    url: https://gs.hoclieu.vn/
+parts:
+  - title: Miêu tả món ăn
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Miêu tả món ăn
+        items:
+          - formula: The + món + is + tính từ
+            hint: Dùng is để nối món ăn với từ miêu tả.
+            en: The soup [[is warm]].
+            vi: Món súp còn ấm.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: The cake ___ tasty.
+            answer: is
+  - title: Hỏi một bạn đang làm gì
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi một bạn đang làm gì
+        items:
+          - formula: Is he/she + V-ing?
+            hint: Đưa is lên đầu câu hỏi; trả lời với is hoặc isn't.
+            en: '[[Is she drawing]] a star? — Yes, she is.'
+            vi: Bạn ấy đang vẽ ngôi sao à? — Đúng.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: ___ he riding a bike?
+            answer: Is
+  - title: Rủ bạn cùng làm
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Rủ bạn cùng làm
+        items:
+          - formula: Let's + động từ
+            hint: Dùng let's để rủ cả người nói lẫn người nghe cùng làm.
+            en: '[[Let''s build]] a sandcastle!'
+            vi: Mình cùng xây lâu đài cát nhé!
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: Let's ___ (play) outside.
+            answer: play
+  - title: Hỏi bạn nhìn thấy gì
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi bạn nhìn thấy gì
+        items:
+          - formula: What can you see? — I can see + vật
+            hint: Can đi trước chủ ngữ trong câu hỏi.
+            en: I [[can see]] a bridge over the river.
+            vi: Em nhìn thấy một cây cầu bắc qua sông.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: What ___ you see? — A rainbow.
+            answer: can
+  - title: Hỏi hành động đang xảy ra
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi hành động đang xảy ra
+        items:
+          - formula: What is he/she doing?
+            hint: Trả lời bằng he/she is + V-ing.
+            en: What [[is he doing]]? — He's writing.
+            vi: Bạn ấy đang làm gì? — Bạn ấy đang viết.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: What's she ___? — She's drawing.
+            answer: doing
+  - title: Hỏi có một vật hay con vật không
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi có một vật hay con vật không
+        items:
+          - formula: Is there + a/an + vật?
+            hint: Trả lời ngắn bằng Yes, there is hoặc No, there isn't.
+            en: '[[Is there]] a goat by the gate? — Yes, there is.'
+            vi: Có một con dê cạnh cổng không? — Có.
+        teacher: Đọc câu mẫu, cho học sinh dùng đồ vật thật hoặc tranh để nói một câu mới.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: Is ___ a duck by the pond?
+            answer: there
+  - title: Nhờ đưa đồ một cách lịch sự
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Nhờ đưa đồ một cách lịch sự
+        items:
+          - formula: Pass me + vật, please
+            hint: Thêm please khi nhờ bạn đưa đồ.
+            en: '[[Pass me]] the bowl, please.'
+            vi: Làm ơn đưa cho mình cái bát.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: Pass me the spoon, ___.
+            answer: please
+  - title: Hỏi khả năng với can
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi khả năng với can
+        items:
+          - formula: Can you + động từ?
+            hint: Sau can dùng dạng nguyên thể. Đáp Yes, I can hoặc No, I can't.
+            en: '[[Can you swim]]? — Yes, I can.'
+            vi: Bạn biết bơi không? — Có.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: Can you ___ (draw) a tree?
+            answer: draw
+  - title: Hỏi bạn muốn gì
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi bạn muốn gì
+        items:
+          - formula: What do you want? — I want some + món
+            hint: Some nói đến một lượng chưa cần đếm chính xác.
+            en: I [[want some]] strawberries.
+            vi: Em muốn một ít dâu tây.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: I want ___ juice. (một ít)
+            answer: some
+  - title: Hỏi có thích không
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi có thích không
+        items:
+          - formula: Do you like + vật?
+            hint: Dùng do để hỏi và trả lời ngắn với I.
+            en: '[[Do you like]] pandas? — No, I don''t.'
+            vi: Bạn có thích gấu trúc không? — Không.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: Do you like tigers? — Yes, I ___.
+            answer: do
+  - title: Tả nhiều bạn đang làm gì
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Tả nhiều bạn đang làm gì
+        items:
+          - formula: They are + V-ing
+            hint: They đi với are; có thể viết gọn they're.
+            en: '[[They''re skating]] near the gate.'
+            vi: Các bạn ấy đang trượt pa-tanh gần cổng.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: They ___ playing now.
+            answer: are
+  - title: Tả vị trí với is và are
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: Tả vị trí với is và are
+        items:
+          - formula: Vật số ít + is / Vật số nhiều + are + on + nơi
+            hint: Đổi is thành are khi chủ ngữ nói nhiều vật.
+            en: The bananas [[are on]] the plate.
+            vi: Những quả chuối ở trên đĩa.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: The cups ___ on the tray.
+            answer: are
+  - title: Hỏi đó là số mấy
+    label: Unit 13
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi đó là số mấy
+        items:
+          - formula: What number is it? — It's + số
+            hint: Sau it's nói tên của con số nhìn thấy.
+            en: It's [[fourteen]].
+            vi: Đó là số mười bốn.
+      - type: quiz
+        title: Luyện tập Unit 13
+        items:
+          - q: What ___ is it? — It's eleven.
+            answer: number
+  - title: Hỏi tuổi người khác
+    label: Unit 14
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi tuổi người khác
+        items:
+          - formula: How old is + người?
+            hint: Trả lời bằng he/she is + số tuổi.
+            en: How [[old is]] your sister? — She's nine.
+            vi: Em gái bạn mấy tuổi? — Chín tuổi.
+      - type: quiz
+        title: Luyện tập Unit 14
+        items:
+          - q: How ___ is your brother? — He's ten.
+            answer: old
+  - title: Hỏi các vật ở đâu
+    label: Unit 15
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi các vật ở đâu
+        items:
+          - formula: Where are + đồ vật số nhiều?
+            hint: Dùng are với shoes, shorts, shirts khi nói nhiều đồ.
+            en: '[[Where are]] the black shoes? — Over there.'
+            vi: Đôi giày đen ở đâu? — Đằng kia.
+      - type: quiz
+        title: Luyện tập Unit 15
+        items:
+          - q: Where ___ the socks?
+            answer: are
+  - title: Hỏi vị trí và trả lời
+    label: Unit 16
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi vị trí và trả lời
+        items:
+          - formula: Is + vật + near/in/on + nơi?
+            hint: Near nghĩa là gần; in nghĩa là ở trong.
+            en: '[[Is]] the torch [[in]] the tent? — Yes, it is.'
+            vi: Đèn pin có ở trong lều không? — Có.
+      - type: quiz
+        title: Luyện tập Unit 16
+        items:
+          - q: The blanket is ___ the tent. (ở trong)
+            answer: in

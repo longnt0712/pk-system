@@ -1,12 +1,13 @@
 import { esc, inline, paragraphs } from './markup.js';
 
-// Read-mode rendering for each block type. `teacher` notes are for the speaker view only and are not shown here.
+// Shared block markup. Teacher notes are attached separately to slides.
 
 const COLUMN_TONES = ['or', 'bl', 'ink'];
 
-function head(block) {
+function head(block, showTitle) {
   const lead = block.lead ? `<p class="block-lead">${inline(block.lead)}</p>` : '';
-  return `<header class="block-head"><h3 class="block-title">${inline(block.title)}</h3>${lead}</header>`;
+  const title = showTitle ? `<h3 class="block-title">${inline(block.title)}</h3>` : '';
+  return title || lead ? `<header class="block-head">${title}${lead}</header>` : '';
 }
 
 export function note(value) {
@@ -56,10 +57,10 @@ const renderers = {
     return chips(block.items) + examples(block.examples);
   },
 
-  structures(block) {
+  structures(block, { offset }) {
     const items = (block.items || []).map((item, i) => {
       const hint = item.hint ? `<p class="st-hint">${inline(item.hint)}</p>` : '';
-      return `<li class="st"><span class="st-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>`
+      return `<li class="st"><span class="st-num" aria-hidden="true">${String(offset + i + 1).padStart(2, '0')}</span>`
         + `<div class="st-body">${formula(item.formula)}${hint}${example(item)}</div></li>`;
     }).join('');
     return `<ol class="st-list">${items}</ol>`;
@@ -82,13 +83,23 @@ const renderers = {
     return `<table class="cmp" style="--cols:${Math.max(columns.length, 1)}"><thead><tr>${headRow}</tr></thead><tbody>${rows}</tbody></table>`;
   },
 
-  quiz(block) {
-    const items = (block.items || []).map((item) => {
-      const answer = Array.isArray(item.answer) ? item.answer.join(' / ') : item.answer;
-      return `<li class="qz"><p class="qz-q">${inline(item.q)}</p>`
-        + `<details class="qz-ans"><summary>Xem đáp án</summary><p>${inline(answer)}</p></details></li>`;
+  quiz(block, { id, presentation, offset }) {
+    const items = (block.items || []).map((item, index) => {
+      const answers = Array.isArray(item.answer) ? item.answer : [item.answer];
+      const answer = inline(answers.join(' / '));
+      const question = `<p class="qz-q">${inline(item.q)}</p>`;
+      if (presentation) { return `<li class="qz">${question}<p class="qz-answer">${answer}</p></li>`; }
+      const inputId = `${id}-dap-an-${index + 1}`;
+      return `<li class="qz">${question}
+        <form class="qz-form" data-quiz data-answers="${esc(JSON.stringify(answers))}">
+          <label class="sr-only" for="${esc(inputId)}">Đáp án câu ${index + 1}</label>
+          <input id="${esc(inputId)}" name="answer" placeholder="Nhập đáp án" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="${esc(`${inputId}-ket-qua`)}">
+          <button class="btn" type="submit">Kiểm tra</button>
+          <p class="qz-feedback" id="${esc(`${inputId}-ket-qua`)}" role="status"></p>
+        </form>
+        <details class="qz-ans"><summary>Xem đáp án</summary><p>${answer}</p></details></li>`;
     }).join('');
-    return `<ol class="quiz">${items}</ol>`;
+    return `<ol class="quiz" style="--question-offset:${offset}">${items}</ol>`;
   },
 
   text(block) {
@@ -98,10 +109,10 @@ const renderers = {
   }
 };
 
-export function renderBlock(block, id) {
+export function renderBlock(block, id, { presentation = false, offset = 0, showTitle = true } = {}) {
   const render = renderers[block.type];
   const body = render
-    ? render(block)
+    ? render(block, { id, presentation, offset })
     : `<p class="block-unknown">Chưa hỗ trợ loại block «${esc(block.type)}». Các loại dùng được: ${Object.keys(renderers).join(', ')}.</p>`;
-  return `<article class="block block--${esc(block.type || 'unknown')}" id="${esc(id)}" data-section>${head(block)}${body}${note(block.note)}</article>`;
+  return `<article class="block block--${esc(block.type || 'unknown')}" id="${esc(id)}" data-section>${head(block, showTitle)}${body}${note(block.note)}</article>`;
 }

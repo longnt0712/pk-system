@@ -1,0 +1,204 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-11
+title: Global Success · Lớp 11
+grade: 11
+subtitle: Động từ khuyết thiếu, phân từ, câu chẻ và từ nối
+group: Global Success
+level: Tiếng Anh lớp 11
+status: can-duyet
+summary: >-
+  Luyện các điểm ngữ pháp của 10 Unit. Các mục về phân từ và câu chẻ có ví dụ về cách dùng trong câu hoàn
+  chỉnh.
+sources:
+  - title: Tiếng Anh 11 · Book Map của sách học sinh
+    url: https://sqhx-hanoi.mediacdn.vn/91579363132710912/2025/11/18/5-tieng-anh-11-global-success-1763452730015508159992.pdf#page=5
+  - title: Tiếng Anh 11 Global Success · Học Liệu
+    url: https://cuppy.hoclieu.vn/book/g11-english-global-success
+parts:
+  - title: Quá khứ đơn và hiện tại hoàn thành
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Quá khứ đơn và hiện tại hoàn thành
+        items:
+          - formula: V2/ed + thời gian quá khứ đã kết thúc · have/has + V3/ed + liên hệ hiện tại
+            hint: >-
+              Dùng quá khứ đơn nếu nêu lúc sự kiện xảy ra. Để nêu thay đổi đến nay, chọn hiện tại hoàn
+              thành.
+            en: I joined the club last March. I have felt more energetic since then.
+            vi: Tớ vào câu lạc bộ tháng Ba năm ngoái. Từ đó tớ thấy khỏe khoắn hơn.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: We ___ a walking group last June. (start)
+            answer: started
+  - title: Must, have to và should
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Must, have to và should
+        items:
+          - formula: must/have to + V · should + V
+            hint: Mustn’t chỉ điều bị cấm. Don’t have to nghĩa là không bắt buộc.
+            en: You mustn’t use your phone during the exam. You don’t have to bring a calculator.
+            vi: Bạn không được dùng điện thoại trong giờ thi. Bạn không buộc phải mang máy tính.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: You ___ come in person. You can join online. (không bắt buộc)
+            answer:
+              - don’t have to
+              - don't have to
+              - do not have to
+  - title: Động từ trạng thái và động từ nối
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Động từ trạng thái và động từ nối
+        items:
+          - formula: think + mệnh đề · be thinking about … · seem/look/feel + tính từ
+            hint: >-
+              Một từ có thể chỉ trạng thái hoặc hành động tùy nghĩa. Động từ nối dẫn đến bổ ngữ miêu tả chủ
+              ngữ.
+            en: I think the plan sounds sensible. We’re thinking about testing it next week.
+            vi: Tớ nghĩ kế hoạch nghe hợp lý. Chúng tớ đang cân nhắc thử vào tuần tới.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: The new library looks ___. (modern / modernly)
+            answer: modern
+  - title: Danh động từ làm chủ ngữ hoặc tân ngữ
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Danh động từ làm chủ ngữ hoặc tân ngữ
+        items:
+          - formula: V-ing + động từ chia ở số ít · động từ + V-ing
+            hint: Cả cụm V-ing có thể làm chủ ngữ. Một số động từ như enjoy, avoid theo sau bởi V-ing.
+            en: Working in pairs helps us share our ideas.
+            vi: Làm việc theo cặp giúp chúng tớ chia sẻ ý tưởng.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: ___ maps helps visitors understand the region. (read)
+            answer: Reading
+  - title: Mệnh đề phân từ hiện tại và quá khứ
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Mệnh đề phân từ hiện tại và quá khứ
+        items:
+          - formula: V-ing …, S + V · V3/ed …, S + V
+            hint: >-
+              V-ing thường mang nghĩa chủ động, V3/ed thường mang nghĩa bị động. Chủ thể ngầm phải khớp chủ
+              ngữ mệnh đề chính.
+            en: Covered in dust, the panels produced less electricity.
+            vi: Bị phủ bụi, các tấm pin tạo ít điện hơn.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: ___ by heavy rain, the road was closed. (damage)
+            answer: Damaged
+  - title: Mệnh đề với to V
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mệnh đề với to V
+        items:
+          - formula: to V chỉ mục đích · the first/last/only + N + to V
+            hint: Đặt to V sau cụm danh từ để nói ai đầu tiên, cuối cùng hoặc duy nhất làm gì.
+            en: >-
+              We visited the archive to learn about the temple. Linh was the first student to find a photo
+              of it.
+            vi: Chúng tớ đến kho lưu trữ để tìm hiểu về ngôi đền. Linh là học sinh đầu tiên tìm được ảnh.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: Nam was the first student ___ for the workshop. (register)
+            answer: to register
+  - title: Danh động từ hoàn thành và mệnh đề phân từ hoàn thành
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Danh động từ hoàn thành và mệnh đề phân từ hoàn thành
+        items:
+          - formula: having + V3/ed · having been + V3/ed
+            hint: >-
+              Dạng này nêu hành động xảy ra trước hành động chính. Khi mở đầu câu, chủ thể ngầm phải khớp
+              chủ ngữ mệnh đề chính.
+            en: '[[Having read the course guide]], I applied online.'
+            vi: Sau khi đọc hướng dẫn khóa học, tôi nộp đơn trực tuyến.
+          - formula: admit/deny/regret + having + V3/ed.
+            hint: Danh động từ hoàn thành có thể làm bổ ngữ, nhấn mạnh sự việc đã xảy ra trước đó.
+            en: He denied [[having copied the report]].
+            vi: Cậu ấy phủ nhận việc đã sao chép báo cáo.
+        teacher: >-
+          Hỏi hành động nào xảy ra trước trong mỗi ví dụ. Yêu cầu học sinh xác định ai thực hiện hành động
+          trong mệnh đề mở đầu.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: ___ the course, Mai started her internship. (complete, dùng phân từ hoàn thành)
+            answer: Having completed
+          - q: She regretted ___ the deadline. (miss, dùng danh động từ hoàn thành)
+            answer: having missed
+  - title: Câu chẻ nhấn mạnh
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Câu chẻ nhấn mạnh
+        items:
+          - formula: It is/was + thành phần nhấn mạnh + that/who + vế còn lại.
+            hint: 'Chọn phần cần nhấn: người, sự việc, thời gian hoặc nơi chốn.'
+            en: It was at the workshop that I learned to fix my bike.
+            vi: Chính ở buổi thực hành tôi đã học sửa xe đạp.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: It was last May ___ we first worked together. (dùng that/who)
+            answer: that
+  - title: Từ nối giữa các ý
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Từ nối giữa các ý
+        items:
+          - formula: however · therefore · moreover · for example
+            hint: 'Chọn từ nối theo quan hệ: đối lập, kết quả, bổ sung hoặc ví dụ. Đặt dấu câu theo vị trí.'
+            en: The first survey was too short. Therefore, we decided to add five questions.
+            vi: Khảo sát đầu quá ngắn. Do đó chúng tôi quyết định thêm năm câu.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: The project is inexpensive. ___, it is easy to run. (hơn nữa)
+            answer:
+              - Moreover
+              - Furthermore
+              - In addition
+  - title: Danh từ ghép
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Danh từ ghép
+        items:
+          - formula: N + N · adj + N · V-ing + N
+            hint: >-
+              Danh từ ở cuối thường chỉ loại đồ vật hoặc khái niệm chính. Tra từ điển để biết viết liền, rời
+              hoặc có gạch nối.
+            en: The nature reserve opened a new visitor centre.
+            vi: Khu bảo tồn mở một trung tâm đón khách mới.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: 'Ghép với centre để chỉ trung tâm đón khách: ___ centre.'
+            answer: visitor

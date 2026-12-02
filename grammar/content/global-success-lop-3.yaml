@@ -1,0 +1,338 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-3
+title: Global Success · Lớp 3
+grade: 3
+subtitle: Mẫu câu giao tiếp ở trường và ở nhà
+group: Global Success
+level: Tiếng Anh lớp 3
+status: can-duyet
+summary: Ôn câu đơn, câu hỏi, động từ tình thái, sở hữu, vị trí và hiện tại tiếp diễn qua 20 Unit.
+sources:
+  - title: NXB Giáo dục Việt Nam · Tài liệu tập huấn Tiếng Anh 3
+    url: https://api.iseebooks.vn/upload/Tap%20huan/Bo%20ket%20noi/Lop%203/Tieng%20Anh/TLGV.pdf#page=12
+  - title: Học Liệu · Nội dung Tiếng Anh 3
+    url: https://cuppy.hoclieu.vn/book/g3-english-global-success
+parts:
+  - title: Chào hỏi và nói về bản thân
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Chào hỏi và nói về bản thân
+        items:
+          - formula: I am / I'm + tên hoặc tính từ
+            hint: I đi với am. Có thể trả lời lời chào bằng I'm fine.
+            en: Hello, [[I'm]] Phong. I'm fine, thanks.
+            vi: Chào bạn, mình là Phong. Mình khỏe, cảm ơn.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: Hello, I ___ Mai.
+            answer: am
+  - title: Hỏi tên và tuổi
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi tên và tuổi
+        items:
+          - formula: What is your name? / How old are you?
+            hint: Your chỉ điều thuộc về người nghe. Hỏi tuổi dùng how old.
+            en: My [[name is]] Linh. I'm eight.
+            vi: Mình tên Linh. Mình tám tuổi.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: What is ___ name? (của bạn)
+            answer: your
+  - title: Giới thiệu bạn bè
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Giới thiệu bạn bè
+        items:
+          - formula: This is / That is + người
+            hint: This để chỉ người gần; that để chỉ người xa.
+            en: '[[That is]] my friend Hà by the door.'
+            vi: Kia là bạn Hà của mình ở cạnh cửa.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: ___ is my friend beside me. (dùng This hoặc That)
+            answer: This
+  - title: Gọi tên bộ phận và nói số lượng
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Gọi tên bộ phận và nói số lượng
+        items:
+          - formula: This is my + danh từ số ít / These are my + số nhiều
+            hint: Dùng these are khi chỉ nhiều bộ phận.
+            en: '[[These are]] my hands.'
+            vi: Đây là hai bàn tay của em.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: These ___ my ears.
+            answer: are
+  - title: Hỏi và nói về sở thích
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi và nói về sở thích
+        items:
+          - formula: What is your hobby? — I like + V-ing
+            hint: Dùng dạng -ing khi nói về hoạt động mình thích.
+            en: I like [[drawing]] animals.
+            vi: Em thích vẽ động vật.
+        teacher: Cho học sinh để bút xuống, nghe câu hỏi và trả lời theo sở thích. Mời một em hỏi lại cả lớp.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: I like ___ (read) comic books.
+            answer: reading
+  - title: Nói về các phòng ở trường
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nói về các phòng ở trường
+        items:
+          - formula: Is this our + phòng? / Let's go to + nơi
+            hint: Our nghĩa là của chúng ta. Let's dùng để rủ bạn.
+            en: '[[Let''s go to]] the music room.'
+            vi: Mình cùng đến phòng âm nhạc nhé.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: Let's ___ (go) to the hall.
+            answer: go
+  - title: Chỉ dẫn và xin phép
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Chỉ dẫn và xin phép
+        items:
+          - formula: V + tân ngữ / May I + V?
+            hint: Dùng động từ đầu câu để chỉ dẫn; dùng may I để xin phép.
+            en: '[[May I sit]] here, please?'
+            vi: Em ngồi đây được không ạ?
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: ___ I open the window, please?
+            answer: May
+  - title: Nói em có đồ dùng nào
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nói em có đồ dùng nào
+        items:
+          - formula: I have + a/an + vật
+            hint: Dùng an trước những từ bắt đầu bằng âm nguyên âm.
+            en: I have [[an eraser]].
+            vi: Em có một cục tẩy.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: I have ___ umbrella.
+            answer: an
+  - title: Hỏi và trả lời về màu sắc
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi và trả lời về màu sắc
+        items:
+          - formula: What colour is it? / What colour are they?
+            hint: Dùng is cho một đồ vật, are cho nhiều đồ vật.
+            en: What colour [[are they]]? — They're pink.
+            vi: Chúng có màu gì? — Màu hồng.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: What colour ___ your notebooks?
+            answer: are
+  - title: Nói em chơi gì vào giờ ra chơi
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nói em chơi gì vào giờ ra chơi
+        items:
+          - formula: What do you do at break time? — I + V
+            hint: Hỏi hoạt động thường làm, dùng hiện tại đơn.
+            en: I [[play]] chess at break time.
+            vi: Em chơi cờ vào giờ ra chơi.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: What ___ you do at break time?
+            answer: do
+  - title: Hỏi về người trong gia đình
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi về người trong gia đình
+        items:
+          - formula: Who is this? — This is my + người
+            hint: Who để hỏi người. My đứng trước từ chỉ quan hệ.
+            en: '[[Who is]] this? — This is my aunt.'
+            vi: Đây là ai? — Đây là dì của em.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: ___ is that? — That's my uncle.
+            answer: Who
+  - title: Hỏi nghề nghiệp
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi nghề nghiệp
+        items:
+          - formula: What does he/she do? — He/She is a/an + nghề
+            hint: Dùng does trong câu hỏi về he hoặc she.
+            en: What [[does]] she do? — She's a pilot.
+            vi: Cô ấy làm nghề gì? — Cô ấy là phi công.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: What ___ he do? — He's a nurse.
+            answer: does
+  - title: Hỏi đồ vật hoặc phòng ở đâu
+    label: Unit 13
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi đồ vật hoặc phòng ở đâu
+        items:
+          - formula: Where is the + vật/phòng?
+            hint: Where hỏi vị trí. Dùng in khi vật ở bên trong.
+            en: The key is [[in]] the kitchen.
+            vi: Chìa khóa ở trong bếp.
+      - type: quiz
+        title: Luyện tập Unit 13
+        items:
+          - q: ___ is the kitchen? (hỏi ở đâu)
+            answer: Where
+  - title: Nói có gì trong phòng
+    label: Unit 14
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nói có gì trong phòng
+        items:
+          - formula: There is + số ít / There are + số nhiều
+            hint: Động từ be thay đổi theo số lượng đồ vật.
+            en: '[[There are]] two lamps in my room.'
+            vi: Có hai chiếc đèn trong phòng em.
+      - type: quiz
+        title: Luyện tập Unit 14
+        items:
+          - q: There ___ two chairs in my bedroom.
+            answer: are
+  - title: Mời và nói muốn món gì
+    label: Unit 15
+    color: cam
+    blocks:
+      - type: structures
+        title: Mời và nói muốn món gì
+        items:
+          - formula: Would you like + món? / I'd like + món
+            hint: I'd like là cách nói lịch sự khi chọn đồ ăn hoặc thức uống.
+            en: '[[I''d like]] some water, please.'
+            vi: Cho em xin một ít nước ạ.
+      - type: quiz
+        title: Luyện tập Unit 15
+        items:
+          - q: I ___ like some rice, please.
+            answer: would
+  - title: Hỏi có thú cưng và đếm số lượng
+    label: Unit 16
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi có thú cưng và đếm số lượng
+        items:
+          - formula: Do you have + vật? / How many + số nhiều?
+            hint: Dùng do để hỏi có hay không, how many để hỏi số lượng.
+            en: '[[How many]] rabbits do you have? — Two.'
+            vi: Em có bao nhiêu con thỏ? — Hai con.
+      - type: quiz
+        title: Luyện tập Unit 16
+        items:
+          - q: Do you have a dog? — No, I ___.
+            answer:
+              - don't
+              - do not
+  - title: Nói mình và bạn có đồ chơi
+    label: Unit 17
+    color: cam
+    blocks:
+      - type: structures
+        title: Nói mình và bạn có đồ chơi
+        items:
+          - formula: I have / He or she has + đồ chơi
+            hint: Dùng has với he/she và have với I.
+            en: She [[has]] a kite and a doll.
+            vi: Bạn ấy có diều và búp bê.
+      - type: quiz
+        title: Luyện tập Unit 17
+        items:
+          - q: He ___ a toy truck.
+            answer: has
+  - title: Hỏi đang chơi hay đang làm gì
+    label: Unit 18
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi đang chơi hay đang làm gì
+        items:
+          - formula: What are you doing? — I am + V-ing
+            hint: Dùng am cùng dạng -ing khi nói việc mình đang làm lúc này.
+            en: I'm [[making]] a paper boat.
+            vi: Em đang làm thuyền giấy.
+      - type: quiz
+        title: Luyện tập Unit 18
+        items:
+          - q: What are you doing? — I am ___ (paint).
+            answer: painting
+  - title: Nói về hoạt động ngoài trời đang diễn ra
+    label: Unit 19
+    color: cam
+    blocks:
+      - type: structures
+        title: Nói về hoạt động ngoài trời đang diễn ra
+        items:
+          - formula: He/She is + V-ing / They are + V-ing
+            hint: Chọn is hay are theo người đang làm.
+            en: They're [[riding]] their bikes.
+            vi: Các bạn ấy đang đạp xe.
+      - type: quiz
+        title: Luyện tập Unit 19
+        items:
+          - q: They ___ jumping rope now.
+            answer: are
+  - title: Hỏi con vật và tả hành động
+    label: Unit 20
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi con vật và tả hành động
+        items:
+          - formula: What can you see? / The animal is + V-ing
+            hint: Can see để nói nhìn thấy gì; is + -ing để tả con vật đang làm gì.
+            en: The elephant [[is eating]] grass.
+            vi: Con voi đang ăn cỏ.
+      - type: quiz
+        title: Luyện tập Unit 20
+        items:
+          - q: The monkey is ___ (climb) now.
+            answer: climbing

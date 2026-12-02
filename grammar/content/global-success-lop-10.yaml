@@ -1,0 +1,202 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-10
+title: Global Success · Lớp 10
+grade: 10
+subtitle: Đối chiếu các thì, bị động, lời nói gián tiếp và điều kiện
+group: Global Success
+level: Tiếng Anh lớp 10
+status: can-duyet
+summary: Bộ ví dụ và bài tập theo 10 Unit dành cho lớp 10, với giải thích bằng tiếng Việt.
+sources:
+  - title: Tiếng Anh 10 Global Success · Học Liệu
+    url: https://cuppy.hoclieu.vn/book/g10-english-global-success
+parts:
+  - title: Hiện tại đơn và hiện tại tiếp diễn
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Hiện tại đơn và hiện tại tiếp diễn
+        items:
+          - formula: S + V(s/es) · S + am/is/are + V-ing.
+            hint: Dùng hiện tại đơn cho thói quen. Dùng hiện tại tiếp diễn cho việc tạm thời hoặc đang xảy ra.
+            en: He usually cooks dinner, but tonight his sister is cooking.
+            vi: Cậu ấy thường nấu tối, nhưng tối nay chị ấy đang nấu.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: This week we ___ dinner together every evening. (cook, hiện tại tiếp diễn)
+            answer: are cooking
+  - title: Will, be going to và câu bị động
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Will, be going to và câu bị động
+        items:
+          - formula: will + V · am/is/are going to + V
+            hint: >-
+              Will dùng được cho quyết định lúc nói. Going to diễn đạt dự định đã có hoặc dự đoán có dấu
+              hiệu.
+            en: Look at those dark clouds. It’s going to rain.
+            vi: Nhìn những đám mây đen kìa. Trời sắp mưa.
+          - formula: S + be + V3/ed (+ by + tác nhân).
+            hint: Chia be theo thì và chủ ngữ. Có thể bỏ tác nhân khi đã rõ hoặc không quan trọng.
+            en: Glass bottles are collected every Friday.
+            vi: Chai thủy tinh được thu gom vào mỗi thứ Sáu.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: We’ve already made a plan. We ___ collect litter on Sunday. (be going to)
+            answer: are going to
+          - q: The bins ___ every Monday. (empty, hiện tại đơn bị động)
+            answer: are emptied
+  - title: Câu ghép, to V và động từ nguyên mẫu
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu ghép, to V và động từ nguyên mẫu
+        items:
+          - formula: Mệnh đề + and/but/or/so + mệnh đề.
+            hint: Mỗi vế có chủ ngữ và động từ riêng. Dùng so để dẫn tới kết quả.
+            en: The hall was full, so we watched the concert online.
+            vi: Hội trường đã kín chỗ nên chúng tôi xem buổi diễn trực tuyến.
+          - formula: agree/decide + to V · let/make + người + V
+            hint: >-
+              Sau let/make ở dạng chủ động, dùng động từ nguyên mẫu không to. Với help, cả hai dạng có thể
+              dùng.
+            en: They agreed [[to help]], and the director let us {{start}} early.
+            vi: Họ đồng ý giúp, và người phụ trách cho chúng tôi bắt đầu sớm.
+        teacher: >-
+          Cho học sinh thay let bằng make trong ví dụ, rồi đổi câu sang chủ ngữ khác để giữ nguyên bare
+          infinitive.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: We wanted to sing, ___ the microphone was broken. (nhưng)
+            answer: but
+          - q: The coach made us ___ the song again. (sing)
+            answer: sing
+  - title: Quá khứ đơn và quá khứ tiếp diễn
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Quá khứ đơn và quá khứ tiếp diễn
+        items:
+          - formula: was/were + V-ing … when + quá khứ đơn
+            hint: Dùng tiếp diễn cho việc đang diễn ra và quá khứ đơn cho sự việc chen vào.
+            en: We were packing food when the delivery van arrived.
+            vi: Chúng tôi đang đóng gói đồ ăn thì xe giao hàng đến.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: While Mai was checking the list, I ___ the boxes. (label, quá khứ tiếp diễn)
+            answer:
+              - was labelling
+              - was labeling
+  - title: Hiện tại hoàn thành và dạng động từ
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Hiện tại hoàn thành và dạng động từ
+        items:
+          - formula: S + have/has + V3/ed.
+            hint: Dùng với thành tựu tính đến hiện tại. Dùng quá khứ đơn khi nêu mốc quá khứ đã kết thúc.
+            en: Our team has built three prototypes so far.
+            vi: Đến nay nhóm chúng tôi đã làm ba mẫu thử.
+          - formula: enjoy/avoid + V-ing · manage/plan + to V
+            hint: Dùng dạng động từ phù hợp với động từ đứng trước, kể cả khi động từ chính đổi thì.
+            en: They managed to repair the sensor without replacing it.
+            vi: Họ sửa được cảm biến mà không phải thay nó.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: Since January, we ___ two versions of the app. (release)
+            answer: have released
+          - q: I avoided ___ the same mistake. (make)
+            answer: making
+  - title: Bị động với động từ khuyết thiếu
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Bị động với động từ khuyết thiếu
+        items:
+          - formula: S + modal + be + V3/ed.
+            hint: Dùng must, should, can hoặc động từ khuyết thiếu phù hợp rồi giữ nguyên be.
+            en: All candidates should be treated equally.
+            vi: Tất cả ứng viên cần được đối xử bình đẳng.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: The rules must ___ clearly. (explain)
+            answer: be explained
+  - title: So sánh hơn và so sánh nhất
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: So sánh hơn và so sánh nhất
+        items:
+          - formula: adj-er/more + adj … than · the adj-est/the most + adj
+            hint: Khi so sánh, xác định đối tượng hoặc cả nhóm. Good có dạng better và best.
+            en: This programme is more flexible than the previous one.
+            vi: Chương trình này linh hoạt hơn chương trình trước.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: It was the ___ plan of the three. (good)
+            answer: best
+  - title: Mệnh đề quan hệ xác định và không xác định
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mệnh đề quan hệ xác định và không xác định
+        items:
+          - formula: N + who/which/that … · N, who/which …, …
+            hint: >-
+              Mệnh đề xác định nhận diện đối tượng. Mệnh đề không xác định thêm thông tin và được ngăn bằng
+              dấu phẩy.
+            en: Our learning platform, which we launched in May, has ten courses.
+            vi: Nền tảng học của chúng tôi, ra mắt tháng Năm, có mười khóa học.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: The library, ___ opens at seven, has free Wi-Fi.
+            answer: which
+  - title: Câu kể và câu hỏi gián tiếp
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu kể và câu hỏi gián tiếp
+        items:
+          - formula: said/told … (that) · asked … if/whether/wh- + S + V
+            hint: Câu hỏi dùng trật tự câu kể. Chọn đại từ và thời gian theo góc nhìn người tường thuật.
+            en: Linh said she was ready. Nam asked where we would meet.
+            vi: Linh nói bạn ấy đã sẵn sàng. Nam hỏi chúng tôi sẽ gặp ở đâu.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: “Where are you going?” → She asked me where I ___. (go, lùi thì)
+            answer: was going
+  - title: Câu điều kiện loại 1 và loại 2
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Câu điều kiện loại 1 và loại 2
+        items:
+          - formula: If + hiện tại đơn, will + V · If + quá khứ đơn, would + V
+            hint: Loại 1 nói về khả năng thực tế. Loại 2 nói về tình huống giả định hoặc khó xảy ra.
+            en: If we had more time, we would explore the forest on foot.
+            vi: Nếu có thêm thời gian, chúng tôi sẽ đi bộ khám phá khu rừng.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: If I ___ enough money, I would pay for the trip. (have)
+            answer: had

@@ -1,0 +1,61 @@
+# Sao chép sang chuyên-de-moi.yaml. Đổi id sang tên duy nhất, không dấu.
+id: chuyen-de-mau
+title: Tiêu đề chuyên đề
+subtitle: Mô tả ngắn
+group: Thì
+level: THCS
+grade: 9
+status: can-duyet
+summary: Nêu mục tiêu học tập của chuyên đề.
+sources:
+  - title: Tên tài liệu đối chiếu
+    url: https://gs.hoclieu.vn/
+parts:
+  - label: Unit 01
+    title: Tiêu đề mục
+    color: cam # cam, xanh hoặc toi
+    intro: Dẫn vào bài học bằng một ví dụ cụ thể.
+    blocks:
+      - type: structures
+        title: Công thức và ví dụ
+        items:
+          - formula: S + have/has + V3.
+            hint: Dùng để hỏi hoặc kể về trải nghiệm tính đến hiện tại.
+            en: We have visited Ha Long twice.
+            vi: Chúng tôi đã thăm Hạ Long hai lần.
+        note: Với mốc thời gian quá khứ đã kết thúc, dùng quá khứ đơn.
+        teacher: Mời học sinh kể một trải nghiệm chưa nêu thời điểm.
+      - type: quiz
+        title: Tự kiểm tra
+        items:
+          - q: I ___ this museum twice. (visit)
+            answer: ['have visited', "'ve visited"]
+      - type: examples
+        title: Cặp câu để so sánh
+        items:
+          - en: I went there last summer.
+            vi: Tôi đến đó mùa hè năm ngoái.
+      - type: compare
+        title: So sánh hai thì
+        columns: [Hiện tại hoàn thành, Quá khứ đơn]
+        rows:
+          - ['I have finished.', 'I finished at 9 a.m.']
+      - type: verb-groups
+        title: Động từ bất quy tắc
+        groups:
+          - label: Viết và đọc
+            verbs:
+              - en: write → wrote → written
+                vi: viết
+      - type: chips
+        title: Dấu hiệu thời gian
+        items: [so far, already, yet]
+      - type: cards
+        title: Nhớ theo nhóm
+        items:
+          - label: Câu hỏi
+            formula: Have/Has + S + V3?
+            en: Have you finished yet?
+      - type: text
+        title: Chốt bài
+        text: Dùng một câu mới để giải thích vì sao em chọn thì này.

@@ -1,0 +1,202 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-12
+title: Global Success · Lớp 12
+grade: 12
+subtitle: Mệnh đề nâng cao, cấu trúc sai khiến và lời nói gián tiếp
+group: Global Success
+level: Tiếng Anh lớp 12
+status: can-duyet
+summary: Ôn ngữ pháp theo 10 Unit, kèm các cặp cấu trúc dễ nhầm và câu luyện tập có thể chiếu ngay trên lớp.
+sources:
+  - title: Tiếng Anh 12 · NXB Giáo dục Việt Nam
+    url: https://taphuan.nxbgd.vn/tap-huan/chi-tiet-sach/tieng-anh-12-global-success-939893521.939893521
+  - title: Đối chiếu 10 Unit Tiếng Anh 12 · THPT Cát Bà
+    url: https://thptcatba.haiphong.edu.vn/tai-nguyen/cac-diem-moi-sgk-ta-12-global-success/ctmb/421/146695
+parts:
+  - title: Quá khứ đơn và quá khứ tiếp diễn
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Quá khứ đơn và quá khứ tiếp diễn
+        items:
+          - formula: V2/ed · was/were + V-ing
+            hint: Dùng thì tiếp diễn cho bối cảnh đang diễn ra và thì đơn cho sự kiện xảy ra trong bối cảnh ấy.
+            en: The doctor was treating patients when the storm cut the power.
+            vi: Bác sĩ đang điều trị cho bệnh nhân thì bão làm mất điện.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: While I was taking notes, the speaker ___ to the next topic. (move)
+            answer: moved
+  - title: Mạo từ trong các ngữ cảnh cụ thể
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mạo từ trong các ngữ cảnh cụ thể
+        items:
+          - formula: a/an · the · Ø
+            hint: Chọn theo đối tượng được nhắc đến. Khi nói chung về một danh từ số nhiều, thường dùng Ø.
+            en: A festival takes place here every spring. The festival attracts visitors from many countries.
+            vi: Mỗi mùa xuân có một lễ hội ở đây. Lễ hội thu hút khách từ nhiều nước.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: 'Chọn a hoặc an: She studies at ___ university in the city.'
+            answer: a
+  - title: Động từ đi với giới từ và which thay cả mệnh đề
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Động từ đi với giới từ và which thay cả mệnh đề
+        items:
+          - formula: depend on · contribute to · participate in
+            hint: Học giới từ theo động từ. Sau giới từ có thể dùng danh từ hoặc V-ing.
+            en: Our class participated in a project to reduce food waste.
+            vi: Lớp tớ tham gia một dự án giảm lãng phí thực phẩm.
+          - formula: Mệnh đề hoàn chỉnh, which + động từ …
+            hint: Dấu phẩy giúp nhận ra which đang bình luận về cả sự việc trước đó.
+            en: The school installed water fountains, which reduced plastic waste.
+            vi: Trường lắp vòi nước uống, nhờ đó giảm rác nhựa.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: Everyone can contribute ___ protecting the environment.
+            answer: to
+          - q: The bus arrived early, ___ surprised everyone.
+            answer: which
+  - title: Hiện tại hoàn thành và so sánh kép
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hiện tại hoàn thành và so sánh kép
+        items:
+          - formula: have/has + V3/ed · comparative + and + comparative
+            hint: Dạng more and more … hoặc -er and -er diễn đạt thay đổi tăng dần.
+            en: The city has grown rapidly, and housing is becoming more and more expensive.
+            vi: Thành phố phát triển nhanh, và nhà ở ngày càng đắt.
+          - formula: The + comparative …, the + comparative …
+            hint: Mẫu câu thể hiện hai xu hướng thay đổi liên hệ với nhau.
+            en: The better the bus service is, the fewer cars people need.
+            vi: Dịch vụ xe buýt càng tốt, người dân càng cần ít ô tô.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: The streets are getting ___ and busier. (busy)
+            answer: busier
+          - q: The more people cycle, the ___ traffic there is. (little)
+            answer: less
+  - title: Câu đơn, câu ghép và câu phức
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu đơn, câu ghép và câu phức
+        items:
+          - formula: một mệnh đề độc lập · hai mệnh đề độc lập · mệnh đề chính + mệnh đề phụ
+            hint: Xác định mỗi mệnh đề có thể đứng riêng hay cần mệnh đề chính để trọn nghĩa.
+            en: I accepted the offer because the job included training.
+            vi: Tôi nhận lời vì công việc có phần đào tạo.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: Câu “I stayed home because I was ill” là simple, compound hay complex? Viết một từ.
+            answer: complex
+  - title: Cấu trúc sai khiến chủ động và bị động
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Cấu trúc sai khiến chủ động và bị động
+        items:
+          - formula: have + người + V · get + người + to V
+            hint: Chủ ngữ sắp xếp hoặc thuyết phục ai làm việc gì.
+            en: We got a technician [[to check]] the camera.
+            vi: Chúng tôi nhờ kỹ thuật viên kiểm tra máy ảnh.
+          - formula: have/get + vật + V3/ed
+            hint: Dùng khi chủ ngữ sắp xếp để ai đó làm việc gì với đồ vật, thường không cần nêu người làm.
+            en: I had my laptop {{repaired}} before the interview.
+            vi: Tôi mang máy tính đi sửa trước buổi phỏng vấn.
+        teacher: >-
+          So sánh I repaired my laptop với I had my laptop repaired. Hỏi ai trực tiếp sửa máy ở mỗi câu
+          trước khi hiện đáp án.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: The manager had an assistant ___ the poster. (print)
+            answer: print
+          - q: We will have the flyers ___ by Friday. (deliver)
+            answer: delivered
+  - title: Mệnh đề trạng ngữ chỉ cách thức và kết quả
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Mệnh đề trạng ngữ chỉ cách thức và kết quả
+        items:
+          - formula: as if/as though + mệnh đề · so + adj/adv + that · such + cụm danh từ + that
+            hint: >-
+              As if/as though miêu tả cách một việc có vẻ diễn ra. So/such … that nêu kết quả của một mức
+              độ.
+            en: The video spread so quickly that it reached a million viewers overnight.
+            vi: Video lan nhanh đến mức một đêm đã có một triệu người xem.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: He spoke ___ he knew the whole story. (như thể)
+            answer:
+              - as if
+              - as though
+  - title: Mệnh đề trạng ngữ chỉ điều kiện và so sánh
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mệnh đề trạng ngữ chỉ điều kiện và so sánh
+        items:
+          - formula: if/unless/provided that + mệnh đề · as … as/than + mệnh đề
+            hint: Unless thường mang nghĩa if … not. Sau than có thể giữ trợ động từ để tránh lặp động từ.
+            en: >-
+              We can use the room provided that we leave it tidy. The session lasted longer than we
+              expected.
+            vi: Ta được dùng phòng miễn là dọn gọn. Buổi học kéo dài hơn dự tính.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: We can’t enter the forest ___ we have a permit. (trừ khi)
+            answer: unless
+  - title: Cụm động từ ba thành phần
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Cụm động từ ba thành phần
+        items:
+          - formula: catch up with · look forward to · keep up with
+            hint: Cụm ba thành phần thường có tân ngữ đứng sau cả cụm. To trong look forward to là giới từ.
+            en: I’m looking forward to meeting my new colleagues.
+            vi: Tôi mong được gặp các đồng nghiệp mới.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: She’s looking forward to ___ the course. (start)
+            answer: starting
+  - title: Tường thuật mệnh lệnh, yêu cầu, đề nghị và lời khuyên
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Tường thuật mệnh lệnh, yêu cầu, đề nghị và lời khuyên
+        items:
+          - formula: tell/ask/advise + người + (not) to V · offer + to V
+            hint: Chọn động từ tường thuật theo ý. Dùng offer + to V khi người nói đề nghị tự mình làm.
+            en: The tutor advised us to practise every day. Mai offered to share her notes.
+            vi: Gia sư khuyên chúng tôi luyện mỗi ngày. Mai đề nghị chia sẻ ghi chép.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: “Please close the window.” → She asked me ___ the window.
+            answer: to close

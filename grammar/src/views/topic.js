@@ -14,6 +14,7 @@ function hero(topic) {
     ${review}
     ${topic.summary ? `<p class="hero-summary">${inline(topic.summary)}</p>` : ''}
     ${topic.tip ? `<p class="tip"><span class="tip-label">Mẹo</span>${inline(topic.tip)}</p>` : ''}
+    <a class="btn btn-accent hero-present" href="#/${encodeURIComponent(topic.id)}/trinh-chieu">Trình chiếu</a>
   </section>`;
 }
 
@@ -40,7 +41,7 @@ function toc(topic, parts) {
   </nav>`;
 }
 
-function part(p) {
+function part(p, topic) {
   const intro = p.part.intro ? `<p class="part-intro">${inline(p.part.intro)}</p>` : '';
   return `<section class="part tone-${p.tone}" aria-labelledby="${p.id}-title">
     <header class="part-head" id="${p.id}" data-section>
@@ -49,6 +50,7 @@ function part(p) {
         <p class="part-label">${esc(p.part.label || '')}</p>
         <h2 class="part-title" id="${p.id}-title">${inline(p.part.title)}</h2>
         ${intro}
+        <a class="part-present" href="#/${encodeURIComponent(topic.id)}/trinh-chieu/${encodeURIComponent(p.id)}">Chiếu mục này</a>
       </div>
     </header>
     ${p.blocks.map((b) => renderBlock(b.block, b.id)).join('')}
@@ -57,12 +59,15 @@ function part(p) {
 
 export function renderTopic(topic) {
   const parts = outline(topic);
+  const sources = (topic.sources || []).map(({ title, url }) =>
+    `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)}</a></li>`).join('');
   return `${topbar(plain(topic.title))}
   <div class="topic-layout">
     ${toc(topic, parts)}
     <main class="topic-main" id="main">
       ${hero(topic)}
-      ${parts.map(part).join('')}
+      ${parts.map((entry) => part(entry, topic)).join('')}
+      ${sources ? `<section class="block topic-sources"><h2>Nguồn đối chiếu</h2><ul>${sources}</ul></section>` : ''}
       <footer class="topic-end"><a class="btn" href="#/">← Các chuyên đề khác</a></footer>
     </main>
   </div>`;
@@ -128,8 +133,22 @@ export function mountTopic(root, topic, sectionId) {
   };
   const onToggle = () => setOpen(!nav.classList.contains('is-open'));
   const onKey = (event) => { if (event.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); toggle.focus(); } };
+  const normalise = (value) => plain(value).normalize('NFC').trim().replace(/\s+/g, ' ').replace(/[’‘]/g, "'").toLowerCase();
+  const onAnswer = (event) => {
+    const form = event.target.closest('[data-quiz]');
+    if (!form) { return; }
+    event.preventDefault();
+    const input = form.elements.answer;
+    const feedback = form.querySelector('.qz-feedback');
+    const value = normalise(input.value);
+    const result = !value ? 'empty' : JSON.parse(form.dataset.answers).some((answer) => normalise(answer) === value) ? 'correct' : 'incorrect';
+    feedback.dataset.result = result;
+    feedback.textContent = { empty: 'Nhập đáp án trước khi kiểm tra.', correct: 'Chính xác!', incorrect: 'Chưa đúng. Em thử lại nhé.' }[result];
+    if (result !== 'correct') { input.focus(); }
+  };
 
   nav.addEventListener('click', onClick);
+  root.addEventListener('submit', onAnswer);
   toggle.addEventListener('click', onToggle);
   document.addEventListener('keydown', onKey);
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -148,6 +167,7 @@ export function mountTopic(root, topic, sectionId) {
   return () => {
     if (frame) { cancelAnimationFrame(frame); }
     document.removeEventListener('keydown', onKey);
+    root.removeEventListener('submit', onAnswer);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onScroll);
   };

@@ -3,24 +3,33 @@ import './styles/base.css';
 import './styles/read.css';
 import { findTopic } from './content.js';
 import { plain } from './markup.js';
-import { renderHome, renderNotFound } from './views/home.js';
+import { mountHome, renderHome, renderNotFound } from './views/home.js';
 import { mountTopic, renderTopic } from './views/topic.js';
+import { syncThemeButton } from './views/layout.js';
 
-// Addresses: #/ = topic list, #/<topic-id> = a topic, #/<topic-id>/<section> = a section of it.
+// Reading: #/topic/section. Presentation: #/topic/trinh-chieu/slide.
 const app = document.getElementById('app');
 const SITE = 'Ngữ pháp · IELTS Room';
 let cleanup = null;
+let navigation = 0;
+let previousSection = '';
+let previousTopic = '';
 
 function route() {
-  const [id = '', section = ''] = location.hash.replace(/^#\/?/, '').split('/').map((s) => decodeURIComponent(s));
-  return { id, section };
+  try {
+    const [id = '', section = '', slide = ''] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+    return { id, section, slide };
+  } catch { return { id: location.hash }; }
 }
 
-function render() {
+async function render() {
+  const request = ++navigation;
   if (cleanup) { cleanup(); cleanup = null; }
-  const { id, section } = route();
+  const { id, section, slide } = route();
   if (!id) {
     app.innerHTML = renderHome();
+    cleanup = mountHome(app);
+    syncThemeButton(app);
     document.title = `Ngữ pháp tiếng Anh · IELTS Room`;
     window.scrollTo(0, 0);
     return;
@@ -28,11 +37,28 @@ function render() {
   const topic = findTopic(id);
   if (!topic) {
     app.innerHTML = renderNotFound(id);
+    syncThemeButton(app);
     document.title = `Không tìm thấy · ${SITE}`;
     window.scrollTo(0, 0);
     return;
   }
+  if (section === 'trinh-chieu') {
+    try {
+      const { mountPresentation } = await import('./views/presentation.js');
+      if (request !== navigation) { return; }
+      cleanup = mountPresentation(app, topic, slide, previousTopic === id ? previousSection : '');
+      document.title = `Trình chiếu ${plain(topic.title)} · ${SITE}`;
+    } catch (error) {
+      if (request !== navigation) { return; }
+      app.innerHTML = '<main class="home"><p class="empty" role="alert">Chưa mở được chế độ trình chiếu.</p><a class="btn" href="#/">Về danh sách chuyên đề</a></main>';
+      console.error(error);
+    }
+    return;
+  }
+  previousTopic = id;
+  previousSection = section;
   app.innerHTML = renderTopic(topic);
+  syncThemeButton(app);
   document.title = `${plain(topic.title)} · ${SITE}`;
   cleanup = mountTopic(app, topic, section);
 }

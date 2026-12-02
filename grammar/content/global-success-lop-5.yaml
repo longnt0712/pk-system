@@ -1,0 +1,338 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-5
+title: Global Success · Lớp 5
+grade: 5
+subtitle: Giao tiếp, kể sự việc đã qua và nói về kế hoạch
+group: Global Success
+level: Tiếng Anh lớp 5
+status: can-duyet
+summary: Ôn mẫu câu lớp 5 theo thứ tự 20 Unit với ví dụ và bài điền ngắn cho mỗi chủ điểm.
+sources:
+  - title: Tài liệu tập huấn Tiếng Anh 5 · Học Liệu
+    url: https://img.hoclieu.vn/HPBT/TA5%282023%29/tai_lieu_tap_huan/T%C3%A0i%20li%E1%BB%87u%20t%E1%BA%ADp%20hu%E1%BA%A5n%20Ti%E1%BA%BFng%20Anh%205.pdf#page=9
+  - title: Tiếng Anh 5 · HEID
+    url: https://heid.vn/product/sach-giao-khoa-tieng-anh-lop-5-tap-1-global-success/
+parts:
+  - title: Giới thiệu bản thân
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Giới thiệu bản thân
+        items:
+          - formula: I’m in Grade + số. / My favourite + danh từ + is …
+            hint: Dùng in Grade để giới thiệu khối lớp.
+            en: I’m in Grade 5. My favourite colour is blue.
+            vi: Tớ học lớp 5. Màu tớ thích nhất là xanh dương.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: I’m ___ Grade 5.
+            answer: in
+  - title: Nhà và địa chỉ
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nhà và địa chỉ
+        items:
+          - formula: Where do you live? / What’s your address?
+            hint: Dùng in với khu vực, on với tên đường trong cách dùng Mỹ, at với địa chỉ có số nhà.
+            en: I live at 18 Lake Road.
+            vi: Tớ sống ở số 18 đường Lake.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: She lives ___ 26 Green Street.
+            answer: at
+  - title: Bạn bè quốc tế
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Bạn bè quốc tế
+        items:
+          - formula: What nationality is she? / What’s she like?
+            hint: Câu thứ nhất hỏi quốc tịch, câu thứ hai thường hỏi tính cách.
+            en: She’s Australian. She’s friendly and funny.
+            vi: Bạn ấy là người Úc. Bạn ấy thân thiện và vui tính.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: What ___ he like? He’s helpful.
+            answer: is
+  - title: Thời gian rảnh
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Thời gian rảnh
+        items:
+          - formula: What do/does + S + do in … free time?
+            hint: Dùng does với he/she và dùng his/her để nói thời gian rảnh của người đó.
+            en: What does Nam do in his free time?
+            vi: Nam làm gì vào thời gian rảnh?
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: What ___ your sister do in her free time?
+            answer: does
+  - title: Nghề nghiệp tương lai
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Nghề nghiệp tương lai
+        items:
+          - formula: What would you like to be in the future? → I’d like to be a/an …
+            hint: Để hỏi lý do, dùng Why would you like to be …?
+            en: I’d like to be a nurse because I want to help people.
+            vi: Tớ muốn làm điều dưỡng vì tớ muốn giúp mọi người.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: I’d like ___ be a pilot.
+            answer: to
+  - title: Chỉ đường trong trường
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Chỉ đường trong trường
+        items:
+          - formula: Could you tell me the way to + địa điểm?
+            hint: Dùng on the … floor để nói tầng. Go upstairs nghĩa là đi lên tầng trên.
+            en: The library is on the second floor.
+            vi: Thư viện ở tầng hai.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: The music room is ___ the first floor.
+            answer: 'on'
+  - title: Hoạt động ở trường
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Hoạt động ở trường
+        items:
+          - formula: What school activity do you like? / Why do you like it?
+            hint: Like + V-ing là cách nói hoạt động mình thích.
+            en: I like reading because I enjoy stories.
+            vi: Tớ thích đọc vì tớ thích truyện.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: I like ___ pictures at school. (draw)
+            answer: drawing
+  - title: Đồ dùng trong lớp
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Đồ dùng trong lớp
+        items:
+          - formula: Whose + đồ vật + is this? → It’s + tên + ’s.
+            hint: Dùng under, on, beside để nói vị trí của đồ vật.
+            en: Whose ruler is this? It’s Lan’s.
+            vi: Đây là thước của ai? Của Lan.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: Whose notebook is it? It’s ___. (Minh)
+            answer:
+              - Minh’s
+              - Minh's
+  - title: Hoạt động ngoài trời đã qua
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Hoạt động ngoài trời đã qua
+        items:
+          - formula: What did you do …? / Did you + V …?
+            hint: Sau did dùng động từ nguyên mẫu, câu kể dùng V-ed hoặc dạng bất quy tắc.
+            en: I [[planted]] a tree on Saturday.
+            vi: Tớ trồng một cây vào thứ Bảy.
+        teacher: Cho học sinh nói một việc mình làm cuối tuần trước, sau đó đổi câu kể thành câu hỏi với Did.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: Did you ___ football yesterday? (play)
+            answer: play
+  - title: Chuyến đi của lớp
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Chuyến đi của lớp
+        items:
+          - formula: Where did you go? → We went to …
+            hint: Go đổi thành went và see đổi thành saw khi kể chuyện đã xảy ra.
+            en: We went to the zoo and saw two bears.
+            vi: Chúng tớ đến sở thú và thấy hai con gấu.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: We ___ to the museum last Friday. (go)
+            answer: went
+  - title: Kỷ niệm với gia đình
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Kỷ niệm với gia đình
+        items:
+          - formula: What did you do + thời điểm đã qua?
+            hint: Dùng with để nói mình làm việc gì cùng ai.
+            en: I made lunch with my grandfather last Sunday.
+            vi: Chủ nhật trước tớ làm bữa trưa cùng ông.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: I visited the park ___ my family. (cùng với)
+            answer: with
+  - title: Kế hoạch dịp Tết
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: Kế hoạch dịp Tết
+        items:
+          - formula: What will you do at Tet? → I’ll + V.
+            hint: Dùng will + động từ nguyên mẫu.
+            en: I’ll visit my cousins at Tet.
+            vi: Tớ sẽ thăm các anh chị em họ dịp Tết.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: We will ___ our grandparents. (visit)
+            answer: visit
+  - title: Hoạt động dịp lễ hội
+    label: Unit 13
+    color: cam
+    blocks:
+      - type: structures
+        title: Hoạt động dịp lễ hội
+        items:
+          - formula: What are you going to do …? → I’m going to + V.
+            hint: Dùng am/is/are going to để nói dự định.
+            en: We’re going to make paper lanterns.
+            vi: Chúng tớ định làm đèn lồng giấy.
+      - type: quiz
+        title: Luyện tập Unit 13
+        items:
+          - q: She ___ going to sing at the festival.
+            answer: is
+  - title: Thói quen và sức khỏe
+    label: Unit 14
+    color: xanh
+    blocks:
+      - type: structures
+        title: Thói quen và sức khỏe
+        items:
+          - formula: How often do you + V? → once/twice/three times + a week …
+            hint: Once là một lần, twice là hai lần.
+            en: I go swimming twice a week.
+            vi: Tớ đi bơi hai lần mỗi tuần.
+      - type: quiz
+        title: Luyện tập Unit 14
+        items:
+          - q: I ride my bike ___ a week. (hai lần)
+            answer: twice
+  - title: Vấn đề sức khỏe và lời khuyên
+    label: Unit 15
+    color: cam
+    blocks:
+      - type: structures
+        title: Vấn đề sức khỏe và lời khuyên
+        items:
+          - formula: What’s the matter? / You should(n’t) + V.
+            hint: Dùng have a … cho các cụm quen thuộc như have a headache.
+            en: I have a headache. You should rest.
+            vi: Tớ bị đau đầu. Cậu nên nghỉ ngơi.
+      - type: quiz
+        title: Luyện tập Unit 15
+        items:
+          - q: You should ___ more water. (drink)
+            answer: drink
+  - title: Thời tiết theo mùa
+    label: Unit 16
+    color: xanh
+    blocks:
+      - type: structures
+        title: Thời tiết theo mùa
+        items:
+          - formula: What’s the weather like in + mùa? → It’s …
+            hint: Dùng because để giải thích vì sao mình thích một mùa.
+            en: I like autumn because it’s cool.
+            vi: Tớ thích mùa thu vì trời mát.
+      - type: quiz
+        title: Luyện tập Unit 16
+        items:
+          - q: It’s usually cold ___ winter.
+            answer: in
+  - title: Kể chuyện và nhận xét nhân vật
+    label: Unit 17
+    color: cam
+    blocks:
+      - type: structures
+        title: Kể chuyện và nhận xét nhân vật
+        items:
+          - formula: What happened next? / What do you think of …?
+            hint: Kể diễn biến bằng quá khứ đơn. Nêu ý kiến hiện tại với I think …
+            en: The little bird helped the fox. I think it’s kind.
+            vi: Chú chim nhỏ giúp con cáo. Tớ nghĩ nó tốt bụng.
+      - type: quiz
+        title: Luyện tập Unit 17
+        items:
+          - q: The rabbit ___ the bear yesterday. (help)
+            answer: helped
+  - title: Đi đến một địa điểm
+    label: Unit 18
+    color: xanh
+    blocks:
+      - type: structures
+        title: Đi đến một địa điểm
+        items:
+          - formula: How can I get there? → You can go by + phương tiện.
+            hint: Dùng by bus/train/bike. Cụm đi bộ là on foot.
+            en: You can get there by bus.
+            vi: Cậu có thể đến đó bằng xe buýt.
+      - type: quiz
+        title: Luyện tập Unit 18
+        items:
+          - q: We go there ___ foot.
+            answer: 'on'
+  - title: Nơi muốn đến thăm
+    label: Unit 19
+    color: cam
+    blocks:
+      - type: structures
+        title: Nơi muốn đến thăm
+        items:
+          - formula: Where would you like to visit? → I’d like to visit …
+            hint: Sau would like dùng to + V khi nói điều muốn làm.
+            en: I’d like to visit Hoi An because it’s beautiful.
+            vi: Tớ muốn thăm Hội An vì nơi đó đẹp.
+      - type: quiz
+        title: Luyện tập Unit 19
+        items:
+          - q: I’d like to ___ Hue. (thăm)
+            answer: visit
+  - title: Kỳ nghỉ sắp tới
+    label: Unit 20
+    color: xanh
+    blocks:
+      - type: structures
+        title: Kỳ nghỉ sắp tới
+        items:
+          - formula: Where will you go …? / What will you do there?
+            hint: Dùng will + V để nói về kỳ nghỉ tương lai.
+            en: I’ll go to the beach and build a sandcastle.
+            vi: Tớ sẽ ra biển và xây lâu đài cát.
+      - type: quiz
+        title: Luyện tập Unit 20
+        items:
+          - q: Where ___ you go next summer?
+            answer: will

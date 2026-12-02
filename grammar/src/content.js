@@ -1,10 +1,11 @@
 import { plain, slugify } from './markup.js';
 
 // Every topic file in content/. Files starting with "_" (e.g. _mau.yaml, the template) are not published.
-const files = import.meta.glob(['../content/*.yaml', '!../content/_*.yaml'], { eager: true, import: 'default' });
+const files = import.meta.glob(['../content/*.{yaml,yml}', '!../content/_*.{yaml,yml}'], { eager: true, import: 'default' });
 
 // Groups on the home page, in this order. A group appears only when it has a topic; unknown groups go last.
 export const GROUP_ORDER = [
+  'Global Success',
   'Thì',
   'Động từ nguyên mẫu & V-ing',
   'Câu bị động',
@@ -20,7 +21,7 @@ const TONES = { cam: 'or', xanh: 'bl', toi: 'ink' };
 export const topics = Object.entries(files)
   .map(([path, data]) => ({ ...data, file: path.split('/').pop() }))
   .filter((topic) => topic && topic.id)
-  .sort((a, b) => plain(a.title).localeCompare(plain(b.title), 'vi'));
+  .sort((a, b) => plain(a.title).localeCompare(plain(b.title), 'vi', { numeric: true }));
 
 export function findTopic(id) {
   return topics.find((topic) => topic.id === id) || null;
@@ -56,7 +57,7 @@ export function splitLabel(label, index) {
 
 // Stable, readable anchors for every part and block of a topic (used by the contents list and links).
 export function outline(topic) {
-  const used = new Set();
+  const used = new Set(['bia', 'lo-trinh', 'ket-thuc', 'trinh-chieu']);
   const unique = (base) => {
     const root = base || 'muc';
     let id = root;

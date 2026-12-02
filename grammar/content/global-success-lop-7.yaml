@@ -1,0 +1,211 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-7
+title: Global Success · Lớp 7
+grade: 7
+subtitle: Mẫu câu, liên từ, so sánh và diễn đạt tương lai
+group: Global Success
+level: Tiếng Anh lớp 7
+status: can-duyet
+summary: Luyện ngữ pháp theo 12 Unit với mẫu câu và bài tự kiểm tra.
+sources:
+  - title: Tiếng Anh 7 Global Success · Học Liệu
+    url: https://cuppy.hoclieu.vn/book/g7-english-global-success
+  - title: Tiếng Anh 7 · Sách giáo viên
+    url: https://hoclieuxanh.com/download-file/22c841a0-e4f0-4a32-b92c-3066297fe5ef/S%C3%81CH%20GI%C3%81O%20VI%C3%8AN%20TI%E1%BA%BENG%20ANH%207%20GLOBAL%20SUCCESS.pdf#page=4
+parts:
+  - title: Hiện tại đơn nói về sở thích
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Hiện tại đơn nói về sở thích
+        items:
+          - formula: S + V(s/es) · S + don’t/doesn’t + V.
+            hint: Dùng khi nói sở thích, thói quen và sự thật chung.
+            en: Tuan collects postcards. He doesn’t collect stamps.
+            vi: Tuấn sưu tầm bưu thiếp. Bạn ấy không sưu tầm tem.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: Linh ___ collect coins. (phủ định)
+            answer:
+              - doesn’t
+              - doesn't
+              - does not
+  - title: Cấu trúc câu đơn
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Cấu trúc câu đơn
+        items:
+          - formula: S + V · S + V + O · S + be + bổ ngữ
+            hint: Tìm chủ ngữ và động từ chính trước. Câu đơn có một mệnh đề độc lập.
+            en: Lan sleeps well. She drinks water. Her meals are healthy.
+            vi: Lan ngủ ngon. Bạn ấy uống nước. Các bữa ăn của bạn ấy lành mạnh.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: 'Điền động từ đúng: Regular exercise ___ your heart. (help)'
+            answer: helps
+  - title: Quá khứ đơn kể hoạt động cộng đồng
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Quá khứ đơn kể hoạt động cộng đồng
+        items:
+          - formula: S + V-ed/V2 · S + didn’t + V.
+            hint: Dùng với việc đã xảy ra vào một thời điểm quá khứ.
+            en: We gave books to the village library last month.
+            vi: Tháng trước chúng tớ tặng sách cho thư viện làng.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: We ___ old clothes last Saturday. (give)
+            answer: gave
+  - title: So sánh giống, khác và ngang bằng
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: So sánh giống, khác và ngang bằng
+        items:
+          - formula: like · different from · (not) as + adj + as
+            hint: Giữ tính từ ở dạng gốc trong cấu trúc as … as.
+            en: This show is not as long as the concert.
+            vi: Buổi diễn này không dài bằng buổi hòa nhạc.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: This poster is different ___ that one.
+            answer: from
+  - title: Lượng từ và câu hỏi số lượng
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Lượng từ và câu hỏi số lượng
+        items:
+          - formula: some/a lot of/lots of · How much …? / How many …?
+            hint: Much đi với danh từ không đếm được. Many đi với danh từ đếm được số nhiều.
+            en: How much rice and how many eggs do we need?
+            vi: Ta cần bao nhiêu gạo và bao nhiêu quả trứng?
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: How ___ flour do we need?
+            answer: much
+  - title: Giới từ chỉ thời gian và nơi chốn
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Giới từ chỉ thời gian và nơi chốn
+        items:
+          - formula: at + giờ hoặc điểm · on + ngày hoặc bề mặt · in + tháng hoặc không gian
+            hint: Học theo cụm thường dùng như at school, in the classroom, on Monday.
+            en: The club meets in Room 8 at four on Mondays.
+            vi: Câu lạc bộ họp ở phòng 8 lúc bốn giờ thứ Hai.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: The exam is ___ Monday.
+            answer: 'on'
+  - title: Khoảng cách và lời khuyên giao thông
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Khoảng cách và lời khuyên giao thông
+        items:
+          - formula: How far is it from A to B? / It’s … from A to B.
+            hint: It là chủ ngữ giả khi nói khoảng cách. Dùng should + V để khuyên ai đó.
+            en: It’s two kilometres from here to school. You should wear a helmet.
+            vi: Từ đây đến trường là hai ki-lô-mét. Cậu nên đội mũ bảo hiểm.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: How far ___ it from your house to school?
+            answer: is
+  - title: Nối các ý tương phản
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nối các ý tương phản
+        items:
+          - formula: Although/Though + mệnh đề, mệnh đề chính. · Câu. However, câu.
+            hint: However nối ý giữa các câu. Although dẫn vào một mệnh đề phụ.
+            en: '[[Although the film was long]], {{I enjoyed it}}.'
+            vi: Mặc dù phim dài, tớ vẫn thích.
+        teacher: Cho học sinh viết lại cặp câu với Although rồi với However. So sánh vị trí liên từ và dấu chấm.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: The film was long. ___, I enjoyed it. (tuy nhiên)
+            answer: However
+  - title: Câu hỏi Yes/No
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu hỏi Yes/No
+        items:
+          - formula: Be/Do/Does/Did/động từ khuyết thiếu + S …?
+            hint: Trả lời ngắn bằng đúng loại trợ động từ đã hỏi.
+            en: Did they join the parade? Yes, they did.
+            vi: Họ đã tham gia diễu hành à? Có.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: ___ your sister like this festival?
+            answer: Does
+  - title: Hiện tại tiếp diễn về việc đang diễn ra
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hiện tại tiếp diễn về việc đang diễn ra
+        items:
+          - formula: am/is/are + V-ing · Am/Is/Are + S + V-ing?
+            hint: Có thể dùng cho việc đang diễn ra quanh hiện tại, như this week.
+            en: We’re trying to use less electricity this month.
+            vi: Tháng này chúng tớ đang cố dùng ít điện hơn.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: They ___ solar panels this week. (install)
+            answer: are installing
+  - title: Tương lai đơn và đại từ sở hữu
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Tương lai đơn và đại từ sở hữu
+        items:
+          - formula: will + V · mine/yours/his/hers/ours/theirs
+            hint: Không đặt danh từ sau đại từ sở hữu. Dùng will để đưa ra dự đoán.
+            en: Your bike runs on petrol. Ours will use electricity.
+            vi: Xe của cậu chạy xăng. Xe chúng tớ sẽ dùng điện.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: Their vehicle is blue and our vehicle is green. → Their vehicle is blue and ___ is green.
+            answer: ours
+  - title: Mạo từ a, an và the
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mạo từ a, an và the
+        items:
+          - formula: a/an khi giới thiệu một đối tượng · the khi đã xác định
+            hint: Dùng a/an với danh từ đếm được số ít. Chọn theo âm đầu khi đọc.
+            en: I saw a statue. The statue stood beside an old bridge.
+            vi: Tớ thấy một bức tượng. Bức tượng đứng cạnh cây cầu cổ.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: There’s a museum here. ___ museum opens at nine.
+            answer: The

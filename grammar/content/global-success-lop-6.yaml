@@ -1,0 +1,236 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-6
+title: Global Success · Lớp 6
+grade: 6
+subtitle: Các thì cơ bản, so sánh, câu hỏi và câu điều kiện
+group: Global Success
+level: Tiếng Anh lớp 6
+status: can-duyet
+summary: Hệ thống các điểm ngữ pháp của 12 Unit, chú trọng cách nhận biết và dùng mẫu câu trong ngữ cảnh.
+sources:
+  - title: Tiếng Anh 6 Global Success · Học Liệu
+    url: https://cuppy.hoclieu.vn/book/g6-english-global-success
+parts:
+  - title: Hiện tại đơn và trạng từ tần suất
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Hiện tại đơn và trạng từ tần suất
+        items:
+          - formula: S + V(s/es) · do/does + S + V?
+            hint: Usually/often đứng trước động từ thường và sau be.
+            en: Mai usually takes the bus to school.
+            vi: Mai thường đi xe buýt đến trường.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: My brother often ___ his lunch at home. (make)
+            answer: makes
+  - title: Sở hữu cách và vị trí
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Sở hữu cách và vị trí
+        items:
+          - formula: Tên + ’s + đồ vật · in/on/under/next to
+            hint: Để chỉ đồ vật của ai, đặt ’s sau người sở hữu.
+            en: Linh’s bag is under the desk.
+            vi: Cặp của Linh ở dưới bàn.
+          - formula: in + bên trong · on + tiếp xúc mặt trên · under + bên dưới
+            hint: Chọn giới từ theo vị trí thật của đồ vật.
+            en: The lamp is on the shelf.
+            vi: Chiếc đèn ở trên kệ.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: That’s ___ bedroom. (của Huy)
+            answer:
+              - Huy’s
+              - Huy's
+          - q: The toys are ___ the box. (bên trong)
+            answer: in
+  - title: Hiện tại tiếp diễn
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Hiện tại tiếp diễn
+        items:
+          - formula: S + am/is/are + V-ing.
+            hint: Dùng với hành động đang xảy ra ngay lúc nói.
+            en: My friends are playing badminton now.
+            vi: Các bạn tớ đang chơi cầu lông.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: Look! An ___ across the yard. (run)
+            answer: is running
+  - title: So sánh hơn của tính từ
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: So sánh hơn của tính từ
+        items:
+          - formula: adj ngắn + -er + than · more + adj dài + than
+            hint: Các dạng bất quy tắc thường gặp gồm good → better và bad → worse.
+            en: This street is narrower than the main road.
+            vi: Đường này hẹp hơn đường chính.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: The library is ___ than the playground. (quiet)
+            answer: quieter
+  - title: Danh từ đếm được, không đếm được và must
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Danh từ đếm được, không đếm được và must
+        items:
+          - formula: a/an + danh từ đếm được số ít · some + danh từ không đếm được
+            hint: Dùng đơn vị để đếm các chất hoặc vật liệu, chẳng hạn a bottle of water.
+            en: Bring some water and two apples.
+            vi: Hãy mang theo một ít nước và hai quả táo.
+          - formula: must/mustn’t + V
+            hint: Must diễn đạt sự bắt buộc. Mustn’t diễn đạt điều bị cấm.
+            en: Visitors mustn’t feed the animals.
+            vi: Khách tham quan không được cho động vật ăn.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: I need some ___. (water / waters)
+            answer: water
+          - q: You ___ pick the flowers here. (không được)
+            answer:
+              - mustn’t
+              - mustn't
+              - must not
+  - title: Lời khuyên và lượng từ some/any
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Lời khuyên và lượng từ some/any
+        items:
+          - formula: should/shouldn’t + V · some/any + danh từ
+            hint: Some thường dùng trong câu khẳng định. Any thường dùng trong câu hỏi và phủ định.
+            en: We should buy some fruit. Do we have any oranges?
+            vi: Ta nên mua một ít trái cây. Nhà mình có cam không?
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: You ___ stay up late before the exam. (không nên)
+            answer:
+              - shouldn’t
+              - shouldn't
+              - should not
+  - title: Câu hỏi Wh- và từ nối
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu hỏi Wh- và từ nối
+        items:
+          - formula: Wh- + trợ động từ + S + V? · and/but/so
+            hint: And thêm ý, but nêu sự đối lập, so dẫn tới kết quả.
+            en: Where is the show? It starts soon, so let’s go.
+            vi: Chương trình ở đâu? Sắp bắt đầu rồi, đi thôi.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: I like cartoons, ___ my sister prefers quiz shows. (nhưng)
+            answer: but
+  - title: Quá khứ đơn và câu mệnh lệnh
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Quá khứ đơn và câu mệnh lệnh
+        items:
+          - formula: S + V-ed/V2 · Did + S + V? · (Don’t) + V!
+            hint: Sau did dùng nguyên mẫu. Câu mệnh lệnh bắt đầu bằng động từ hoặc Don’t.
+            en: We won the match yesterday. Don’t forget your shoes!
+            vi: Hôm qua chúng tớ thắng trận. Đừng quên giày nhé!
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: Did you ___ the match yesterday? (win)
+            answer: win
+  - title: Tính từ và đại từ sở hữu
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Tính từ và đại từ sở hữu
+        items:
+          - formula: my/your/her + danh từ · mine/yours/hers đứng độc lập
+            hint: Đại từ sở hữu thay cho cả cụm gồm tính từ sở hữu và danh từ.
+            en: This is her ticket. That one is yours.
+            vi: Đây là vé của cô ấy. Cái kia là của cậu.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: This is my bag. The bag is ___.
+            answer: mine
+  - title: Will và might
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Will và might
+        items:
+          - formula: will + V · might + V
+            hint: Might diễn đạt khả năng chưa chắc xảy ra.
+            en: Robots will do many chores. They might cook for us.
+            vi: Robot sẽ làm nhiều việc nhà. Chúng có thể nấu ăn cho ta.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: It ___ rain later. (có thể, dùng might)
+            answer: might
+  - title: Mạo từ và điều kiện loại 1
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Mạo từ và điều kiện loại 1
+        items:
+          - formula: a/an + danh từ số ít chưa xác định · the + đối tượng xác định
+            hint: Chọn a/an theo âm đầu khi đọc từ tiếp theo.
+            en: We need [[a bag]]. {{The bag}} must be reusable.
+            vi: Ta cần một cái túi. Cái túi ấy phải dùng lại được.
+          - formula: If + S + V(s/es), S + will + V.
+            hint: Dùng cho tình huống có thể xảy ra và kết quả tương lai của nó.
+            en: '[[If we reuse these jars]], {{we’ll make less waste}}.'
+            vi: Nếu dùng lại các lọ này, ta sẽ tạo ít rác hơn.
+        teacher: >-
+          Đưa một tình huống tiết kiệm giấy. Dừng ở mệnh đề If và để học sinh tự nêu kết quả rồi mới chiếu
+          ví dụ.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: She found ___ old bottle.
+            answer: an
+          - q: If you use both sides, you ___ paper. (save)
+            answer:
+              - will save
+              - '''ll save'
+  - title: So sánh nhất
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: So sánh nhất
+        items:
+          - formula: the + adj-est · the most + adj dài
+            hint: Dùng để nói một đối tượng đứng đầu trong nhóm theo một đặc điểm.
+            en: This is the longest bridge in the city.
+            vi: Đây là cây cầu dài nhất thành phố.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: It’s the ___ building in our town. (tall)
+            answer: tallest

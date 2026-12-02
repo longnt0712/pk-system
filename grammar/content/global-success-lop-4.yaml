@@ -1,0 +1,340 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-4
+title: Global Success · Lớp 4
+grade: 4
+subtitle: Hỏi và đáp về trường học, lịch sinh hoạt, thời tiết và hoạt động
+group: Global Success
+level: Tiếng Anh lớp 4
+status: can-duyet
+summary: >-
+  Luyện các mẫu câu giao tiếp theo 20 Unit, từ giờ giấc và môn học đến hỏi đường và miêu tả hoạt động đang
+  diễn ra.
+sources:
+  - title: Tài liệu tập huấn Tiếng Anh 4 · NXB Giáo dục Việt Nam
+    url: https://taphuan.nxbgd.vn/tap-huan/doc-sach/tai-lieu-tap-huan-tieng-anh-4-global-success.4528445142
+  - title: Tiếng Anh 4 · HEID
+    url: https://heid.vn/product/sach-giao-khoa-tieng-anh-lop-4-tap-1-global-success/
+parts:
+  - title: Giới thiệu nơi mình đến
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Giới thiệu nơi mình đến
+        items:
+          - formula: Where are you from? → I’m from + nơi chốn.
+            hint: Dùng from trước tên nước hoặc thành phố.
+            en: I’m from Viet Nam.
+            vi: Tớ đến từ Việt Nam.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: I’m ___ Japan.
+            answer: from
+  - title: Hỏi và nói giờ
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hỏi và nói giờ
+        items:
+          - formula: What time do you + V? → I + V + at + giờ.
+            hint: Dùng at trước giờ cụ thể.
+            en: I get up at six fifteen.
+            vi: Tớ thức dậy lúc sáu giờ mười lăm.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: I go to bed ___ nine o’clock.
+            answer: at
+  - title: Các ngày trong tuần
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Các ngày trong tuần
+        items:
+          - formula: What do you do on + ngày?
+            hint: Dùng on trước tên ngày trong tuần.
+            en: I play chess on Fridays.
+            vi: Tớ chơi cờ vào các ngày thứ Sáu.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: We play football ___ Mondays.
+            answer: 'on'
+  - title: Sinh nhật và điều mình muốn
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Sinh nhật và điều mình muốn
+        items:
+          - formula: When’s your birthday? → It’s in + tháng.
+            hint: Dùng in trước tháng. Dùng want + đồ vật hoặc want to + động từ.
+            en: My birthday is in March. I want to eat noodles.
+            vi: Sinh nhật tớ vào tháng Ba. Tớ muốn ăn mì.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: I want ___ eat some cake.
+            answer: to
+  - title: Nói về khả năng
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Nói về khả năng
+        items:
+          - formula: Can + S + V? → Yes, S can. / No, S can’t.
+            hint: Động từ sau can/can’t để nguyên mẫu.
+            en: Can your brother swim? Yes, he can.
+            vi: Anh trai cậu biết bơi không? Có.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: My sister can ___ a bike. (ride)
+            answer: ride
+  - title: Trường học và số lượng
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Trường học và số lượng
+        items:
+          - formula: How many + danh từ số nhiều + are there?
+            hint: Dùng Where’s your school? để hỏi trường ở đâu.
+            en: How many classrooms are there in your school?
+            vi: Trường cậu có bao nhiêu phòng học?
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: How many ___ are there? (library)
+            answer: libraries
+  - title: Môn học và thời khóa biểu
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Môn học và thời khóa biểu
+        items:
+          - formula: When do you have + môn học?
+            hint: Để hỏi học những môn nào, dùng What subjects do you have?
+            en: We have science on Tuesday.
+            vi: Chúng tớ học Khoa học vào thứ Ba.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: When ___ you have English?
+            answer: do
+  - title: Môn học yêu thích
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Môn học yêu thích
+        items:
+          - formula: Why do you like + môn học? → Because + mệnh đề.
+            hint: Sau because, nêu lý do bằng một câu có chủ ngữ và động từ.
+            en: I like art because I like drawing.
+            vi: Tớ thích Mĩ thuật vì tớ thích vẽ.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: I like maths ___ it’s fun.
+            answer: because
+  - title: Ngày hội thể thao
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Ngày hội thể thao
+        items:
+          - formula: When’s your sports day? → It’s in + tháng.
+            hint: Khi nói ngày cụ thể, dùng on thay cho in.
+            en: Our sports day is in October.
+            vi: Ngày hội thể thao của chúng tớ vào tháng Mười.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: Sports day is ___ November.
+            answer: in
+  - title: Kỳ nghỉ hè đã qua
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Kỳ nghỉ hè đã qua
+        items:
+          - formula: Where were you last summer? → I was in + nơi chốn.
+            hint: Trong câu kể dùng was với I/he/she, were với you/we/they.
+            en: We were in Nha Trang last summer.
+            vi: Hè trước chúng tớ ở Nha Trang.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: I ___ in Da Nang last summer.
+            answer: was
+  - title: Nhà và khu mình sống
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Nhà và khu mình sống
+        items:
+          - formula: Where do you live? → I live in + nơi chốn.
+            hint: Dùng What’s … like? để hỏi nơi đó như thế nào.
+            en: I live in a village. It’s quiet.
+            vi: Tớ sống ở một ngôi làng. Nơi đó yên tĩnh.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: Where ___ you live?
+            answer: do
+  - title: Nghề nghiệp và nơi làm việc
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: Nghề nghiệp và nơi làm việc
+        items:
+          - formula: Where does + he/she + work?
+            hint: Sau does dùng work. Trong câu kể với he/she, dùng works.
+            en: My aunt works in a hospital.
+            vi: Dì tớ làm việc ở bệnh viện.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: Where does your father ___? (work)
+            answer: work
+  - title: Miêu tả ngoại hình
+    label: Unit 13
+    color: cam
+    blocks:
+      - type: structures
+        title: Miêu tả ngoại hình
+        items:
+          - formula: What does + S + look like?
+            hint: Dùng be + tính từ, hoặc has + đặc điểm ngoại hình.
+            en: He is tall and has short hair.
+            vi: Bạn ấy cao và có tóc ngắn.
+      - type: quiz
+        title: Luyện tập Unit 13
+        items:
+          - q: My sister ___ long hair. (have)
+            answer: has
+  - title: Thói quen trong ngày
+    label: Unit 14
+    color: xanh
+    blocks:
+      - type: structures
+        title: Thói quen trong ngày
+        items:
+          - formula: What time does + he/she + V?
+            hint: Câu hỏi dùng does + V. Câu kể thêm -s/-es theo quy tắc.
+            en: She [[gets up]] at seven.
+            vi: Bạn ấy thức dậy lúc bảy giờ.
+        teacher: >-
+          Viết hai câu hỏi với do và does lên bảng. Sau khi hiện ví dụ, yêu cầu học sinh đổi chủ ngữ từ she
+          sang they.
+      - type: quiz
+        title: Luyện tập Unit 14
+        items:
+          - q: What time does he ___ home? (go)
+            answer: go
+  - title: Cuối tuần của gia đình
+    label: Unit 15
+    color: cam
+    blocks:
+      - type: structures
+        title: Cuối tuần của gia đình
+        items:
+          - formula: What does + he/she + do at weekends?
+            hint: Nếu hỏi nhiều người, dùng What do they do …?
+            en: My dad cooks lunch at weekends.
+            vi: Bố tớ nấu bữa trưa vào cuối tuần.
+      - type: quiz
+        title: Luyện tập Unit 15
+        items:
+          - q: My mum ___ books at weekends. (read)
+            answer: reads
+  - title: Thời tiết và gợi ý hoạt động
+    label: Unit 16
+    color: xanh
+    blocks:
+      - type: structures
+        title: Thời tiết và gợi ý hoạt động
+        items:
+          - formula: What’s the weather like today? / Let’s + V.
+            hint: Dùng be + tính từ để tả thời tiết. Let’s thường dùng để rủ cùng làm gì.
+            en: It’s sunny. Let’s play outside.
+            vi: Trời nắng. Ra ngoài chơi đi.
+      - type: quiz
+        title: Luyện tập Unit 16
+        items:
+          - q: Let’s ___ to the park. (go)
+            answer: go
+  - title: Hỏi và chỉ đường
+    label: Unit 17
+    color: cam
+    blocks:
+      - type: structures
+        title: Hỏi và chỉ đường
+        items:
+          - formula: How can I get to + nơi chốn? → Go … / Turn …
+            hint: Dùng động từ nguyên mẫu ở đầu câu chỉ đường.
+            en: Go straight and turn right.
+            vi: Đi thẳng rồi rẽ phải.
+      - type: quiz
+        title: Luyện tập Unit 17
+        items:
+          - q: ___ left at the school. (turn)
+            answer: Turn
+  - title: Mua sắm và hỏi giá
+    label: Unit 18
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mua sắm và hỏi giá
+        items:
+          - formula: How much is + số ít? / How much are + số nhiều?
+            hint: Nhìn danh từ để chọn is hoặc are.
+            en: How much are those shoes?
+            vi: Đôi giày kia giá bao nhiêu?
+      - type: quiz
+        title: Luyện tập Unit 18
+        items:
+          - q: How much ___ this T-shirt?
+            answer: is
+  - title: Động vật muốn xem
+    label: Unit 19
+    color: cam
+    blocks:
+      - type: structures
+        title: Động vật muốn xem
+        items:
+          - formula: I want to see + con vật + because + lý do.
+            hint: Sau want dùng to + V, sau can dùng V nguyên mẫu.
+            en: I want to see monkeys because they can climb.
+            vi: Tớ muốn xem khỉ vì chúng biết leo trèo.
+      - type: quiz
+        title: Luyện tập Unit 19
+        items:
+          - q: The elephants can ___ in the water. (play)
+            answer: play
+  - title: Hoạt động tại trại hè
+    label: Unit 20
+    color: xanh
+    blocks:
+      - type: structures
+        title: Hoạt động tại trại hè
+        items:
+          - formula: What are they doing? → They’re + V-ing.
+            hint: Chọn am/is/are theo chủ ngữ để nói hoạt động đang diễn ra.
+            en: They’re taking photos by the tent.
+            vi: Các bạn ấy đang chụp ảnh cạnh lều.
+      - type: quiz
+        title: Luyện tập Unit 20
+        items:
+          - q: She is ___ a picture now. (draw)
+            answer: drawing

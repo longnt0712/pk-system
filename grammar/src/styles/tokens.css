@@ -31,11 +31,35 @@
   --tone: var(--or);
   --tone-d: var(--or-d);
   --tone-l: var(--or-l);
+  --toolbar: rgba(252, 251, 248, .94);
+  --toc-background: rgba(245, 243, 238, .96);
+  --hover: rgba(15, 18, 38, .05);
+  --note-mark: rgba(255, 255, 255, .7);
+  --correct: #216443;
 }
 
 .tone-or { --tone: var(--or); --tone-d: var(--or-d); --tone-l: var(--or-l); }
 .tone-bl { --tone: var(--bl); --tone-d: var(--bl-d); --tone-l: var(--bl-l); }
 .tone-ink { --tone: var(--or); --tone-d: var(--ink); --tone-l: #ECE9E1; }
+
+:root[data-theme="dark"]:not(.is-presenting) {
+  color-scheme: dark;
+  --paper: #151827;
+  --card: #202437;
+  --line: #44495e;
+  --ink: #f5f3ee;
+  --sub: #bfc4d5;
+  --or-d: #ff9c7e;
+  --or-l: #492b2b;
+  --bl-d: #a9c1ff;
+  --bl-l: #29395f;
+  --toolbar: rgba(32, 36, 55, .96);
+  --toc-background: rgba(21, 24, 39, .97);
+  --hover: rgba(245, 243, 238, .1);
+  --note-mark: var(--dark);
+  --correct: #8ce4b3;
+}
+:root[data-theme="dark"]:not(.is-presenting) .tone-ink { --tone-l: #34374b; }
 
 @media (min-width: 720px) {
   :root { --gutter: 28px; }

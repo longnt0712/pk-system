@@ -1,0 +1,246 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-9
+title: Global Success · Lớp 9
+grade: 9
+subtitle: Cụm động từ, hiện tại hoàn thành, mệnh đề quan hệ và mệnh đề trạng ngữ
+group: Global Success
+level: Tiếng Anh lớp 9
+status: can-duyet
+summary: Ôn đủ 12 Unit. Phần hiện tại hoàn thành có bài phân biệt since/for, trải nghiệm và quá khứ đơn.
+sources:
+  - title: Tiếng Anh 9 · Book Map của sách học sinh
+    url: https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/931/UserFiles/Tieng-Anh-9-Sach-Hoc-Sinh-Global-Success---Ket-Noi-Tri-Thuc-Voi-Cuoc-Song-4f0528d5-8278-49b7-8e21-a82a18d3ccf5.pdf#page=6
+  - title: Tiếng Anh 9 · NXB Giáo dục Việt Nam
+    url: https://taphuan.nxbgd.vn/tap-huan/chi-tiet-sach/tieng-anh-9-global-success-940174594.940174594
+parts:
+  - title: Từ hỏi + to V và cụm động từ
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Từ hỏi + to V và cụm động từ
+        items:
+          - formula: what/where/how/when/who + to V
+            hint: Dùng dạng rút gọn khi người thực hiện hành động đã rõ từ ngữ cảnh.
+            en: Can you show me how to register for the pottery class?
+            vi: Bạn chỉ mình cách đăng ký lớp làm gốm được không?
+          - formula: look around · find out · pass down
+            hint: Tra nghĩa của toàn cụm. Pass down có thể chỉ việc truyền lại kỹ năng hoặc truyền thống.
+            en: Families pass down these skills from one generation to the next.
+            vi: Các gia đình truyền lại những kỹ năng này từ thế hệ này sang thế hệ khác.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: I don’t know where ___ a bus ticket. (buy)
+            answer: to buy
+          - q: We went to the workshop to find ___ how the bowls are made.
+            answer: out
+  - title: So sánh kép và cụm động từ
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: So sánh kép và cụm động từ
+        items:
+          - formula: The + comparative + mệnh đề, the + comparative + mệnh đề.
+            hint: Hai sự thay đổi đi cùng nhau. Dùng cả hai từ the trước hai dạng so sánh.
+            en: The closer you live to school, the less time you spend on the bus.
+            vi: Càng ở gần trường, bạn càng mất ít thời gian trên xe buýt.
+          - formula: get around · carry out · come down with
+            hint: Get around là di chuyển, carry out là thực hiện, come down with là mắc một bệnh.
+            en: It’s easy to get around the city by metro.
+            vi: Đi lại trong thành phố bằng tàu điện rất dễ.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: The ___ the bus is, the harder it is to find a seat. (crowded)
+            answer: more crowded
+          - q: We carried ___ a survey about traffic. (thực hiện)
+            answer: out
+  - title: Điều kiện loại 1 với động từ khuyết thiếu
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Điều kiện loại 1 với động từ khuyết thiếu
+        items:
+          - formula: If + hiện tại đơn, S + can/may/should/must/will + V.
+            hint: >-
+              Chọn động từ khuyết thiếu theo ý: khả năng, khả năng xảy ra, lời khuyên, sự bắt buộc hoặc dự
+              đoán.
+            en: If you have trouble sleeping, you should talk to an adult.
+            vi: Nếu khó ngủ, bạn nên nói chuyện với người lớn.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: If you finish early, you ___ leave. (được phép, dùng can)
+            answer: can
+  - title: Quá khứ tiếp diễn và điều ước hiện tại
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Quá khứ tiếp diễn và điều ước hiện tại
+        items:
+          - formula: S + was/were + V-ing · S + wish(es) + S + quá khứ đơn.
+            hint: >-
+              Quá khứ tiếp diễn tả việc đang diễn ra tại một mốc quá khứ. Sau wish, dạng quá khứ có thể diễn
+              đạt điều ước trái với hiện tại.
+            en: Grandma was making tea when I arrived. I wish I knew her recipe.
+            vi: Bà đang pha trà khi tớ tới. Ước gì tớ biết công thức của bà.
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: I wish I ___ more about my family’s history. (know)
+            answer: knew
+  - title: Hiện tại hoàn thành
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Hiện tại hoàn thành
+        items:
+          - formula: S + have/has + V3/ed.
+            hint: Dùng để nói trải nghiệm, việc vừa xảy ra hoặc việc có liên hệ với hiện tại.
+            en: We [[have visited]] the old lighthouse twice.
+            vi: Chúng tôi đã thăm ngọn hải đăng cũ hai lần.
+          - formula: since + mốc bắt đầu · for + khoảng thời gian
+            hint: Cả hai có thể đi với hiện tại hoàn thành để nói trạng thái vẫn tiếp diễn.
+            en: We’ve lived here [[since 2021]]. We’ve known our neighbours {{for years}}.
+            vi: Chúng tôi sống ở đây từ năm 2021. Chúng tôi quen hàng xóm đã nhiều năm.
+          - formula: Have/Has + S + ever + V3? · S + haven’t/hasn’t + V3 + yet.
+            hint: Ever thường hỏi trải nghiệm. Yet thường ở cuối câu hỏi hoặc phủ định.
+            en: Have you [[ever]] used a telescope? I haven’t tried it {{yet}}.
+            vi: Bạn từng dùng kính thiên văn chưa? Tớ vẫn chưa thử.
+          - formula: Quá khứ đơn với mốc quá khứ đã kết thúc · hiện tại hoàn thành cho trải nghiệm đến nay
+            hint: >-
+              Yesterday, last year và in 2022 thường đi cùng quá khứ đơn khi xác định thời điểm một sự việc
+              đã qua.
+            en: I [[went kayaking last year]]. {{I’ve been kayaking twice so far}}.
+            vi: Năm ngoái tớ đã chèo kayak. Tính đến giờ tớ đã chèo hai lần.
+        teacher: >-
+          Đặt hai câu hỏi tiếp nối: Have you ever been kayaking? và When did you go? Dùng câu trả lời để
+          phân biệt trải nghiệm và thời điểm quá khứ.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: My sister has never ___ a horse. (ride)
+            answer: ridden
+          - q: He has worked here ___ three months.
+            answer: for
+          - q: The class hasn’t started ___. (chưa)
+            answer: yet
+          - q: I ___ my first email to her yesterday. (send)
+            answer: sent
+  - title: Động từ theo sau bởi to V hoặc V-ing
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Động từ theo sau bởi to V hoặc V-ing
+        items:
+          - formula: plan/hope/decide + to V · avoid/finish/enjoy + V-ing
+            hint: Học theo cụm. Thử viết một câu riêng cho mỗi động từ.
+            en: We plan to cycle to school and avoid taking the bus.
+            vi: Chúng tớ dự định đạp xe tới trường và tránh đi xe buýt.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: She decided ___ a second language. (learn)
+            answer: to learn
+  - title: Câu hỏi Yes/No gián tiếp
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu hỏi Yes/No gián tiếp
+        items:
+          - formula: asked + người + if/whether + S + V
+            hint: Đổi sang trật tự câu kể. Bỏ trợ động từ do/does/did chỉ dùng để hỏi và lùi thì khi phù hợp.
+            en: He asked whether we had enough time to reach the cave.
+            vi: Anh ấy hỏi chúng tôi có đủ thời gian để đến hang không.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: “Do you have a map?” → She asked if I ___ a map. (have)
+            answer: had
+  - title: Đại từ quan hệ
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Đại từ quan hệ
+        items:
+          - formula: who chỉ người · which chỉ vật · that chỉ người hoặc vật trong mệnh đề xác định
+            hint: Đại từ quan hệ có thể đóng vai trò chủ ngữ hoặc tân ngữ trong mệnh đề.
+            en: We met a guide who grew up on the island.
+            vi: Chúng tôi gặp một hướng dẫn viên lớn lên trên đảo.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: 'Dùng who hoặc which: This is the bike ___ we hired.'
+            answer: which
+  - title: Mệnh đề quan hệ xác định
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Mệnh đề quan hệ xác định
+        items:
+          - formula: danh từ + who/which/that + mệnh đề
+            hint: Mệnh đề giúp nhận ra đối tượng. Có thể lược bỏ đại từ quan hệ khi nó làm tân ngữ.
+            en: The book we borrowed has short stories from six countries.
+            vi: Cuốn sách chúng tôi mượn có truyện ngắn từ sáu nước.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: 'Dùng who: Students ___ practise regularly often gain confidence.'
+            answer: who
+  - title: Mệnh đề quan hệ không xác định
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mệnh đề quan hệ không xác định
+        items:
+          - formula: danh từ đã xác định, who/which/whose + mệnh đề, …
+            hint: Dùng dấu phẩy để tách thông tin bổ sung và dùng who/which/whose thay cho that.
+            en: Phong Nha, which lies in central Viet Nam, attracts many visitors.
+            vi: Phong Nha, nằm ở miền Trung Việt Nam, thu hút nhiều du khách.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: Her brother, ___ lives nearby, works at the park.
+            answer: who
+  - title: Suggest, advise và recommend
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Suggest, advise và recommend
+        items:
+          - formula: suggest/recommend + V-ing · suggest/advise/recommend + that + S + (should) + V
+            hint: Advise còn có mẫu advise + người + to V. Với that, dạng nguyên mẫu là một cách dùng chuẩn.
+            en: I suggest comparing the two routes before we leave.
+            vi: Tớ đề nghị so sánh hai tuyến đường trước khi đi.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: They recommended ___ the device off at night. (turn)
+            answer: turning
+  - title: Mệnh đề nhượng bộ, nguyên nhân và kết quả
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: Mệnh đề nhượng bộ, nguyên nhân và kết quả
+        items:
+          - formula: although/even though + mệnh đề · because + mệnh đề · so/such … that
+            hint: So thường đi với tính từ hoặc trạng từ. Such thường đi với cụm danh từ.
+            en: The shelter was so small that we couldn’t all fit inside.
+            vi: Chỗ trú nhỏ đến mức chúng tôi không thể vào hết.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: It was ___ a useful course that I told all my friends about it.
+            answer: such

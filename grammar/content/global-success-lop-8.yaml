@@ -1,0 +1,218 @@
+# Phần giải thích, ví dụ và bài tập được soạn mới. Nguồn đối chiếu nằm ở mục sources.
+id: global-success-lop-8
+title: Global Success · Lớp 8
+grade: 8
+subtitle: Động từ theo sau, câu ghép, mệnh đề thời gian và lời nói gián tiếp
+group: Global Success
+level: Tiếng Anh lớp 8
+status: can-duyet
+summary: Ôn 12 Unit, từ đối chiếu dạng động từ đến chuyển câu kể và câu hỏi sang lời nói gián tiếp.
+sources:
+  - title: Tài liệu tập huấn Tiếng Anh 8 · NXB Giáo dục Việt Nam
+    url: https://medialib.qlgd.edu.vn/Uploads/THU_VIEN/shn/2/37/UserFiles/Tai-lieu-tap-huan-Tieng-Anh-8---Global-Success-f9bddfd6-71c4-40d2-92a8-f3fa937715bd.pdf#page=3
+  - title: Tiếng Anh 8 Global Success · Học Liệu
+    url: https://cuppy.hoclieu.vn/book/g8-english-global-success
+parts:
+  - title: Động từ theo sau bởi V-ing hoặc to V
+    label: Unit 01
+    color: cam
+    blocks:
+      - type: structures
+        title: Động từ theo sau bởi V-ing hoặc to V
+        items:
+          - formula: enjoy/dislike + V-ing · want/decide + to V
+            hint: Học cả cụm. Like/love có thể đi với hai dạng trong nhiều ngữ cảnh.
+            en: I enjoy drawing, but I want to learn to paint.
+            vi: Tớ thích vẽ, nhưng muốn học vẽ bằng màu.
+      - type: quiz
+        title: Luyện tập Unit 01
+        items:
+          - q: My sister enjoys ___ podcasts. (listen to)
+            answer: listening to
+  - title: So sánh hơn của trạng từ
+    label: Unit 02
+    color: xanh
+    blocks:
+      - type: structures
+        title: So sánh hơn của trạng từ
+        items:
+          - formula: faster/harder · more carefully · better/worse
+            hint: Dùng trạng từ để so sánh cách thực hiện hành động.
+            en: She rides more carefully than her brother.
+            vi: Cô ấy đi xe cẩn thận hơn em trai.
+      - type: quiz
+        title: Luyện tập Unit 02
+        items:
+          - q: Minh finished ___ than me. (quickly)
+            answer: more quickly
+  - title: Câu đơn và câu ghép
+    label: Unit 03
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu đơn và câu ghép
+        items:
+          - formula: mệnh đề độc lập + and/but/or/so + mệnh đề độc lập
+            hint: >-
+              Một chủ ngữ có hai động từ chưa nhất thiết tạo thành câu ghép. Kiểm tra mỗi vế có đứng độc lập
+              được không.
+            en: I wanted to join the club, but it was full.
+            vi: Tớ muốn vào câu lạc bộ, nhưng đã hết chỗ.
+      - type: quiz
+        title: Luyện tập Unit 03
+        items:
+          - q: It was raining, ___ we stayed indoors. (vì vậy)
+            answer: so
+  - title: Câu hỏi và danh từ đếm được, không đếm được
+    label: Unit 04
+    color: xanh
+    blocks:
+      - type: structures
+        title: Câu hỏi và danh từ đếm được, không đếm được
+        items:
+          - formula: Do/Does/Did + S + V? · Wh- + trợ động từ + S …?
+            hint: Câu hỏi chủ ngữ như Who sent it? thường không thêm did.
+            en: Who made the cake? How much rice did they cook?
+            vi: Ai làm bánh? Họ nấu bao nhiêu cơm?
+      - type: quiz
+        title: Luyện tập Unit 04
+        items:
+          - q: How ___ bowls do we need?
+            answer: many
+  - title: Không dùng mạo từ
+    label: Unit 05
+    color: cam
+    blocks:
+      - type: structures
+        title: Không dùng mạo từ
+        items:
+          - formula: Ø + danh từ số nhiều hoặc không đếm được khi nói chung
+            hint: >-
+              Dùng the khi danh từ chỉ một đối tượng đã xác định. Các cụm by bus và at home thường không có
+              mạo từ.
+            en: Rice is important in many celebrations.
+            vi: Gạo quan trọng trong nhiều dịp lễ.
+      - type: quiz
+        title: Luyện tập Unit 05
+        items:
+          - q: 'Chọn Rice hay The rice để nói chung: ___ is grown in many countries.'
+            answer: Rice
+  - title: Tương lai đơn và điều kiện loại 1
+    label: Unit 06
+    color: xanh
+    blocks:
+      - type: structures
+        title: Tương lai đơn và điều kiện loại 1
+        items:
+          - formula: If + hiện tại đơn, S + will + V.
+            hint: Chọn hiện tại đơn trong mệnh đề if dù điều kiện nói về tương lai.
+            en: If the river rises, the team will move the equipment.
+            vi: Nếu nước sông dâng, nhóm sẽ di chuyển thiết bị.
+      - type: quiz
+        title: Luyện tập Unit 06
+        items:
+          - q: If it ___ tomorrow, we will stay home. (rain)
+            answer: rains
+  - title: Mệnh đề trạng ngữ chỉ thời gian
+    label: Unit 07
+    color: cam
+    blocks:
+      - type: structures
+        title: Mệnh đề trạng ngữ chỉ thời gian
+        items:
+          - formula: when/before/after/as soon as/until + S + V
+            hint: Dùng hiện tại đơn trong mệnh đề thời gian khi nói về tương lai.
+            en: I’ll call you as soon as I arrive.
+            vi: Tớ sẽ gọi cho cậu ngay khi tới nơi.
+      - type: quiz
+        title: Luyện tập Unit 07
+        items:
+          - q: I will let you know when the meeting ___. (end)
+            answer: ends
+  - title: Tần suất và hiện tại đơn chỉ lịch cố định
+    label: Unit 08
+    color: xanh
+    blocks:
+      - type: structures
+        title: Tần suất và hiện tại đơn chỉ lịch cố định
+        items:
+          - formula: 'S + usually/often + V · lịch cố định: S + V(s/es).'
+            hint: Dùng hiện tại đơn cho lịch mở cửa, giờ tàu và sự kiện đã xếp lịch.
+            en: I rarely shop online. The shop opens at nine tomorrow.
+            vi: Tớ hiếm khi mua hàng trên mạng. Mai cửa hàng mở lúc chín giờ.
+      - type: quiz
+        title: Luyện tập Unit 08
+        items:
+          - q: The market ___ at eight this Sunday. (open)
+            answer: opens
+  - title: Quá khứ tiếp diễn
+    label: Unit 09
+    color: cam
+    blocks:
+      - type: structures
+        title: Quá khứ tiếp diễn
+        items:
+          - formula: S + was/were + V-ing.
+            hint: Dùng cho việc đang diễn ra vào một lúc xác định trong quá khứ, hoặc làm nền cho sự việc khác.
+            en: We [[were having dinner]] when the lights {{went out}}.
+            vi: Chúng tôi đang ăn tối thì đèn tắt.
+        teacher: >-
+          Vẽ đường thời gian, cho học sinh đặt went out tại một điểm và were having dinner thành khoảng đang
+          diễn ra.
+      - type: quiz
+        title: Luyện tập Unit 09
+        items:
+          - q: At eight last night, I ___ for the test. (study)
+            answer: was studying
+  - title: Giới từ thời gian, nơi chốn và đại từ sở hữu
+    label: Unit 10
+    color: xanh
+    blocks:
+      - type: structures
+        title: Giới từ thời gian, nơi chốn và đại từ sở hữu
+        items:
+          - formula: at/in/on · mine/yours/his/hers/ours/theirs
+            hint: Xem danh từ nằm sau giới từ. Đại từ sở hữu có thể thay cả cụm danh từ.
+            en: Your headset is on the desk. Mine is in my bag.
+            vi: Tai nghe của cậu trên bàn. Cái của tớ trong cặp.
+      - type: quiz
+        title: Luyện tập Unit 10
+        items:
+          - q: The call starts ___ 8:30.
+            answer: at
+  - title: Câu kể gián tiếp
+    label: Unit 11
+    color: cam
+    blocks:
+      - type: structures
+        title: Câu kể gián tiếp
+        items:
+          - formula: S + said (that) … / S + told + người + (that) …
+            hint: >-
+              Điều chỉnh đại từ và mốc thời gian theo ngữ cảnh. Khi động từ tường thuật ở quá khứ thường lùi
+              thì.
+            en: Mai said that she was testing a new app.
+            vi: Mai nói rằng bạn ấy đang thử một ứng dụng mới.
+      - type: quiz
+        title: Luyện tập Unit 11
+        items:
+          - q: “I am busy.” → Nam said that he ___ busy.
+            answer: was
+  - title: Câu hỏi gián tiếp
+    label: Unit 12
+    color: xanh
+    blocks:
+      - type: structures
+        title: Câu hỏi gián tiếp
+        items:
+          - formula: asked + if/whether hoặc từ hỏi + S + V
+            hint: Đưa chủ ngữ lên trước động từ trong mệnh đề gián tiếp.
+            en: She asked where the lab was.
+            vi: Cô ấy hỏi phòng thí nghiệm ở đâu.
+      - type: quiz
+        title: Luyện tập Unit 12
+        items:
+          - q: “Do you live here?” → He asked me ___ I lived there.
+            answer:
+              - if
+              - whether
