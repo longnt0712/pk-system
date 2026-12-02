@@ -9,6 +9,9 @@ import org.springframework.stereotype.Repository;
 public class CampaignFieldRepository {
     @PersistenceContext private EntityManager entityManager;
     private static final String MANAGERS = "'ROLE_ADMIN','ROLE_EDUCATION_MANAGEMENT','ROLE_STUDENT_MANAGEMENT'";
+    private static final String IDENTITY = "u.id as participant_id, p.patron as saint_name, p.last_name as last_name,"
+            + " p.first_name as first_name, p.display_name as display_name";
+    private static final String PARTICIPANTS = " from tbl_user u left join tbl_person p on p.user_id=u.id";
     private static String role(String names) {
         return "exists (select 1 from tbl_user_role ur join tbl_role r on r.id=ur.role_id where ur.user_id=u.id and r.role_name in (" + names + "))";
     }
@@ -25,41 +28,89 @@ public class CampaignFieldRepository {
     }
 
     public boolean containsParticipant(Long id) {
-        return !entityManager.createNativeQuery("select u.id from tbl_user u left join tbl_person p on p.user_id=u.id"
+        return !entityManager.createNativeQuery("select u.id" + PARTICIPANTS
                 + " where u.id=:id and " + scope(true)).setParameter("id", id).getResultList().isEmpty();
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Object[]> weeklyParticipants(Long campaignId, List<String> keys, String prayerKey, String start, String end,
+            Long classId, String search, Long afterId, int limit) {
+        return weeklyParticipantsQuery(campaignId, keys, prayerKey, start, end, classId, search, afterId, limit).getResultList();
+    }
+
+    public long countWeeklyParticipants(Long campaignId, List<String> keys, String prayerKey, String start, String end,
+            Long classId, String search) {
+        Query query = weeklyParticipantsQuery(campaignId, keys, prayerKey, start, end, classId, search, null, 0);
+        return ((Number) query.getSingleResult()).longValue();
+    }
+
+    private Query weeklyParticipantsQuery(Long campaignId, List<String> keys, String prayerKey, String start, String end,
+            Long classId, String search, Long afterId, int limit) {
+        String projection = limit == 0 ? "count(*)" : "top " + limit + " " + IDENTITY;
+        String practice = keys.isEmpty() ? "1=0" : "(e.completed=1 and e.item_key in (" + keyParams(keys) + "))";
+        // A cleared legacy prayer takes precedence over any later duplicate in the same week.
+        String prayer = prayerKey == null ? "" : " or (e.item_key=:prayer and ltrim(rtrim(e.prayer_text))<>''"
+                + " and e.entry_date=(select min(pw.entry_date) from tbl_campaign_flower_entry pw"
+                + " where pw.campaign_id=e.campaign_id and pw.student_id=e.student_id and pw.item_key=:prayer"
+                + " and pw.entry_date between :start and :end and pw.prayer_text is not null))";
+        String sql = "select " + projection + PARTICIPANTS + " where " + scope(true) + filters(classId, search)
+                + " and exists (select 1 from tbl_campaign_flower_entry e where e.student_id=u.id"
+                + " and e.campaign_id=:campaign and e.entry_date between :start and :end and (" + practice + prayer + "))";
+        if (afterId != null) { sql += " and u.id>:afterId"; }
+        if (limit > 0) { sql += " order by u.id asc"; }
+        Query query = entityManager.createNativeQuery(sql);
+        query.setParameter("campaign", campaignId).setParameter("start", start).setParameter("end", end);
+        bindKeys(query, keys);
+        if (prayerKey != null) { query.setParameter("prayer", prayerKey); }
+        bindFilters(query, classId, search);
+        if (afterId != null) { query.setParameter("afterId", afterId); }
+        return query;
+    }
+
+    private static String filters(Long classId, String search) {
+        String sql = classId == null ? "" : " and (p.class_id=:classId or exists (select 1 from tbl_user_enrolment_class uc where uc.user_id=u.id and uc.enrolment_class_id=:classId))";
+        if (!search.isEmpty()) {
+            sql += " and (coalesce(p.patron,'')+' '+coalesce(p.last_name,'')+' '+coalesce(p.first_name,'')+' '+coalesce(p.display_name,''))"
+                    + " collate Latin1_General_CI_AI like :search escape '\\'";
+        }
+        return sql;
+    }
+
+    private static void bindFilters(Query query, Long classId, String search) {
+        if (classId != null) { query.setParameter("classId", classId); }
+        if (!search.isEmpty()) { query.setParameter("search","%" + search.replace("\\","\\\\").replace("%","\\%").replace("_","\\_").replace("[","\\[") + "%"); }
     }
 
     @SuppressWarnings("unchecked")
     public List<Object[]> page(Long campaignId, List<String> keys, String start, String end, Long classId,
             String search, Long afterCount, Long afterId, int limit, boolean managers, boolean unassigned, boolean byId) {
-        StringBuilder keyParams = new StringBuilder();
-        for (int i=0; i<keys.size(); i++) { if (i>0) { keyParams.append(','); } keyParams.append(":key").append(i); }
-        String sql = "select top " + limit + " u.id as participant_id, p.patron as saint_name, p.last_name as last_name,"
-                + " p.first_name as first_name, p.display_name as display_name, coalesce(scores.earned,0) as earned"
-                + " from tbl_user u left join tbl_person p on p.user_id=u.id"
+        String sql = "select top " + limit + " " + IDENTITY + ", coalesce(scores.earned,0) as earned" + PARTICIPANTS
                 + " left join (select student_id,count(*) as earned from tbl_campaign_flower_entry"
                 + " where campaign_id=:campaign and entry_date between :start and :end and completed=1"
-                + " and item_key in (" + keyParams + ") group by student_id) scores on scores.student_id=u.id"
+                + " and item_key in (" + keyParams(keys) + ") group by student_id) scores on scores.student_id=u.id"
                 + " where " + scope(managers);
         if (unassigned) { sql += " and not " + membership("2"); }
-        if (classId != null) {
-            sql += " and (p.class_id=:classId or exists (select 1 from tbl_user_enrolment_class uc where uc.user_id=u.id and uc.enrolment_class_id=:classId))";
-        }
-        if (!search.isEmpty()) {
-            sql += " and (coalesce(p.patron,'')+' '+coalesce(p.last_name,'')+' '+coalesce(p.first_name,'')+' '+coalesce(p.display_name,''))"
-                    + " collate Latin1_General_CI_AI like :search escape '\\'";
-        }
+        sql += filters(classId, search);
         if (afterId != null) {
             sql += byId ? " and u.id>:afterId" : " and (coalesce(scores.earned,0)<:afterCount or (coalesce(scores.earned,0)=:afterCount and u.id>:afterId))";
         }
         sql += byId ? " order by u.id asc" : " order by coalesce(scores.earned,0) desc,u.id asc";
         Query query = entityManager.createNativeQuery(sql);
         query.setParameter("campaign",campaignId).setParameter("start",start).setParameter("end",end);
-        for (int i=0; i<keys.size(); i++) { query.setParameter("key"+i,keys.get(i)); }
-        if (classId != null) { query.setParameter("classId",classId); }
-        if (!search.isEmpty()) { query.setParameter("search","%" + search.replace("\\","\\\\").replace("%","\\%").replace("_","\\_").replace("[","\\[") + "%"); }
+        bindKeys(query, keys);
+        bindFilters(query, classId, search);
         if (afterId != null) { if (!byId) { query.setParameter("afterCount",afterCount); } query.setParameter("afterId",afterId); }
         return query.getResultList();
+    }
+
+    private static String keyParams(List<String> keys) {
+        StringJoiner params = new StringJoiner(",");
+        for (int i = 0; i < keys.size(); i++) { params.add(":key" + i); }
+        return params.toString();
+    }
+
+    private static void bindKeys(Query query, List<String> keys) {
+        for (int i = 0; i < keys.size(); i++) { query.setParameter("key" + i, keys.get(i)); }
     }
 
     @SuppressWarnings("unchecked")

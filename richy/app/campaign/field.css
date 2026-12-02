@@ -49,6 +49,19 @@
 .campaign-field-page.field-dialog-open { overflow:hidden; }.field-dialog { position:fixed; inset:0; z-index:3; background:#16281ecc; overflow:auto; overscroll-behavior:contain; padding:22px 12px; }
 .field-dialog-card { max-width:620px; padding:18px; margin:0 auto; background:#fffdfa; border-radius:20px; color:#294439; }.field-dialog-card header { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:15px; }.field-dialog-card h2 { font-size:20px; font-weight:700; margin:0 0 7px; line-height:1.4; }.field-dialog-card p { margin:0; font-size:13px; }.field-dialog-card .field-button { flex:none; }
 .field-dialog-actions { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+.field-gallery-action { display:flex; justify-content:flex-end; margin:0 0 12px; }
+.field-weekly-dialog { background:#f6f2fb; padding:0 14px 24px; }
+.field-weekly-shell { max-width:1050px; margin:auto; }
+.field-weekly-toolbar { position:sticky; top:0; z-index:2; background:#fffdfb; padding:14px 16px; border:1px solid #ded6eb; border-radius:0 0 14px 14px; margin-bottom:16px; }
+.field-weekly-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.field-weekly-heading h2 { font-size:clamp(18px,4vw,23px); margin:0; }
+.field-weekly-toolbar .campaign-advent-weeks { gap:6px; }
+.field-weekly-toolbar .campaign-advent-weeks .btn { padding:6px 10px; }
+.field-weekly-count { margin:10px 0 0; }
+.field-weekly-paper { margin:0 0 16px; background:#fff; box-shadow:0 5px 16px #5144731a; }
+.field-weekly-more { display:flex; justify-content:center; padding:10px 0; }
+.global-dark-mode .field-weekly-dialog { background:#262437; }
+.global-dark-mode .field-weekly-toolbar { color:#efe8f7; background:#302a43; border-color:#695b7c; }
 .field-sheet-dialog { max-width:760px; }
 .field-sheet h3 { font-size:17px; margin:18px 0 12px; }
 .field-sheet-weeks { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin:0 0 12px; }

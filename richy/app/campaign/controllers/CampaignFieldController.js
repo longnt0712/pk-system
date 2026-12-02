@@ -77,13 +77,13 @@
                 }).catch(function (error) {
                     if (exportCurrent(request) && !error.cancelled) {
                         vm.exportError = error.message || errorMessage(error); vm.exportStatus = '';
-                        if (error.status === 401 || error.status === 403) { deniedManaged = true; vm.closeExport(); vm.reload(); }
+                        if (error.status === 401 || error.status === 403) { loseManagedAccess(); }
                     }
                 }).finally(function () { zip = null; if (request === exportGeneration) { vm.exportBusy = false; $scope.$evalAsync(); } });
             };
             function errorMessage(error) { return error.data && error.data.message || 'Chưa tải được cánh đồng hoa. Vui lòng thử lại.'; }
             vm.loadMore = function () {
-                if (destroyed || !vm.campaign || vm.loading || !vm.hasMore || vm.exportDialog) { return; }
+                if (destroyed || !vm.campaign || vm.loading || !vm.hasMore || vm.exportDialog || vm.weeklySheets) { return; }
                 var request = generation, managed = vm.canSeeManagers();
                 vm.loading = true; vm.error = '';
                 return service.field(vm.campaign.id, {classId: vm.classId || undefined, q: vm.query.trim(), cursor: vm.cursor || '', size: 6}, managed)
@@ -97,7 +97,7 @@
                     }, function (error) {
                         if (destroyed || request !== generation) { return; }
                         if (managed && (error.status === 401 || error.status === 403)) {
-                            deniedManaged = true; vm.reload(); return;
+                            loseManagedAccess(); return;
                         }
                         vm.error = errorMessage(error);
                     }).finally(function () { if (!destroyed && request === generation) { vm.loading = false; } });
@@ -140,7 +140,7 @@
                 }, function (error) {
                     if (request !== vm.sheet || !vm.canSeeManagers()) { return; }
                     if (error.status === 401 || error.status === 403) {
-                        deniedManaged = true; vm.closeExport(); vm.reload(); return;
+                        loseManagedAccess(); return;
                     }
                     request.error = (error.data && error.data.message) || 'Chưa tải được phiếu Hoa Thiêng. Vui lòng thử lại.';
                 }).finally(function () { request.loading = false; });
@@ -150,13 +150,52 @@
                 vm.openGarden(garden);
                 return vm.loadSheet();
             };
+            vm.closeWeeklySheets = function () { vm.weeklySheets = null; };
+            function formatSheetDate(date) { return date.split('-').reverse().join('/'); }
+            vm.openWeeklySheets = function (week) {
+                if (!vm.canSeeManagers() || !vm.adventItems) { return; }
+                vm.weeklySheets = {week: week, papers: [], classId: vm.classId || undefined, query: vm.query.trim()};
+                return vm.loadWeeklySheets();
+            };
+            vm.loadWeeklySheets = function () {
+                var gallery = vm.weeklySheets;
+                if (!gallery || gallery.loading || !vm.canSeeManagers()) { return; }
+                gallery.loading = true; gallery.error = '';
+                var filters = {week: gallery.week, classId: gallery.classId, q: gallery.query, afterId: gallery.afterId, size: 6};
+                return service.fieldSheets(vm.campaign.id, filters).then(function (response) {
+                    if (gallery !== vm.weeklySheets || !vm.canSeeManagers()) { return; }
+                    var data = response.data;
+                    gallery.week = data.week;
+                    if (data.total != null) { gallery.total = data.total; }
+                    gallery.dates = data.dates.map(formatSheetDate);
+                    gallery.afterId = data.nextAfterId;
+                    var days = data.dates.map(function (date) { return {date: date}; });
+                    data.sheets.forEach(function (sheet) {
+                        var checks = Object.create(null);
+                        sheet.checks.forEach(function (check) { checks[check.itemKey + ':' + check.date] = true; });
+                        gallery.papers.push({student: sheet, studentMode: true, readOnly: true,
+                            adventWeek: vm.adventWeeks[data.week], weekIndex: data.week, weekDays: days,
+                            adventItems: vm.adventItems, checks: checks, prayerWritten: sheet.prayerWritten,
+                            formatDate: formatSheetDate});
+                    });
+                }, function (error) {
+                    if (gallery !== vm.weeklySheets || !vm.canSeeManagers()) { return; }
+                    if (error.status === 401 || error.status === 403) { loseManagedAccess(); return; }
+                    gallery.error = (error.data && error.data.message) || 'Chưa tải được các phiếu Hoa Thiêng. Vui lòng thử lại.';
+                }).finally(function () { gallery.loading = false; });
+            };
             vm.back = function () { $state.go('campaigns'); };
+            function loseManagedAccess() {
+                deniedManaged = true; vm.closeExport(); vm.closeWeeklySheets();
+                if (vm.campaign) { vm.reload(); }
+            }
             var stopPermissions = $scope.$watch(vm.canSeeManagers, function (allowed, previous) {
+                if (!allowed) { vm.closeWeeklySheets(); }
                 if (allowed !== previous && vm.campaign) { vm.reload(); }
             });
             var stopExportPermissions = $scope.$watch(vm.canExport, function (allowed) { if (!allowed) { vm.closeExport(); } });
-            var stopExpiry = $scope.$on('session:expired', function () { deniedManaged = true; vm.closeExport(); if (vm.campaign) { vm.reload(); } });
-            var stopLogout = $scope.$on('$unauthorized', function () { deniedManaged = true; vm.closeExport(); if (vm.campaign) { vm.reload(); } });
+            var stopExpiry = $scope.$on('session:expired', loseManagedAccess);
+            var stopLogout = $scope.$on('$unauthorized', loseManagedAccess);
             vm.start = function () {
                 vm.starting = true; vm.startError = '';
                 return service.getByShareCode($stateParams.campaignCode).then(function (response) {
@@ -164,6 +203,10 @@
                     if (!$window.FlowerGarden2026.fieldEnabled(response.data)) { throw {data: {message: 'Chiến dịch này chưa có cánh đồng hoa.'}}; }
                     vm.campaign = response.data;
                     vm.isAdvent = $window.FlowerGarden2026.isAdvent(vm.campaign);
+                    if (vm.isAdvent) {
+                        vm.adventWeeks = $window.AdventCampaign2026.weeks;
+                        vm.adventItems = $window.AdventCampaign2026.sheetItems(vm.campaign);
+                    }
                     vm.reload();
                     return service.fieldClasses(vm.campaign.id).then(function (result) { if (!destroyed) { vm.classes = result.data; vm.classesLoaded = true; vm.classesError = ''; } }, function () {
                         if (!destroyed) { vm.classesError = 'Chưa tải được danh sách lớp.'; }
@@ -171,7 +214,7 @@
                 }).catch(function (error) { if (!destroyed) { vm.startError = errorMessage(error); } })
                     .finally(function () { if (!destroyed) { vm.starting = false; } });
             };
-            $scope.$on('$destroy', function () { destroyed = true; vm.closeExport(); ++generation; $timeout.cancel(timer); stopPermissions(); stopExportPermissions(); stopExpiry(); stopLogout(); vm.closeGarden(); vm.gardens = []; });
+            $scope.$on('$destroy', function () { destroyed = true; vm.closeExport(); vm.closeWeeklySheets(); ++generation; $timeout.cancel(timer); stopPermissions(); stopExportPermissions(); stopExpiry(); stopLogout(); vm.closeGarden(); vm.gardens = []; });
             vm.start();
         }]);
 
@@ -196,9 +239,9 @@
                     scope.$evalAsync(function () { scope.vm.loadMore(); });
                 }
             }, {root: element[0].closest('.campaign-field-page'), rootMargin: '300px'});
-            var stop = scope.$watch('vm.loading + ":" + vm.hasMore + ":" + vm.error + ":" + vm.exportDialog', function () {
+            var stop = scope.$watch('vm.loading + ":" + vm.hasMore + ":" + vm.error + ":" + vm.exportDialog + ":" + !!vm.weeklySheets', function () {
                 observer.unobserve(element[0]);
-                if (!scope.vm.loading && scope.vm.hasMore && !scope.vm.error && !scope.vm.exportDialog) { observer.observe(element[0]); }
+                if (!scope.vm.loading && scope.vm.hasMore && !scope.vm.error && !scope.vm.exportDialog && !scope.vm.weeklySheets) { observer.observe(element[0]); }
             });
             scope.$on('$destroy', function () { stop(); observer.disconnect(); });
         }};
@@ -208,7 +251,9 @@
             var previous = $window.document.activeElement;
             var timer = $timeout(function () { var button = element[0].querySelector('button'); if (button) { button.focus(); } }, 0, false);
             function key(event) {
-                if (event.key === 'Escape') { scope.$evalAsync(scope.vm.exportDialog ? scope.vm.closeExport : scope.vm.closeGarden); }
+                if (event.key === 'Escape') {
+                    scope.$evalAsync(scope.vm.weeklySheets ? scope.vm.closeWeeklySheets : scope.vm.exportDialog ? scope.vm.closeExport : scope.vm.closeGarden);
+                }
                 if (event.key === 'Tab') {
                     var items = Array.prototype.filter.call(element[0].querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex="0"]'), function (item) { return item.getClientRects().length; });
                     if (!items.length) { return; }

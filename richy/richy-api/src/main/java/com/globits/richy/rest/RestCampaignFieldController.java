@@ -32,6 +32,13 @@ public class RestCampaignFieldController {
             @PathVariable("participantId") Long participantId, @RequestParam(value="week",required=false) Integer week) {
         return response(service.participantSheet(id,participantId,week));
     }
+    @RequestMapping(value="/api/campaigns/{id}/field/sheets",method=RequestMethod.GET)
+    public ResponseEntity<CampaignFieldDto.SheetPage> weeklySheets(@PathVariable("id") Long id,
+            @RequestParam(value="week",required=false) Integer week,@RequestParam(value="classId",required=false) Long classId,
+            @RequestParam(value="q",defaultValue="") String q,@RequestParam(value="afterId",required=false) Long afterId,
+            @RequestParam(value="size",defaultValue="6") int size) {
+        return response(service.weeklySheets(id,week,classId,q,afterId,size));
+    }
     @RequestMapping(value="/public/campaigns/{id}/field/classes",method=RequestMethod.GET)
     public ResponseEntity<List<CampaignFieldDto.ClassOption>> classes(@PathVariable("id") Long id) {return response(service.classes(id));}
     @RequestMapping(value="/api/campaigns/{id}/field/export",method=RequestMethod.GET)

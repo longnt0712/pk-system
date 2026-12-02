@@ -159,40 +159,7 @@
             <p ng-if="vm.studentMode && !vm.canEditAnyFlowerDay()" class="campaign-muted campaign-no-print">Em tích những việc đã làm trong ngày hôm nay.</p>
             <p ng-if="vm.checkError" class="campaign-alert campaign-no-print" role="alert">{{vm.checkError}}</p>
             <p ng-if="vm.saveNotice === 'Đang lưu…'" class="campaign-muted campaign-no-print" role="status">{{vm.saveNotice}}</p>
-            <div class="campaign-advent-sheet-scroll" campaign-advent-pinch>
-                <div class="campaign-advent-paper">
-                    <img class="campaign-advent-art" ng-src="{{vm.adventWeek.image}}" width="1654" height="1166"
-                        alt="Phiếu tuần {{vm.weekIndex + 1}}. {{vm.adventWeek.title}}. Viết một lời cầu nguyện với Chúa Hài Đồng." draggable="false">
-                    <div ng-if="vm.studentMode && vm.student" aria-hidden="true">
-                        <span class="campaign-advent-identity campaign-advent-name"
-                            campaign-advent-identity="((vm.student.saintName || '') + ' ' + (vm.student.fullName || '')).trim()"><span></span></span>
-                        <span class="campaign-advent-identity campaign-advent-class"
-                            campaign-advent-identity="vm.student.classes.join(', ') || 'Chưa xếp lớp'"
-                            campaign-advent-identity-lines="2"><span></span></span>
-                    </div>
-                    <span class="campaign-advent-identity campaign-advent-parish" aria-label="Giáo xứ Phùng Khoang"><span>Phùng Khoang</span></span>
-                    <div class="campaign-advent-marks" ng-if="vm.studentMode" role="group" aria-label="Các việc Hoa Thiêng">
-                        <div class="campaign-advent-row" ng-repeat="item in vm.adventItems track by item.itemKey">
-                            <label class="campaign-advent-cell" ng-repeat="day in vm.weekDays track by day.date">
-                                <input type="checkbox" ng-model="vm.checks[item.itemKey + ':' + day.date]"
-                                    ng-change="vm.toggleFlower(item, day)"
-                                    ng-disabled="vm.sheetLoading || vm.isDayLocked(day) || vm.pendingChecks[vm.campaign.id + ':' + item.itemKey + ':' + day.date]"
-                                    ng-attr-aria-label="{{item.name}} ngày {{vm.formatDate(day.date)}}">
-                                <span class="campaign-advent-tick" aria-hidden="true">✓</span>
-                            </label>
-                        </div>
-                    </div>
-                    <textarea ng-if="vm.studentMode" class="campaign-advent-prayer" campaign-advent-prayer
-                        ng-model="vm.weeklyPrayer.text" ng-change="vm.schedulePrayerAutosave()" rows="3" spellcheck="true"
-                        ng-readonly="!vm.canEditWeeklyPrayer() || vm.weeklyPrayer.saving"
-                        aria-label="Lời nguyện với Chúa Hài Đồng tuần {{vm.weekIndex + 1}}"
-                        aria-describedby="campaign-weekly-prayer-help" placeholder="Lạy Chúa Hài Đồng,…"></textarea>
-                    <label ng-if="vm.studentMode" class="campaign-advent-prayer campaign-advent-prayer-preview"
-                        for="campaign-mobile-weekly-prayer" aria-hidden="true"
-                        ng-class="{'is-empty': !vm.weeklyPrayer.text}"
-                        ng-bind="vm.weeklyPrayer.text || 'Chạm để viết lời nguyện'"></label>
-                </div>
-            </div>
+            <campaign-advent-paper model="vm"></campaign-advent-paper>
             <div ng-if="vm.studentMode" class="campaign-advent-prayer-editor campaign-no-print">
                 <label for="campaign-mobile-weekly-prayer">Lời nguyện với Chúa Hài Đồng</label>
                 <textarea id="campaign-mobile-weekly-prayer" class="form-control" campaign-advent-prayer

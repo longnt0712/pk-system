@@ -28,6 +28,9 @@
                 params: {week: week}, timeout: 20000
             });
         };
+        this.fieldSheets = function (id, filters) {
+            return $http.get(privateUrl + '/' + id + '/field/sheets', {params: filters, timeout: 20000});
+        };
         var flowerUrl = settings.api.baseUrl + 'public/campaign-flower/';
         this.scanStudentQr = function (studentCode) { return $http.post(flowerUrl + 'scan', {studentCode: studentCode}, {skipSessionAuth: true}); };
         this.studentLanding = function (token) { return $http.get(flowerUrl + encodeURIComponent(token), {skipSessionAuth: true}); };

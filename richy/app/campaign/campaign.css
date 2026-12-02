@@ -253,6 +253,7 @@ html.campaign-garden-open, body.campaign-garden-open { overflow:hidden!important
 .campaign-advent-tools { justify-content:space-between; margin-bottom:12px; }
 .campaign-advent-weeks .btn[aria-pressed="true"] { background:#5f4fa2; border-color:#5f4fa2; color:#fff; }
 .campaign-advent-paper { position:relative; container-type:inline-size; }
+campaign-advent-paper { display:block; }
 @media screen {
     .campaign-advent-sheet-scroll { overflow-x:auto; overflow-anchor:none; touch-action:pan-x pan-y; }
     .campaign-advent-sheet-scroll .campaign-advent-paper { width:var(--campaign-advent-sheet-width, 100%); }

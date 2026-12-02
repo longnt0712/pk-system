@@ -14,12 +14,12 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
         {id: 11, name: 'Lucia - Vâng Lời', code: 'LC', schoolId: 2, parentId: 10},
         {id: 20, name: 'Ca đoàn', code: 'CD', schoolId: 2, parentId: null}];
     const css = ['assets/css/external/bootstrap.min.css', 'assets/css/external/font-awesome.min.css',
-        'common/class-tree-picker.css', 'campaign/field.css'].map(read).join('\n');
+        'common/class-tree-picker.css', 'campaign/campaign.css', 'campaign/field.css'].map(read).join('\n');
     try {
         for (const {width, advent, manager = false} of [{width: 1366}, {width: 390}, {width: 390, advent: true},
             {width: 390, advent: true, manager: true}]) {
             const page = await browser.newPage({viewport: {width, height: 850}});
-            const requests = [], sheetWeeks = [], errors = [];
+            const requests = [], sheetWeeks = [], galleryReads = [], errors = [];
             let classReads = 0;
             page.on('pageerror', error => errors.push(error.message));
             await page.route('**/*', route => {
@@ -33,6 +33,9 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                             ? {name: 'Hoa Thiêng Mùa Vọng – Giáng Sinh 2026', startDate: '2026-11-29', endDate: '2027-01-03'}
                             : {name: 'Cùng Mẹ, em yêu mến Chúa', startDate: '2026-10-01', endDate: '2026-10-31'};
                         result = {...campaign, id: 5, shareCode: 'c'.repeat(32), flowerItems: [{itemKey: 'p', name: 'Tham dự Thánh lễ'}]};
+                        if (advent) {
+                            result.flowerItems.push(...['Cầu nguyện', 'Hy sinh', 'Làm tông đồ'].map((name, index) => ({itemKey: 'p' + index, name})));
+                        }
                     } else if (url.pathname === '/service/public/campaigns/5/field/classes') {
                         classReads++; result = classes;
                     } else if (url.pathname === '/service/' + (manager ? 'api' : 'public') + '/campaigns/5/field') {
@@ -44,6 +47,15 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                         sheetWeeks.push(week);
                         result = week === '1' ? {week: 1, weekCount: 5, dates: ['2026-12-06', '2026-12-07'], checks: [], prayerWritten: false}
                             : {week: 0, weekCount: 5, dates: ['2026-11-29', '2026-11-30'], checks: [{date: '2026-11-29', itemKey: 'p'}], prayerWritten: true};
+                    } else if (manager && url.pathname === '/service/api/campaigns/5/field/sheets') {
+                        const week = url.searchParams.get('week'), afterId = url.searchParams.get('afterId');
+                        galleryReads.push([week, afterId]);
+                        const firstWeek = week !== '1';
+                        const dates = ['29', '30'].map(day => '2026-11-' + day).concat(['01', '02', '03', '04', '05'].map(day => '2026-12-' + day));
+                        const students = afterId ? [{id: 2, fullName: 'Em Bình', classes: [], checks: [], prayerWritten: true}]
+                            : [{id: 1, fullName: 'Em An', classes: ['Ấu Nhi'], checks: [{date: dates[0], itemKey: 'p'}], prayerWritten: false}];
+                        result = firstWeek ? {week: 0, total: afterId ? null : 2, dates, sheets: students, nextAfterId: afterId ? null : 1}
+                            : {week: 1, total: 0, dates: ['2026-12-06', '2026-12-12'], sheets: [], nextAfterId: null};
                     } else { throw Error('Unexpected API ' + url.pathname); }
                     return route.fulfill({contentType: 'application/json', body: JSON.stringify(result)});
                 }
@@ -58,6 +70,7 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                 await page.addScriptTag({path: path.join(app, 'assets/scripts/external', file)});
             }
             await page.evaluate(manager => {
+                window.APP_VERSION = 'test';
                 angular.module('Hrm.Common', []);
                 angular.module('Hrm.Campaign', ['Hrm.Common', 'ui.bootstrap'])
                     .value('settings', {campaignsEnabled: true, permissionsLoaded: true, isStudentManagerment: manager, api: {baseUrl: '/service/'}})
@@ -65,7 +78,8 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                     .value('$state', {go() {}}).value('$stateParams', {campaignCode: 'c'.repeat(32)});
             }, manager);
             for (const file of ['common/directives/ClassTreePicker.js', 'campaign/business/CampaignService.js',
-                'campaign/advent2026/AdventCampaign2026.js', 'campaign/rosary2026/FlowerGarden2026.js', 'campaign/controllers/CampaignFieldController.js']) {
+                'campaign/advent2026/AdventCampaign2026.js', 'campaign/advent2026/AdventPaper.js',
+                'campaign/rosary2026/FlowerGarden2026.js', 'campaign/controllers/CampaignFieldController.js']) {
                 await page.addScriptTag({path: path.join(app, file)});
             }
             await page.evaluate(() => angular.bootstrap(document.body, ['Hrm.Campaign']));
@@ -75,6 +89,50 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
             });
             assert.equal(requests.length, 1); assert.equal(classReads, 1);
             if (advent) {
+                const allSheets = page.getByRole('button', {name: 'Xem tất cả phiếu Hoa Thiêng'});
+                assert.equal(await allSheets.count(), manager ? 1 : 0);
+                if (manager) {
+                    await allSheets.click();
+                    const gallery = page.getByRole('dialog', {name: 'Phiếu Hoa Thiêng', exact: true});
+                    const paper = gallery.getByRole('article', {name: 'Phiếu Hoa Thiêng của Em An'});
+                    await paper.locator('.campaign-advent-name').getByText('Em An').waitFor();
+                    assert.match(await paper.getByRole('img', {name: /Phiếu tuần 1/}).getAttribute('src'), /tuan-1\.webp$/);
+                    const mass = paper.getByRole('checkbox', {name: 'Tham dự Thánh lễ ngày 29/11/2026'});
+                    assert.equal(await mass.isChecked(), true);
+                    assert.equal(await mass.isDisabled(), true);
+                    assert.equal(await paper.getByRole('checkbox').count(), 28);
+                    await gallery.getByText('2 phiếu', {exact: true}).waitFor();
+                    await gallery.getByRole('button', {name: 'Xem thêm phiếu'}).click();
+                    await gallery.getByRole('article', {name: 'Phiếu Hoa Thiêng của Em Bình'}).getByText('Đã viết lời nguyện').waitFor();
+                    assert.equal(await gallery.getByText('2 phiếu', {exact: true}).count(), 1);
+                    await gallery.getByRole('button', {name: 'Tuần 2', exact: true}).click();
+                    await gallery.getByText('0 phiếu', {exact: true}).waitFor();
+                    assert.equal(await gallery.getByRole('article').count(), 0);
+                    assert.deepEqual(galleryReads, [[null, null], ['0', '1'], ['1', null]]);
+                    await gallery.getByRole('button', {name: 'Về cánh đồng hoa'}).click();
+                    await page.evaluate(() => {
+                        const injector = angular.element(document.body).injector();
+                        const scope = injector.get('$rootScope').$new();
+                        const editor = scope.editor = {
+                            studentMode: true, campaign: {id: 5}, student: {fullName: 'Em An', classes: ['Ấu Nhi']},
+                            adventWeek: window.AdventCampaign2026.weeks[0], weekIndex: 0, adventItems: [{itemKey: 'p', name: 'Tham dự Thánh lễ'}],
+                            weekDays: [{date: '2026-11-29'}], checks: {}, pendingChecks: {}, weeklyPrayer: {text: ''},
+                            isDayLocked: () => false, canEditWeeklyPrayer: () => true, formatDate: () => '29/11/2026',
+                            toggleFlower: () => { editor.saved = true; }
+                        };
+                        const element = angular.element('<campaign-advent-paper id="editable-paper" model="editor"></campaign-advent-paper>');
+                        angular.element(document.querySelector('.field-shell')).append(element);
+                        scope.$apply(() => injector.get('$compile')(element)(scope));
+                    });
+                    const editable = page.locator('#editable-paper');
+                    await editable.getByRole('checkbox').waitFor({state: 'attached'});
+                    const saved = await editable.evaluate(element => {
+                        const checkbox = element.querySelector('input');
+                        checkbox.click();
+                        return angular.element(element).isolateScope().vm.saved;
+                    });
+                    assert.equal(saved, true, 'The shared template still allows normal student check changes');
+                }
                 const card = page.locator('.field-garden-card');
                 assert.equal(await page.getByRole('heading', {name: 'Cánh đồng hoa Sao Bêlem'}).count(), 1);
                 assert.match(await card.innerText(), /2 lượt tích\s+1 cánh đã tô/);
