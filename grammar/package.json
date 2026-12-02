@@ -1,0 +1,16 @@
+{
+  "name": "ieltsroom-grammar",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Trang ngữ pháp tiếng Anh của IELTS Room: chế độ Đọc và Trình chiếu từ cùng một file nội dung.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "js-yaml": "^5.5.0",
+    "vite": "^8.4.1"
+  }
+}

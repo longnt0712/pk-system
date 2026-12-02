@@ -1,0 +1,213 @@
+# Chuyên đề mẫu — lấy từ tài liệu "Lý thuyết CĐ05, CĐ06: To-infinitive, Bare infinitive"
+# English 10 – THPT Đại Mỗ (HK I, 2026–2027)
+# Quy ước đánh dấu: [[...]] = cam (to V) · {{...}} = xanh (V không to) · __...__ = gạch chân đậm
+
+id: to-infinitive-bare-infinitive
+title: "To-infinitive & Bare infinitive"
+subtitle: "Động từ nguyên mẫu có to và không to"
+group: "Động từ nguyên mẫu & V-ing"
+level: "English 10 · Unit 3: Music"
+status: da-duyet
+summary: "To V = to + động từ nguyên mẫu. Bare infinitive = động từ nguyên mẫu không to. Xác định từ hoặc cụm đứng trước chỗ trống, rồi xét ngữ cảnh."
+tip: "Nhìn từ đứng trước chỗ trống, rồi xét ngữ cảnh."
+
+parts:
+  # ---------------------------------------------------------------- 05
+  - title: "To-infinitive"
+    label: "Chuyên đề 05"
+    color: cam
+    intro: "To V = to + động từ nguyên mẫu: to sing, to learn, to volunteer. Phủ định: not to V."
+    blocks:
+      - type: verb-groups
+        title: "Động từ + [[to V]]"
+        lead: "Không có tân ngữ xen giữa: nhớ theo nhóm nghĩa."
+        groups:
+          - label: "Mong muốn, dự định"
+            verbs:
+              - { en: want, vi: muốn }
+              - { en: hope, vi: hy vọng }
+              - { en: wish, vi: mong }
+              - { en: intend, vi: dự định }
+              - { en: plan, vi: lên kế hoạch }
+          - label: "Quyết định, lựa chọn"
+            verbs:
+              - { en: decide, vi: quyết định }
+              - { en: choose, vi: chọn }
+              - { en: agree, vi: đồng ý }
+              - { en: refuse, vi: từ chối }
+              - { en: determine, vi: quyết tâm }
+          - label: "Cam kết, đề nghị"
+            verbs:
+              - { en: promise, vi: hứa }
+              - { en: offer, vi: đề nghị }
+              - { en: arrange, vi: sắp xếp }
+              - { en: consent, vi: chấp thuận }
+              - { en: swear, vi: thề }
+          - label: "Cố gắng, khả năng"
+            verbs:
+              - { en: attempt, vi: cố gắng }
+              - { en: learn, vi: học }
+              - { en: manage, vi: xoay xở }
+              - { en: fail, vi: không làm được }
+              - { en: afford, vi: có đủ khả năng chi trả }
+          - label: "Khác"
+            verbs:
+              - { en: hesitate, vi: do dự }
+              - { en: pretend, vi: giả vờ }
+              - { en: appear, vi: có vẻ }
+              - { en: happen, vi: tình cờ }
+
+      - type: examples
+        title: "Ghi nhớ mẫu V + to V"
+        items:
+          - en: "She [[decided to join]] the music club."
+            vi: "Cô ấy quyết định tham gia câu lạc bộ âm nhạc."
+          - en: "He [[promised not to tell]] anyone."
+            vi: "Anh ấy hứa không nói với ai."
+        note:
+          label: "Phủ định"
+          text: "not đứng trước to: promise [[not to tell]]."
+
+      - type: chips
+        title: "Động từ + O + [[to V]]"
+        lead: "O là tân ngữ (người/vật chịu tác động). Học theo cụm."
+        items: [ask, advise, tell, encourage, allow, invite, want, expect, teach, order, force, get, warn, permit, request]
+        examples:
+          - en: "My teacher [[encouraged me to take part]] in the festival."
+            vi: "Giáo viên khuyến khích tôi tham gia lễ hội."
+        note:
+          label: "Lưu ý"
+          text: "Đừng học máy móc: begin, start, love, like, prefer có thể đi với to V hoặc V-ing trong nhiều ngữ cảnh. Một số động từ có nhiều cấu trúc; ở đây ưu tiên mẫu cần cho bài 05."
+
+      - type: structures
+        title: "Các cấu trúc với [[to V]]"
+        lead: "Nhớ công thức theo từng chức năng, không chỉ học danh sách động từ."
+        items:
+          - formula: "[[To V]] làm chủ ngữ"
+            en: "[[To become]] a teacher is her dream."
+            vi: "Trở thành giáo viên là ước mơ của cô ấy."
+          - formula: "be + adj + [[to V]]"
+            hint: "glad, happy, ready, able, delighted, afraid, proud…"
+            en: "We are delighted [[to welcome]] you."
+            vi: "Chúng tôi rất vui được chào đón bạn."
+          - formula: "[[to V]] chỉ mục đích"
+            hint: "Để làm gì?"
+            en: "We went to the food bank [[to donate]] food."
+            vi: "Chúng tôi đến ngân hàng thực phẩm để quyên góp đồ ăn."
+          - formula: "Noun / pronoun + [[to V]]"
+            hint: "Bổ nghĩa danh từ/đại từ"
+            en: "I need something [[to eat]]."
+            vi: "Tôi cần thứ gì đó để ăn."
+          - formula: "Wh-word + [[to V]]"
+            hint: "what, how, where, when, who, which"
+            en: "She does not know how [[to play]] the trumpet."
+            vi: "Cô ấy không biết chơi kèn trumpet như thế nào."
+          - formula: "the first / last / only + N + [[to V]]"
+            hint: "Có thể dùng với số thứ tự khác"
+            en: "Mai was the first student [[to submit]] the form."
+            vi: "Mai là học sinh đầu tiên nộp đơn."
+          - formula: "It takes / took + O + time + [[to V]]"
+            en: "It took us two hours [[to decorate]] the stage."
+            vi: "Chúng tôi mất hai giờ để trang trí sân khấu."
+          - formula: "too + adj/adv + (for O) + [[to V]]"
+            en: "The piano is too heavy for us [[to lift]]."
+            vi: "Đàn piano quá nặng để chúng tôi nâng lên."
+          - formula: "adj/adv + enough + [[to V]]"
+            en: "He is old enough [[to apply]] for the position."
+            vi: "Anh ấy đủ tuổi để ứng tuyển vị trí đó."
+          - formula: "find / think / believe + it + adj + [[to V]]"
+            en: "I find it difficult [[to sing]] in public."
+            vi: "Tôi thấy khó khi hát trước đám đông."
+        note:
+          label: "Ghi nhớ"
+          text: "Sau từ để hỏi thường không dùng why + to V. Ví dụ: I know what to do. / I know why I should do it."
+
+  # ---------------------------------------------------------------- 06
+  - title: "Bare infinitive"
+    label: "Chuyên đề 06"
+    color: xanh
+    intro: "Bare infinitive = V nguyên mẫu không có to: sing, learn, volunteer. Không thêm -s/-es, -ed hay -ing vào chính động từ nguyên mẫu."
+    blocks:
+      - type: cards
+        title: "Sau động từ khuyết thiếu (modal verbs)"
+        chips: [can, could, may, might, must, shall, should, will, would]
+        items:
+          - label: "Khẳng định"
+            formula: "S + modal + {{V}}"
+            en: "She can {{sing}}."
+          - label: "Phủ định"
+            formula: "S + modal + not + {{V}}"
+            en: "You should not {{leave}}."
+          - label: "Nghi vấn"
+            formula: "Modal + S + {{V}}?"
+            en: "Can you {{help}} me?"
+
+      - type: structures
+        title: "Sau các cấu trúc cố định"
+        items:
+          - formula: "had better + {{V}} / had better not + {{V}}"
+            hint: "Nên (lời khuyên mạnh)."
+            en: "You had better {{inform}} the organiser."
+          - formula: "would rather + {{V}} / would rather not + {{V}}"
+            hint: "Thích làm gì hơn (cùng chủ ngữ)."
+            en: "I would rather {{stay}} at home."
+          - formula: "would rather + {{V}} + than + {{V}}"
+            hint: "Thích làm A hơn B."
+            en: "She would rather {{act}} than {{complain}}."
+
+      - type: cards
+        title: "Make và Let trong câu chủ động"
+        items:
+          - label: "Bắt, khiến ai làm gì"
+            formula: "make + O + {{V}}"
+            en: "The coach made the band {{practise}} again."
+            vi: "Huấn luyện viên bắt ban nhạc tập lại."
+          - label: "Cho phép ai làm gì"
+            formula: "let + O + {{V}}"
+            en: "My parents let me {{attend}} the festival."
+            vi: "Bố mẹ cho phép tôi tham gia lễ hội."
+        note:
+          label: "Bẫy"
+          text: "Make ở bị động phải có to V: They made him apologise. → He was made [[to apologise]]. Với let chỉ sự cho phép, thường diễn đạt bị động bằng be allowed [[to V]]."
+
+      - type: cards
+        title: "Động từ chỉ tri giác"
+        lead: "see, hear, watch, notice, feel, smell + O + V diễn tả việc chứng kiến/cảm nhận toàn bộ hành động. Với một số động từ này, O + V-ing nhấn mạnh hành động đang diễn ra."
+        items:
+          - label: "Toàn bộ hành động: O + V"
+            en: "I heard the singer {{sing}} the entire song."
+            vi: "Tôi nghe ca sĩ hát trọn bài."
+          - label: "Đang diễn ra: O + V-ing"
+            en: "I heard the singer __singing__ as I walked past."
+            vi: "Tôi nghe ca sĩ đang hát khi đi ngang qua."
+
+  # ---------------------------------------------------------------- Tổng ôn
+  - title: "Phân biệt to V và V"
+    label: "Tổng ôn 05–06"
+    color: toi
+    intro: "Các điểm dễ nhầm và bảng ghi nhớ trước khi làm bài."
+    blocks:
+      - type: compare
+        title: "Bảng đối chiếu nhanh"
+        columns: ["Dùng TO V", "Dùng V nguyên mẫu không to"]
+        rows:
+          - ["decide / hope / promise + to V", "can / should / must + V"]
+          - ["ask / advise / encourage + O + to V", "make / let + O + V"]
+          - ["too + adj + to V", "had better + V"]
+          - ["adj + enough + to V", "would rather + V (cùng chủ ngữ)"]
+          - ["not to V (phủ định của to V)", "had better not / would rather not + V"]
+          - ["be made + to V (bị động)", "make + O + V (chủ động)"]
+
+      - type: quiz
+        title: "Tự kiểm tra nhanh"
+        lead: "Che đáp án trước khi làm."
+        items:
+          - { q: "We hope ______ (raise) money for the charity.", answer: "to raise" }
+          - { q: "The teacher let us ______ (leave) early.", answer: "leave" }
+          - { q: "It took me an hour ______ (learn) the song.", answer: "to learn" }
+          - { q: "You had better not ______ (be) late.", answer: "be" }
+          - { q: "The singer was made ______ (repeat) the chorus.", answer: "to repeat" }
+          - { q: "I heard her ______ (sing) the whole song from start to finish.", answer: "sing" }
+        note:
+          label: "Phần mở rộng"
+          text: "V-ing, help + (O) + V/to V và các động từ có nhiều mẫu sẽ được học sâu ở chuyên đề 07–09. Khi làm bài, xác định từ/cụm đứng trước chỗ trống rồi xét ngữ cảnh."

@@ -1,0 +1,42 @@
+/* Colours and fonts from the teacher's slide decks. Every other file uses these names only. */
+:root {
+  --paper: #F5F3EE;
+  --card: #FCFBF8;
+  --line: #DCD7CB;
+  --ink: #0F1226;
+  --sub: #4A4F66;
+
+  --or: #FF6A3D;
+  --or-d: #B83C0B;
+  --or-l: #FFE3D8;
+  --bl: #7EA2FF;
+  --bl-d: #2C55C7;
+  --bl-l: #DFE7FF;
+
+  /* Dark panels: part headers and formulas. */
+  --dark: #0F1226;
+  --on-dark: #F5F3EE;
+  --on-dark-sub: #B7BACB;
+
+  --font-head: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --radius: 14px;
+  --radius-s: 9px;
+  --gutter: 16px;
+  --shadow: 0 1px 2px rgba(15, 18, 38, .05), 0 6px 18px rgba(15, 18, 38, .05);
+
+  /* Accent of the current part (cam / xanh / toi in the topic file). */
+  --tone: var(--or);
+  --tone-d: var(--or-d);
+  --tone-l: var(--or-l);
+}
+
+.tone-or { --tone: var(--or); --tone-d: var(--or-d); --tone-l: var(--or-l); }
+.tone-bl { --tone: var(--bl); --tone-d: var(--bl-d); --tone-l: var(--bl-l); }
+.tone-ink { --tone: var(--or); --tone-d: var(--ink); --tone-l: #ECE9E1; }
+
+@media (min-width: 720px) {
+  :root { --gutter: 28px; }
+}
