@@ -362,15 +362,37 @@ public class CampaignFlowerTest {
         assertFalse(studentJson.has("phoneNumber")); assertFalse(studentJson.has("password")); assertFalse(studentJson.has("email"));
         verify(entries, atLeastOnce()).findByCampaignIdAndStudentIdAndDateAndItemKey(5L, 7L, today, key);
     }
-    @Test public void pastFutureAndNonCampaignCellsCannotBeChanged() {
-        for (String day : Arrays.asList(LocalDate.parse(today).minusDays(1).toString(), LocalDate.parse(today).plusDays(1).toString(), "2026-02-30", "bad")) {
+    @Test public void futureAndNonCampaignCellsCannotBeChanged() {
+        for (String day : Arrays.asList(LocalDate.parse(campaign.getStartDate()).minusDays(1).toString(),
+                LocalDate.parse(today).plusDays(1).toString(), LocalDate.parse(campaign.getEndDate()).plusDays(1).toString(), "2026-02-30", "bad")) {
             for (boolean checked : new boolean[]{true, false}) {
-                try { service.check(tokenA, 5L, day, key, checked); fail("Only today may change"); } catch (CampaignService.InvalidCampaignException expected) { }
+                try { service.check(tokenA, 5L, day, key, checked); fail("Invalid date accepted"); } catch (CampaignService.InvalidCampaignException expected) { }
             }
         }
         try { service.check(tokenA, 5L, today, "other-item", true); fail("Unknown practice"); } catch (CampaignService.InvalidCampaignException expected) { }
         try { service.check(tokenA, 5L, today, key, null); fail("Missing completion"); } catch (CampaignService.InvalidCampaignException expected) { }
         verify(entries, never()).saveAndFlush(any(CampaignFlowerEntry.class));
+    }
+    @Test public void studentCanCatchUpAcrossAdventWeeksAndPaintWithTheEarnedCredit() {
+        advent();
+        String previousWeekDay = "2026-12-01";
+        ReflectionTestUtils.setField(service, "clock", Clock.fixed(Instant.parse("2026-12-07T05:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
+        assertTrue(service.check(tokenA, 5L, previousWeekDay, key, true).completed);
+        assertTrue(service.sheet(tokenA, 5L, 0).entries.get(0).completed);
+        assertTrue(service.sheet(tokenB, 5L, 0).entries.isEmpty());
+        service.paint(tokenA, 5L, previousWeekDay, key, "#EF5350");
+        assertEquals("#EF5350", saved.get(entryKey(7L, previousWeekDay, key)).getPaintColor());
+        assertFalse(service.check(tokenA, 5L, previousWeekDay, key, false).completed);
+        assertNull(saved.get(entryKey(7L, previousWeekDay, key)).getPaintColor());
+
+        ReflectionTestUtils.setField(service, "clock", Clock.fixed(Instant.parse("2027-01-03T05:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
+        assertTrue(service.check(tokenA, 5L, "2027-01-02", key, true).completed);
+        try { service.check(tokenA, 5L, "2027-01-03", key, true); fail("Closing day has no practice cells"); }
+        catch (CampaignService.InvalidCampaignException expected) { }
+        ReflectionTestUtils.setField(service, "clock", Clock.fixed(Instant.parse("2027-01-04T05:00:00Z"), ZoneId.of("Asia/Ho_Chi_Minh")));
+        try { service.check(tokenA, 5L, "2027-01-02", key, false); fail("Ended campaign accepted a student edit"); }
+        catch (CampaignService.InvalidCampaignException expected) { }
+        assertTrue(service.sheet(tokenA, 5L, 4).entries.get(0).completed);
     }
     @Test public void authenticatedAdminCanCheckAndUncheckEveryCampaignDayAndRecordsTheActor() {
         identity("ROLE_ADMIN");
@@ -467,11 +489,11 @@ public class CampaignFlowerTest {
         }
         assertTrue(saved.get(entryKey(7L, yesterday, key)).isCompleted());
     }
-    @Test public void publicChecksRemainTodayOnlyForAdminsAndIgnoreSpoofedOverrideFields() throws Exception {
+    @Test public void publicChecksStillRejectFutureDaysForAdminsAndIgnoreSpoofedOverrideFields() throws Exception {
         identity("ROLE_ADMIN");
         MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RestPublicCampaignFlowerController.class)).build();
         String path = "/public/campaign-flower/" + tokenA + "/campaigns/5/entries/";
-        for (String day : Arrays.asList(LocalDate.parse(today).minusDays(1).toString(), LocalDate.parse(today).plusDays(1).toString())) {
+        for (String day : Arrays.asList(LocalDate.parse(campaign.getStartDate()).minusDays(1).toString(), LocalDate.parse(today).plusDays(1).toString())) {
             try { service.check(tokenA, 5L, day, key, true); fail("Public service gained Admin date override"); }
             catch (CampaignService.InvalidCampaignException expected) { }
             mvc.perform(put(path + day + "/" + key).contentType("application/json")
@@ -497,14 +519,19 @@ public class CampaignFlowerTest {
         try { service.check(tokenA, 5L, today, key, true); fail("Disabled student write"); } catch (CampaignFlowerService.InvalidStudentQrException expected) { }
         verifyZeroInteractions(entries);
     }
-    @Test public void publicHttpRequiresQrAndEnforcesTodayOnTheServer() throws Exception {
+    @Test public void publicHttpRequiresQrAndLetsTheStudentCatchUpUntilToday() throws Exception {
         MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RestPublicCampaignFlowerController.class)).build();
         mvc.perform(get("/public/campaign-flower/hs0007")).andExpect(status().isNotFound());
         mvc.perform(get("/public/campaign-flower/" + tokenA)).andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store, max-age=0"));
         String path = "/public/campaign-flower/" + tokenA + "/campaigns/5/entries/";
         mvc.perform(put(path + today + "/" + key).contentType("application/json").content("{\"completed\":true,\"studentId\":9}")).andExpect(status().isOk());
         assertEquals(7L, saved.values().iterator().next().getStudentId().longValue());
-        mvc.perform(put(path + LocalDate.parse(today).minusDays(1) + "/" + key).contentType("application/json").content("{\"completed\":false}")).andExpect(status().isBadRequest());
+        String yesterday = LocalDate.parse(today).minusDays(1).toString();
+        mvc.perform(put(path + yesterday + "/" + key).contentType("application/json").content("{\"completed\":true}")).andExpect(status().isOk());
+        assertTrue(saved.get(entryKey(7L, yesterday, key)).isCompleted());
+        mvc.perform(put(path + yesterday + "/" + key).contentType("application/json").content("{\"completed\":false}")).andExpect(status().isOk());
+        assertFalse(saved.get(entryKey(7L, yesterday, key)).isCompleted());
+        mvc.perform(put(path + LocalDate.parse(today).plusDays(1) + "/" + key).contentType("application/json").content("{\"completed\":true}")).andExpect(status().isBadRequest());
         mvc.perform(get("/public/campaign-flower/" + tokenA + "/campaigns/5").param("week", "-1")).andExpect(status().isBadRequest());
     }
     @Test public void printedStudentCardCanOpenItsOwnSheetWithoutLogin() throws Exception {
@@ -545,7 +572,7 @@ public class CampaignFlowerTest {
             assertTrue(service.sheet(tokenA, 5L, 0).entries.get(0).completed);
             assertEquals(7L, saved.values().iterator().next().getStudentId().longValue());
             assertTrue(service.sheet(tokenB, 5L, 0).entries.isEmpty());
-            try { service.check(tokenA, 5L, LocalDate.parse(today).minusDays(1).toString(), key, false); fail("Manager edited yesterday"); }
+            try { service.check(tokenA, 5L, LocalDate.parse(today).plusDays(1).toString(), key, false); fail("Manager edited a future day"); }
             catch (CampaignService.InvalidCampaignException expected) { }
         }
     }

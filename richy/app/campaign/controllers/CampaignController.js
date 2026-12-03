@@ -562,7 +562,8 @@
         };
         vm.isDayLocked = function (day) {
             if (!day || !vm.campaign || !day.date || day.date < vm.campaign.startDate || day.date > lastPracticeDate(vm.campaign)) { return true; }
-            return !vm.canEditAnyFlowerDay() && day.date !== studentToday();
+            var today = studentToday();
+            return !vm.canEditAnyFlowerDay() && (day.date > today || today > vm.campaign.endDate);
         };
         vm.toggleFlower = function (item, day) {
             var key = item.itemKey + ':' + day.date, campaignId = vm.campaign.id;

@@ -221,11 +221,11 @@ test('public route exemption is limited to campaign listing and numeric detail U
 });
 
 const studentCampaign = {id:5,shareCode:'c'.repeat(32), name:'Mân Côi', startDate:'2026-09-29', endDate:'2026-10-31', flowerItems:[{itemKey:'practice-1', name:'Cầu nguyện'}]};
-test('scanning the student QR opens their named sheet and persists only today', async () => {
+test('scanning the student QR opens their sheet and saves past and current days', async () => {
     const h = setup({studentMode:true, admin:true, campaign:studentCampaign, entries:[{itemKey:'practice-1',date:'2026-09-30',completed:true}]});
     await tick(); assert.equal(h.vm.student.fullName, 'Nguyễn Văn An'); assert.equal(h.vm.canManage(), false);
     assert.equal(h.vm.checks['practice-1:2026-09-30'], true);
-    assert.equal(h.vm.isDayLocked({date:'2026-09-30'}), true); assert.equal(h.vm.isDayLocked({date:'2026-10-02'}), true);
+    assert.equal(h.vm.isDayLocked({date:'2026-09-30'}), false); assert.equal(h.vm.isDayLocked({date:'2026-10-02'}), true);
     assert.equal(h.vm.isDayLocked({date:'2026-10-01'}), false);
     h.vm.checks['practice-1:2026-10-01'] = true;
     await h.vm.toggleFlower(studentCampaign.flowerItems[0], {date:'2026-10-01'});
@@ -233,7 +233,12 @@ test('scanning the student QR opens their named sheet and persists only today', 
     assert.match(h.vm.saveNotice, /Đã lưu/);
     h.vm.checks['practice-1:2026-09-30'] = false;
     await h.vm.toggleFlower(studentCampaign.flowerItems[0], {date:'2026-09-30'});
-    assert.equal(h.vm.checks['practice-1:2026-09-30'], true); assert.equal(h.calls.length, 2);
+    assert.equal(h.vm.checks['practice-1:2026-09-30'], false);
+    assert.deepEqual(h.calls[2], ['check', 'a'.repeat(43), 5, '2026-09-30', 'practice-1', false]);
+    h.vm.checks['practice-1:2026-10-02'] = true;
+    await h.vm.toggleFlower(studentCampaign.flowerItems[0], {date:'2026-10-02'});
+    assert.equal(h.vm.checks['practice-1:2026-10-02'], false);
+    assert.equal(h.calls.length, 3);
 });
 test('failed student saves revert the checkbox and retain a visible error', async () => {
     const h = setup({studentMode:true,campaign:studentCampaign}); await tick();
@@ -268,23 +273,23 @@ test('authenticated Admin can check and uncheck past or future campaign days thr
     assert.equal(h.calls.filter(call => call[0] === 'check').length, 0);
 });
 
-test('other roles, missing credentials and unfinished permissions keep past and future days locked', async () => {
+test('only authenticated admins can unlock future campaign days', async () => {
     for (const options of [{}, {manager: true, credentials: true}, {credentials: true}, {admin: true}]) {
         const h = setup({studentMode: true, campaign: studentCampaign, ...options});
         await tick();
         assert.equal(h.vm.canEditAnyFlowerDay(), false);
-        assert.equal(h.vm.isDayLocked({date: '2026-09-30'}), true);
+        assert.equal(h.vm.isDayLocked({date: '2026-09-30'}), false);
         assert.equal(h.vm.isDayLocked({date: '2026-10-02'}), true);
         assert.equal(h.vm.isDayLocked({date: '2026-10-01'}), false);
     }
     const admin = setup({studentMode: true, admin: true, credentials: true, campaign: studentCampaign});
     await tick();
     admin.settings.permissionsLoaded = false;
-    assert.equal(admin.vm.isDayLocked({date: '2026-09-30'}), true);
+    assert.equal(admin.vm.isDayLocked({date: '2026-10-02'}), true);
     admin.settings.permissionsLoaded = true;
-    assert.equal(admin.vm.isDayLocked({date: '2026-09-30'}), false);
+    assert.equal(admin.vm.isDayLocked({date: '2026-10-02'}), false);
     admin.settings.isAdmin = false;
-    assert.equal(admin.vm.isDayLocked({date: '2026-09-30'}), true);
+    assert.equal(admin.vm.isDayLocked({date: '2026-10-02'}), true);
 });
 
 test('an Admin save rejected by the server restores the checkbox and releases its pending lock', async () => {
@@ -503,7 +508,7 @@ test('malformed student QR never calls the API', async () => {
     assert.match(h.vm.error, /Mã QR/); assert.equal(h.calls.length, 0); assert.equal(h.vm.campaign, undefined);
 });
 
-test('Vietnam midnight locks yesterday immediately, preserves saved checks and cleans up its timer', async () => {
+test('Vietnam midnight unlocks the new day, keeps yesterday editable and cleans up its timer', async () => {
     const beforeMidnight = Date.UTC(2026,9,1,16,59,59);
     const clock = {now: Date.UTC(2020,0,1)}; // The phone clock is intentionally wrong.
     const h = setup({studentMode:true, campaign:studentCampaign, clock, serverTime:beforeMidnight,
@@ -514,12 +519,12 @@ test('Vietnam midnight locks yesterday immediately, preserves saved checks and c
     assert.equal(h.getDayDelay(), 1050);
     clock.now += 1100; h.midnight();
     assert.equal(h.getDigests(), 1);
-    assert.equal(h.vm.isDayLocked({date:'2026-10-01'}), true);
+    assert.equal(h.vm.isDayLocked({date:'2026-10-01'}), false);
     assert.equal(h.vm.isDayLocked({date:'2026-10-02'}), false);
     h.vm.checks['practice-1:2026-10-01'] = false;
     await h.vm.toggleFlower(studentCampaign.flowerItems[0], {date:'2026-10-01'});
-    assert.equal(h.vm.checks['practice-1:2026-10-01'], true);
-    assert.equal(h.calls.some(call => call[0] === 'check'), false);
+    assert.equal(h.vm.checks['practice-1:2026-10-01'], false);
+    assert.deepEqual(h.calls.at(-1), ['check', 'a'.repeat(43), 5, '2026-10-01', 'practice-1', false]);
     h.destroy(); assert.equal(h.hasDayTimer(), false);
 });
 

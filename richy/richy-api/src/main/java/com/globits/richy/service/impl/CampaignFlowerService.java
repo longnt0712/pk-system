@@ -142,8 +142,14 @@ public class CampaignFlowerService {
         if (completed == null || day.isBefore(LocalDate.parse(campaign.getStartDate())) || day.isAfter(LocalDate.parse(AdventFlowerRules.lastPracticeDate(campaign)))) {
             throw new CampaignService.InvalidCampaignException("Ngày hoặc trạng thái hoa thiêng không hợp lệ trong chiến dịch.");
         }
-        if (!allowOtherDays && !day.equals(today())) {
-            throw new CampaignService.InvalidCampaignException("Chỉ tích hoặc bỏ tích hoa thiêng cho ngày hôm nay. Các ngày khác chỉ được xem.");
+        if (!allowOtherDays) {
+            LocalDate today = today();
+            if (today.isAfter(LocalDate.parse(campaign.getEndDate()))) {
+                throw new CampaignService.InvalidCampaignException("Chiến dịch đã kết thúc. Em vẫn có thể xem lại phiếu hoa thiêng.");
+            }
+            if (day.isAfter(today)) {
+                throw new CampaignService.InvalidCampaignException("Em chỉ tích hoặc bỏ tích hoa thiêng cho hôm nay và các ngày đã qua.");
+            }
         }
         boolean found = false;
         for (int i = 0; i < campaign.getFlowerItems().size(); i++) {
