@@ -294,7 +294,7 @@ public class BattleOnlineMatchControlsTest {
         }
     }
 
-    @Test public void aCorrectCountdownAnswerAppliesTheTransferBeforeSendingTheNextQuestion() throws Exception {
+    @Test public void aCorrectCountdownAnswerWaitsForSelectionBeforeSendingTheNextQuestion() throws Exception {
         setup("COUNTDOWN", false);
         Object settings = get(room, "settings");
         set(settings, "skillsEnabled", true);
@@ -305,11 +305,22 @@ public class BattleOnlineMatchControlsTest {
         answer.setQuestionId(7L); answer.setQuestionSequence(1L); answer.setAnswerKey("A");
         BattleOnlineAnswerResultDto result = service.answer("CONTROL1", "bob", answer);
         assertTrue(result.isCorrect());
+        assertEquals(120D, (Double) get(alice, "score"), 0D);
+        assertEquals(11D, (Double) get(bob, "score"), 0D);
+        assertEquals(11D, result.getScore(), 0D);
+        assertEquals(BattleScoreRedistribution.SKILL_TYPE, result.getRoom().getPendingSkillType());
+        assertNull(result.getRoom().getCurrentQuestion());
+
+        BattleOnlineUseSkillDto use = new BattleOnlineUseSkillDto();
+        use.setSkillType(BattleScoreRedistribution.SKILL_TYPE);
+        use.setEggId(result.getRoom().getRedistributionChoice().eggId);
+        use.setSourceUsername("alice"); use.setTargetUsername("bob");
+        BattleOnlineRoomDto next = service.useSkill("CONTROL1", "bob", use);
         assertEquals(114D, (Double) get(alice, "score"), 0D);
         assertEquals(17D, (Double) get(bob, "score"), 0D);
-        assertEquals((Double) get(bob, "score"), result.getScore(), 0D);
-        assertNull(result.getRoom().getPendingSkillType());
-        assertEquals(BattleScoreRedistribution.SKILL_TYPE, result.getRoom().getRecentEvents().get(0).getType());
+        assertNull(next.getPendingSkillType());
+        assertNotNull(next.getCurrentQuestion());
+        assertEquals(BattleScoreRedistribution.SKILL_TYPE, next.getRecentEvents().get(0).getType());
     }
 
     @Test public void sharedQuestionsAddTenSecondsAndMatchClocksAddOneMinuteWithoutResettingProgress() throws Exception {

@@ -74,6 +74,14 @@ public class BattleOnlineGiftDropTest {
         assertEquals(100D, (Double) get(alice, "score"), 0D);
         assertNull(service.getRoom("GIFTS1", "bob").getRedistributionChoice());
 
+        set(alice, "score", 60D); set(bob, "score", 95D);
+        set(alice, "displayName", "Updated name");
+        BattleOnlineRoomDto.RedistributionChoice reloaded = service.getRoom("GIFTS1", "alice").getRedistributionChoice();
+        assertEquals(Arrays.asList("student0", "alice"), reloaded.donorOrder);
+        assertEquals(Arrays.asList("bob", "student5"), reloaded.recipients);
+        assertEquals("alice", reloaded.playerNames.get("alice"));
+        assertEquals(Integer.valueOf(5), reloaded.donors.get("alice"));
+
         try {
             service.useSkill("GIFTS1", "alice", redistributionRequest(choice.eggId, "student1", "bob"));
             fail("A player outside the top group cannot be charged");
@@ -81,8 +89,8 @@ public class BattleOnlineGiftDropTest {
         BattleOnlineUseSkillDto use = redistributionRequest(choice.eggId, "alice", "bob");
         BattleOnlineRoomDto result = service.useSkill("GIFTS1", "alice", use);
         assertNull(result.getPendingSkillType());
-        assertEquals(95D, (Double) get(alice, "score"), 0D);
-        assertEquals(25D, (Double) get(bob, "score"), 0D);
+        assertEquals(55D, (Double) get(alice, "score"), 0D);
+        assertEquals(100D, (Double) get(bob, "score"), 0D);
         assertEquals(120D, (Double) get(players.get("student0"), "score"), 0D);
         assertEquals(10D, (Double) get(players.get("student5"), "score"), 0D);
         Map<String, Double> changes = result.getRecentEvents().get(0).getScoreChanges();
@@ -92,7 +100,31 @@ public class BattleOnlineGiftDropTest {
         try {
             service.useSkill("GIFTS1", "alice", use);
             fail("The same egg cannot transfer points twice");
-        } catch (BattleOnlineException expected) { assertEquals(95D, (Double) get(alice, "score"), 0D); }
+        } catch (BattleOnlineException expected) { assertEquals(55D, (Double) get(alice, "score"), 0D); }
+    }
+
+    @Test public void moneyBegOffersAChoiceBeforeTransferringAnyPoints() throws Exception {
+        set(room, "giftOpening", false);
+        set(get(room, "settings"), "mode", "MONEY_BEG");
+        set(get(room, "settings"), "skillsEnabled", true);
+        set(bob, "score", 500D);
+        BattleOnlineAnswerDto answer = answerRequest(alice, 7L, "A");
+        set(alice, "currentSkillType", BattleScoreRedistribution.SKILL_TYPE);
+
+        BattleOnlineAnswerResultDto result = service.answer("GIFTS1", "alice", answer);
+        assertTrue(result.isCorrect());
+        assertEquals(500D, (Double) get(bob, "score"), 0D);
+        double scoreAfterAnswer = (Double) get(alice, "score");
+        BattleOnlineRoomDto.RedistributionChoice choice = result.getRoom().getRedistributionChoice();
+        assertNotNull(choice);
+        assertEquals(Collections.singletonList("bob"), choice.donorOrder);
+        assertEquals(Collections.singletonList("alice"), choice.recipients);
+        assertEquals(Integer.valueOf(25), choice.donors.get("bob"));
+
+        BattleOnlineRoomDto used = service.useSkill("GIFTS1", "alice", redistributionRequest(choice.eggId, "bob", "alice"));
+        assertEquals(475D, (Double) get(bob, "score"), 0D);
+        assertEquals(scoreAfterAnswer + 25D, (Double) get(alice, "score"), 0D);
+        assertNull(used.getPendingSkillType());
     }
 
     @Test public void theLastFinalEggWaitsForSelectionBeforeResultsAreSaved() {

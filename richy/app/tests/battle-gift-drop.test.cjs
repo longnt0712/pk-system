@@ -322,19 +322,22 @@ test('a final redistribution egg opens the existing skill dialog with both group
     pending.settings.skillsEnabled = true;
     pending.players.push({username:'bob', connected:true, spectator:false});
     pending.pendingSkillType = 'REDISTRIBUTE_SCORE';
-    pending.redistributionChoice = {eggId:'gift1', donors:{alice:5}, recipients:['bob']};
+    pending.redistributionChoice = {eggId:'gift1', donors:{alice:5}, donorOrder:['alice'], recipients:['bob'], playerNames:{alice:'An', bob:'Bình'}};
     h.resolve({room:pending, rewardLevel:-2, points:0, skillType:'REDISTRIBUTE_SCORE'});
     await claim;
     assert.equal(h.vm.giftModalOpen, false);
     assert.equal(h.vm.skillTargetModalOpen, true);
-    assert.deepEqual(h.vm.redistributionDonors.map(p => p.username), ['alice']);
-    assert.deepEqual(h.vm.redistributionRecipients.map(p => p.username), ['bob']);
+    assert.deepEqual(Array.from(h.vm.redistributionDonors, p => p.label), ['An']);
+    assert.deepEqual(Array.from(h.vm.redistributionRecipients, p => p.label), ['Bình']);
 
     const publicRoom = plain(pending);
     delete publicRoom.pendingSkillType; delete publicRoom.redistributionChoice;
+    publicRoom.players.reverse(); publicRoom.players[0].displayName = 'Tên đổi sau khi mở';
     h.vm.redistributionPick.source = 'alice';
     h.hooks.applyRoom(publicRoom, true);
     assert.equal(h.vm.redistributionPick.source, 'alice');
+    assert.deepEqual(Array.from(h.vm.redistributionRecipients, p => p.label), ['Bình']);
+    assert.equal(h.vm.redistributionGiftPoints('alice'), 5);
     assert.equal(h.vm.submitRedistribution(false), undefined);
     h.vm.redistributionPick.target = 'bob';
     const use = h.vm.submitRedistribution(false);

@@ -13,6 +13,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
@@ -2887,8 +2888,13 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             boolean fireActivated =
                     SKILL_FIRE_UP.equals(earnedSkill);
             int redistributedPoints = 0;
-            if (SKILL_REDISTRIBUTE_SCORE.equals(earnedSkill)) {
-                if (!afterMatchDeadline) { redistributedPoints = activateScoreRedistributionLocked(room, player, now); }
+            if (demonMode && SKILL_REDISTRIBUTE_SCORE.equals(earnedSkill)) {
+                if (!afterMatchDeadline && room.demonDefense != null) {
+                    redistributedPoints = room.demonDefense.redistributeTeamScores(demonGameTime(room, now), true);
+                    if (redistributedPoints > 0) {
+                        addSkillEventLocked(room, SKILL_REDISTRIBUTE_SCORE, player, player, redistributedPoints, now);
+                    }
+                }
                 earnedSkill = null;
             }
 
@@ -2985,6 +2991,14 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             } else if (SKILL_RESET_PASSWORD.equals(earnedSkill)) {
                 player.pendingSkillType = SKILL_RESET_PASSWORD;
                 preparePasswordSelectionLocked(player);
+            } else if (SKILL_REDISTRIBUTE_SCORE.equals(earnedSkill)) {
+                BattleOnlineRoomDto.RedistributionChoice choice = redistributionChoiceLocked(room, UUID.randomUUID().toString());
+                if (choice.donors.isEmpty()) {
+                    assignNextCountdownQuestionLocked(room, player);
+                } else {
+                    player.pendingSkillType = SKILL_REDISTRIBUTE_SCORE;
+                    player.pendingRedistribution = choice;
+                }
             } else if (fireActivated) {
                 assignNextCountdownQuestionLocked(
                         room,
@@ -3035,7 +3049,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
         RoomState room = requireRoom(roomCode);
         if (skillDto != null && SKILL_REDISTRIBUTE_SCORE.equals(skillDto.getSkillType())) {
-            return useRedistributionEgg(room, username, skillDto);
+            return useRedistributionSkill(room, username, skillDto);
         }
         BattleOnlineRoomDto dto;
 
@@ -3294,8 +3308,9 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             if (player.giftCredits <= 0) {
                 throw new BattleOnlineException(HttpStatus.CONFLICT, "Bạn đã dùng hết lượt bóc trứng.");
             }
-            boolean canRedistribute = isSkillEnabledLocked(room, SKILL_REDISTRIBUTE_SCORE)
-                    && !redistributionChoiceLocked(room, null).donors.isEmpty();
+            BattleOnlineRoomDto.RedistributionChoice choice = isSkillEnabledLocked(room, SKILL_REDISTRIBUTE_SCORE)
+                    ? redistributionChoiceLocked(room, UUID.randomUUID().toString()) : null;
+            boolean canRedistribute = choice != null && !choice.donors.isEmpty();
             GiftDropGame.Gift gift = room.giftDrop.claim(username, request != null ? request.getGiftId() : null,
                     room.giftLightning != null && room.giftLightning.isActive(now), now, canRedistribute);
             if (gift == null) { throw new BattleOnlineException(HttpStatus.CONFLICT, "Trứng không còn trong pool của bạn. Chọn trứng khác nhé!"); }
@@ -3308,7 +3323,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             }
             if (SKILL_REDISTRIBUTE_SCORE.equals(gift.skillType)) {
                 player.pendingSkillType = gift.skillType;
-                player.pendingRedistributionEggId = gift.id;
+                player.pendingRedistribution = choice;
             } else if (gift.skillType != null) {
                 player.pendingSkillType = gift.skillType;
                 preparePendingSkillTargetsLocked(room, player);
@@ -3336,41 +3351,42 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         return result;
     }
 
-    private BattleOnlineRoomDto useRedistributionEgg(RoomState room, String username, BattleOnlineUseSkillDto request) {
+    private BattleOnlineRoomDto useRedistributionSkill(RoomState room, String username, BattleOnlineUseSkillDto request) {
         BattleOnlineRoomDto result;
         synchronized (room) {
             requirePlaying(room);
             PlayerState actor = requirePlayer(room, username);
             requireActivePlayer(actor);
-            if (!MODE_LUM_NGAY.equals(room.settings.mode) || !isSkillEnabledLocked(room, SKILL_REDISTRIBUTE_SCORE)
-                    || !SKILL_REDISTRIBUTE_SCORE.equals(actor.pendingSkillType) || actor.pendingRedistributionEggId == null
-                    || !actor.pendingRedistributionEggId.equals(request.getEggId())) {
+            BattleOnlineRoomDto.RedistributionChoice choice = actor.pendingRedistribution;
+            if (!isSkillEnabledLocked(room, SKILL_REDISTRIBUTE_SCORE) || !SKILL_REDISTRIBUTE_SCORE.equals(actor.pendingSkillType)
+                    || choice == null || !Objects.equals(choice.eggId, request.getEggId())) {
                 throw new BattleOnlineException(HttpStatus.CONFLICT, "Lượt Chia điểm này không còn hiệu lực.");
             }
             long now = System.currentTimeMillis();
             if (now >= room.matchEndsAt) {
                 throw new BattleOnlineException(HttpStatus.CONFLICT, "Đã hết thời gian dùng Chia điểm.");
             }
-            if (actor.frozenUntil > now || actor.wrongAnswerPenaltyUntil > now) {
+            if (MODE_LUM_NGAY.equals(room.settings.mode) && (actor.frozenUntil > now || actor.wrongAnswerPenaltyUntil > now)) {
                 throw new BattleOnlineException(HttpStatus.CONFLICT, "Chờ hết thời gian khóa để dùng skill.");
             }
-
-            BattleOnlineRoomDto.RedistributionChoice choice = redistributionChoiceLocked(room, actor.pendingRedistributionEggId);
             String source = clean(request.getSourceUsername());
             String target = clean(request.getTargetUsername());
-            if (!(choice.donors.isEmpty() && source.isEmpty() && target.isEmpty())) {
+            if (!source.isEmpty() || !target.isEmpty()) {
                 Integer points = choice.donors.get(source);
-                if (points == null || !choice.recipients.contains(target)) {
-                    throw new BattleOnlineException(HttpStatus.CONFLICT, "Thứ hạng đã thay đổi. Hãy chọn lại người chuyển và người nhận.");
+                PlayerState donor = room.players.get(source);
+                PlayerState recipient = room.players.get(target);
+                if (points == null || !choice.recipients.contains(target) || donor == null || recipient == null
+                        || donor.spectator || recipient.spectator || donor.score < points) {
+                    throw new BattleOnlineException(HttpStatus.CONFLICT, "Người được chọn không còn trong trận hoặc không đủ điểm. Hãy chọn người khác hoặc bỏ qua.");
                 }
                 Map<String, Double> changes = new LinkedHashMap<>();
-                applyRedistributionChange(room.players.get(source), -points, changes);
-                applyRedistributionChange(room.players.get(target), points, changes);
+                applyRedistributionChange(donor, -points, changes);
+                applyRedistributionChange(recipient, points, changes);
                 addSkillEventLocked(room, SKILL_REDISTRIBUTE_SCORE, actor, actor, points, now).setScoreChanges(changes);
             }
 
             actor.pendingSkillType = null;
-            actor.pendingRedistributionEggId = null;
+            actor.pendingRedistribution = null;
             actor.pendingSkillTargetUsernames.clear();
             if (room.giftOpening) {
                 if (!hasOutstandingGiftActionsLocked(room)) { completeMatchLocked(room); }
@@ -5437,19 +5453,18 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         }
     }
 
-    private int activateScoreRedistributionLocked(RoomState room, PlayerState actor, long now) {
-        Map<String, Double> scoreChanges = new LinkedHashMap<>();
-        int points = redistributeScoresLocked(room, now, scoreChanges);
-        if (points > 0) {
-            BattleOnlineEventDto event = addSkillEventLocked(room, SKILL_REDISTRIBUTE_SCORE, actor, actor, points, now);
-            event.setScoreChanges(scoreChanges);
+    private boolean canOfferRedistributionLocked(RoomState room) {
+        if (MODE_DEMON_DEFENSE.equals(room.settings.mode)) {
+            return room.demonDefense != null && room.demonDefense.redistributeTeamScores(
+                    demonGameTime(room, System.currentTimeMillis()), false) > 0;
         }
-        return points;
+        return !redistributionChoiceLocked(room, null).donors.isEmpty();
     }
 
-    private BattleOnlineRoomDto.RedistributionChoice redistributionChoiceLocked(RoomState room, String eggId) {
+    private BattleOnlineRoomDto.RedistributionChoice redistributionChoiceLocked(RoomState room, String choiceId) {
         Map<String, Integer> donors = new LinkedHashMap<>();
         List<String> recipients = new ArrayList<>();
+        Map<String, String> playerNames = new LinkedHashMap<>();
         List<PlayerState> ranking = rankedPlayerStatesLocked(room);
         if (ranking.size() >= 2) {
             int groupSize = Math.max(1, ranking.size() / 4);
@@ -5458,52 +5473,16 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             for (int index = 0; index < groupSize; index++) {
                 PlayerState donor = ranking.get(index);
                 int points = BattleScoreRedistribution.donationPoints(donor.score);
-                if (points > 0 && donor.score > highestRecipientScore) { donors.put(donor.username, points); }
-                recipients.add(ranking.get(firstRecipient + index).username);
+                if (points > 0 && donor.score > highestRecipientScore) {
+                    donors.put(donor.username, points);
+                    playerNames.put(donor.username, displayName(donor));
+                }
+                PlayerState recipient = ranking.get(firstRecipient + index);
+                recipients.add(recipient.username);
+                playerNames.put(recipient.username, displayName(recipient));
             }
         }
-        return new BattleOnlineRoomDto.RedistributionChoice(eggId, donors, recipients);
-    }
-
-    // A null scoreChanges requests a preview without changing scores.
-    private int redistributeScoresLocked(RoomState room, long now, Map<String, Double> scoreChanges) {
-        if (MODE_DEMON_DEFENSE.equals(room.settings.mode)) {
-            return room.demonDefense == null ? 0 : room.demonDefense.redistributeTeamScores(demonGameTime(room, now), scoreChanges != null);
-        }
-        List<PlayerState> ranking = rankedPlayerStatesLocked(room);
-        if (room.settings.teamCount < 2) {
-            Map<PlayerState, Double> scores = new LinkedHashMap<>();
-            for (PlayerState player : ranking) { scores.put(player, player.score); }
-            Map<PlayerState, Integer> changes = BattleScoreRedistribution.calculate(scores);
-            if (scoreChanges != null) {
-                changes.forEach((player, points) -> applyRedistributionChange(player, points, scoreChanges));
-            }
-            return BattleScoreRedistribution.transferredPoints(changes);
-        }
-
-        Map<Integer, List<PlayerState>> teams = new LinkedHashMap<>();
-        for (PlayerState player : ranking) {
-            if (player.teamNumber >= 1 && player.teamNumber <= room.settings.teamCount) {
-                teams.computeIfAbsent(player.teamNumber, number -> new ArrayList<>()).add(player);
-            }
-        }
-        Map<Integer, Double> totals = new LinkedHashMap<>();
-        Map<Integer, Integer> correctCounts = new LinkedHashMap<>();
-        teams.forEach((number, members) -> {
-            totals.put(number, roundScoreToOneDecimal(members.stream().mapToDouble(member -> member.score).sum()));
-            correctCounts.put(number, members.stream().mapToInt(member -> member.correctCount).sum());
-        });
-        List<Integer> teamRanking = new ArrayList<>(teams.keySet());
-        teamRanking.sort(Comparator.<Integer>comparingDouble(totals::get).reversed()
-                .thenComparing(Comparator.<Integer>comparingInt(correctCounts::get).reversed())
-                .thenComparingInt(Integer::intValue));
-        Map<Integer, Double> rankedTotals = new LinkedHashMap<>();
-        teamRanking.forEach(number -> rankedTotals.put(number, totals.get(number)));
-        Map<Integer, Integer> changes = BattleScoreRedistribution.calculate(rankedTotals);
-        if (scoreChanges != null) {
-            changes.forEach((number, points) -> adjustMemberScores(teams.get(number), points, scoreChanges));
-        }
-        return BattleScoreRedistribution.transferredPoints(changes);
+        return new BattleOnlineRoomDto.RedistributionChoice(choiceId, donors, recipients, playerNames);
     }
 
     private void applyRedistributionChange(PlayerState player, double points, Map<String, Double> scoreChanges) {
@@ -5512,29 +5491,6 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         double change = roundScoreToOneDecimal(player.score - previousScore);
         if (change != 0D) { scoreChanges.put(player.username, change); }
     }
-
-    private void adjustMemberScores(List<PlayerState> members, int points, Map<String, Double> scoreChanges) {
-        if (points > 0) {
-            int units = points * 10;
-            for (int i = 0; i < members.size(); i++) {
-                PlayerState member = members.get(members.size() - 1 - i);
-                int share = units / members.size() + (i < units % members.size() ? 1 : 0);
-                applyRedistributionChange(member, share / 10D, scoreChanges);
-            }
-            return;
-        }
-        long remaining = -10L * points;
-        long total = members.stream().mapToLong(member -> Math.round(Math.max(0D, member.score) * 10D)).sum();
-        for (PlayerState member : members) {
-            if (remaining == 0L || total == 0L) { break; }
-            long units = Math.round(Math.max(0D, member.score) * 10D);
-            long share = Math.round((double) remaining * units / total);
-            applyRedistributionChange(member, -share / 10D, scoreChanges);
-            remaining -= share;
-            total -= units;
-        }
-    }
-
 
     /**
      * Số câu càng lớn thì TỔNG tỉ lệ xuất hiện skill càng tăng.
@@ -6525,7 +6481,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             String plannedSkill = room.countdownSkillPlan.get(skillPosition);
             player.currentSkillType = !MODE_LUM_NGAY.equals(room.settings.mode) && isSkillEnabledLocked(room, plannedSkill)
                     && (!SKILL_REDISTRIBUTE_SCORE.equals(plannedSkill)
-                        || redistributeScoresLocked(room, System.currentTimeMillis(), null) > 0) ? plannedSkill : null;
+                        || canOfferRedistributionLocked(room)) ? plannedSkill : null;
         }
 
         player.uniqueWordIds.add(
@@ -7141,7 +7097,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
             player.currentQuestion = null;
             player.currentSkillType = null;
             player.pendingSkillType = null;
-            player.pendingRedistributionEggId = null;
+            player.pendingRedistribution = null;
             player.pendingSkillTargetUsernames.clear();
             player.passwordSelectionRequired = false;
             player.passwordOptions.clear();
@@ -7967,7 +7923,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         if (PLAYING.equals(room.status) && redistributionViewer != null && !redistributionViewer.spectator
                 && SKILL_REDISTRIBUTE_SCORE.equals(redistributionViewer.pendingSkillType)) {
             dto.setPendingSkillType(SKILL_REDISTRIBUTE_SCORE);
-            dto.setRedistributionChoice(redistributionChoiceLocked(room, redistributionViewer.pendingRedistributionEggId));
+            dto.setRedistributionChoice(redistributionViewer.pendingRedistribution);
         }
 
         dto.setRecentEvents(
@@ -8669,7 +8625,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
         player.currentQuestionSequence = 0L;
         player.currentSkillType = null;
         player.pendingSkillType = null;
-        player.pendingRedistributionEggId = null;
+        player.pendingRedistribution = null;
         player.pendingSkillTargetUsernames.clear();
         player.currentPassword = null;
         player.passwordResetSkillIssued = false;
@@ -9992,7 +9948,7 @@ public class BattleOnlineServiceImpl implements BattleOnlineService {
 
         String currentSkillType;
         String pendingSkillType;
-        String pendingRedistributionEggId;
+        BattleOnlineRoomDto.RedistributionChoice pendingRedistribution;
 
         List<String> pendingSkillTargetUsernames =
                 new ArrayList<String>();

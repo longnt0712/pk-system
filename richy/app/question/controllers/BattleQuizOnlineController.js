@@ -1130,7 +1130,7 @@
         };
         function focusSkillTarget() {
             $timeout(function () {
-                var target = $window.document.querySelector && $window.document.querySelector('#battle-redistribution-source, #battle-redistribution-skip, .battle-online-skill-target-card:not([disabled])');
+                var target = $window.document.querySelector && $window.document.querySelector('.battle-online-skill-target-card:not([disabled]), #battle-redistribution-skip');
                 if (!vm.giftModalOpen && !destroyed && target && target.focus) { target.focus(); }
             }, 0);
         }
@@ -5496,16 +5496,19 @@
                 vm.redistributionRecipients = [];
                 return;
             }
-            if (!vm.redistributionPick || vm.redistributionPick.eggId !== choice.eggId) {
-                vm.redistributionPick = {eggId: choice.eggId, source: null, target: null};
+            if (vm.redistributionPick && vm.redistributionPick.eggId === choice.eggId) { return; }
+            vm.redistributionPick = {eggId: choice.eggId, source: null, target: null};
+            function cardFor(username) {
+                var label = choice.playerNames && choice.playerNames[username];
+                if (!label) {
+                    var player = (vm.room.players || []).find(function (entry) { return entry.username === username; });
+                    label = player ? getPlayerDisplayName(player) : username;
+                }
+                return {username: username, label: label};
             }
-            var players = vm.room.players || [];
-            vm.redistributionDonors = players.filter(function (player) {
-                return Object.prototype.hasOwnProperty.call(choice.donors, player.username);
-            });
-            vm.redistributionRecipients = players.filter(function (player) {
-                return choice.recipients.indexOf(player.username) >= 0;
-            });
+            vm.redistributionDonors = (choice.donorOrder || Object.keys(choice.donors)).map(cardFor);
+            vm.redistributionRecipients = choice.recipients.map(cardFor);
+            if (!vm.giftModalOpen && vm.skillTargetModalOpen) { focusSkillTarget(); }
         }
 
         vm.redistributionGiftPoints = function (username) {
@@ -5515,7 +5518,8 @@
         vm.submitRedistribution = function (skip) {
             var pick = vm.redistributionPick;
             if (!pick || !vm.skillTargetModalOpen || vm.usingSkill || vm.giftModalOpen ||
-                    isMeFrozen() || isWrongAnswerPenaltyActive() || (!skip && (!pick.source || !pick.target))) { return; }
+                    (vm.isLumNgayMode() && (isMeFrozen() || isWrongAnswerPenaltyActive())) ||
+                    (!skip && (!pick.source || !pick.target))) { return; }
             var code = vm.room.code;
             vm.usingSkill = true;
             return battleService.useSkill(code, skip ? null : pick.target, 'REDISTRIBUTE_SCORE',

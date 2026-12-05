@@ -16,12 +16,16 @@ public class BattleOnlineRoomDto implements Serializable {
         private static final long serialVersionUID = 1L;
         public final String eggId;
         public final Map<String, Integer> donors;
-        public final List<String> recipients;
+        public final List<String> donorOrder, recipients;
+        public final Map<String, String> playerNames;
 
-        public RedistributionChoice(String eggId, Map<String, Integer> donors, List<String> recipients) {
+        public RedistributionChoice(String eggId, Map<String, Integer> donors, List<String> recipients,
+                Map<String, String> playerNames) {
             this.eggId = eggId;
             this.donors = donors;
+            this.donorOrder = new ArrayList<>(donors.keySet());
             this.recipients = recipients;
+            this.playerNames = playerNames;
         }
     }
 
