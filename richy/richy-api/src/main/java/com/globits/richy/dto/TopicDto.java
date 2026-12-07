@@ -17,6 +17,14 @@ public class TopicDto implements Serializable{
 	private String username;
 	private String message;
 	private TopicCategoryDto topicCategory;
+	private Long wordCount;
+	private String lessonSortField, lessonSortDirection;
+	public Long getWordCount() { return wordCount; }
+	public void setWordCount(Long count) { this.wordCount = count; }
+	public String getLessonSortField() { return lessonSortField; }
+	public void setLessonSortField(String field) { this.lessonSortField = field; }
+	public String getLessonSortDirection() { return lessonSortDirection; }
+	public void setLessonSortDirection(String direction) { this.lessonSortDirection = direction; }
 	private boolean withoutCategory;
 	public boolean isWithoutCategory() { return withoutCategory; }
 	public void setWithoutCategory(boolean withoutCategory) { this.withoutCategory = withoutCategory; }

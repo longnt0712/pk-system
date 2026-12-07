@@ -60,13 +60,35 @@
                 <div><button type="button" class="vw-btn vw-quiet" ng-repeat="child in vm.categoryChildren track by child.id" ng-click="vm.selectCategory(child)"><i class="fa fa-folder" aria-hidden="true"></i> {{child.name}}</button></div>
             </div>
             <label class="vw-search vw-lesson-search"><i class="fa fa-search" aria-hidden="true"></i><input type="search" aria-label="Tìm bài từ vựng trong nhóm" placeholder="Tìm tên bài trong nhóm..." ng-model="vm.lessonQuery" ng-model-options="{debounce:300}" ng-change="vm.loadLessons()"></label>
-            <div ng-if="vm.canDelete && vm.lessonTotal" ng-include="'vocabulary_bulk_controls.html'"></div>
+            <div class="vw-lesson-controls">
+                <div ng-if="vm.canDelete && vm.lessonTotal" ng-include="'vocabulary_bulk_controls.html'"></div>
+                <div class="vw-lesson-sort">
+                    <label for="vw-lesson-sort-field">Sắp xếp</label>
+                    <select id="vw-lesson-sort-field" ng-model="vm.lessonSort.field" ng-change="vm.loadLessons()">
+                        <option value="name">Tên bài</option>
+                        <option value="created">Ngày tạo</option>
+                        <option value="modified">Ngày sửa</option>
+                        <option value="words">Số từ</option>
+                    </select>
+                    <select aria-label="Chiều sắp xếp" ng-model="vm.lessonSort.direction" ng-change="vm.loadLessons()">
+                        <option value="asc">{{vm.lessonSortLabels[vm.lessonSort.field][0]}}</option>
+                        <option value="desc">{{vm.lessonSortLabels[vm.lessonSort.field][1]}}</option>
+                    </select>
+                </div>
+            </div>
             <div class="vw-lesson-scroll" role="region" aria-label="Danh sách bài từ vựng" tabindex="0" vocabulary-load-more="vm.loadMoreLessons()">
                 <div class="vw-lesson-row" ng-repeat="lesson in vm.lessons track by lesson.id" ng-class="{'is-selected':vm.selected[lesson.id]}">
                     <input class="vw-row-check" type="checkbox" ng-if="vm.canDelete" ng-model="vm.selected[lesson.id]" ng-change="vm.toggleSelection(lesson.id)" aria-label="Chọn bài {{lesson.name}}" ng-disabled="vm.bulkSaving || vm.selectionLoading">
                     <button type="button" class="vw-lesson" ng-click="vm.selectLesson(lesson)">
-                        <span class="vw-lesson-icon" ng-class="['lavender','mint','peach','blue'][$index % 4]"><i class="fa fa-book" aria-hidden="true"></i></span><span class="vw-lesson-copy"><strong>{{lesson.name}}</strong></span><i class="fa fa-angle-right" aria-hidden="true"></i>
+                        <span class="vw-lesson-icon" ng-class="['lavender','mint','peach','blue'][$index % 4]"><i class="fa fa-book" aria-hidden="true"></i></span><span class="vw-lesson-copy"><strong>{{lesson.name}}</strong></span>
+                        <span class="vw-lesson-word-count" ng-if="lesson.wordCount != null">{{lesson.wordCount | number:0}} từ</span>
+                        <i class="fa fa-angle-right" aria-hidden="true"></i>
                     </button>
+                    <label class="vw-lesson-visibility" ng-if="vm.isAdmin" title="Ẩn bài khỏi danh sách chọn của học sinh trong Daily Vocab">
+                        <input type="checkbox" ng-model="lesson.hideFromStudents" ng-change="vm.changeLessonVisibility(lesson)"
+                               ng-disabled="vm.lessonVisibilitySaving[lesson.id] || vm.bulkSaving" aria-label="Ẩn với học sinh bài {{lesson.name}}">
+                        <span>Ẩn<span class="vw-lesson-visibility-detail"> với học sinh</span></span>
+                    </label>
                 </div>
                 <div class="vw-sidebar-state" ng-if="vm.lessonsLoading" role="status"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> {{vm.lessons.length ? 'Đang tải thêm bài...' : 'Đang tải bài...'}}</div>
                 <div class="vw-sidebar-state" ng-if="vm.lessonError" role="alert">{{vm.lessonError}} <button type="button" class="vw-link" ng-click="vm.retryLessons()">Thử lại</button></div>

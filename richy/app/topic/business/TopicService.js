@@ -43,6 +43,10 @@
         self.getTableDefinition = getTableDefinition;
 
         var restUrl = 'topic';
+        self.setLessonVisibility = function (id, visible) {
+            return $http.put(baseUrl + restUrl + '/' + encodeURIComponent(id) + '/visibility', {isShow: visible})
+                .then(function (response) { return response.data; });
+        };
         function getPage(searchDto, pageIndex, pageSize, successCallback, errorCallback) {
             var url = baseUrl + restUrl + '/get_page';
             url += '/'+pageIndex;

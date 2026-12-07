@@ -79,6 +79,14 @@ public class RestTopicController {
 		return service.saveObject(searchDto);
 	}
 	
+	@Secured("ROLE_ADMIN")
+	@RequestMapping(value = "/{id}/visibility", method = RequestMethod.PUT)
+	public ResponseEntity<Boolean> setVisibility(@PathVariable Long id, @RequestBody TopicDto request) {
+		Boolean visible = request == null ? null : request.getIsShow();
+		if (visible == null) { return ResponseEntity.badRequest().build(); }
+		return service.setLessonVisibility(id, visible) ? ResponseEntity.ok(visible) : ResponseEntity.notFound().build();
+	}
+
 	@Secured({"ROLE_ADMIN","ROLE_USER","ROLE_VIEWER"})
 	@RequestMapping(value = "/delete/{id}", method = RequestMethod.DELETE)
 	public boolean deleteOne(@PathVariable Long id) {

@@ -68,7 +68,17 @@ async function fixture(browser, {role = 'ADMIN', width = 1600, full = false, ini
             if (state.holdCategory === dto.topicCategory?.id && state.holdCategory) await new Promise(resolve => { state.releaseCategory = resolve; });
             const list = lessons.filter(lesson => (!dto.textSearch || lesson.name.toLowerCase().includes(dto.textSearch.toLowerCase())) &&
                 (!dto.withoutCategory || !lesson.topicCategory) && (!dto.topicCategory || lesson.topicCategory?.id === dto.topicCategory.id));
-            return json({content: list.slice((pageIndex - 1) * pageSize, pageIndex * pageSize), totalElements: list.length});
+            const rows = list.map(lesson => ({...lesson, wordCount: state.cards.filter(card =>
+                card.questionTopics.some(link => link.topic.id === lesson.id)).length}));
+            if (dto.lessonSortField === "words") rows.sort((a, b) => (a.wordCount - b.wordCount) * (dto.lessonSortDirection === "asc" ? 1 : -1));
+            return json({content: rows.slice((pageIndex - 1) * pageSize, pageIndex * pageSize), totalElements: rows.length});
+        }
+        const visibility = url.pathname.match(/^\/api\/topic\/(\d+)\/visibility$/);
+        if (visibility) {
+            const lesson = lessons.find(item => item.id === Number(visibility[1]));
+            if (!lesson || state.failVisibility) return json({message: "Không lưu được"}, 409);
+            lesson.isShow = request.postDataJSON().isShow;
+            return json(lesson.isShow);
         }
         if (url.pathname.startsWith('/api/topic/get_one/')) {
             if (holdInitial) { holdInitial = false; await new Promise(resolve => { state.releaseInitial = resolve; }); }
@@ -260,6 +270,45 @@ test('categories open before lessons and the tree shows ancestors, direct lesson
             assert.deepEqual(state.errors, []);
             await page.close();
         }
+    } finally { await browser.close(); }
+});
+
+test('lesson rows show word counts, support both sort directions and toggle sharing without opening the lesson', async () => {
+    const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
+    try {
+        for (const width of [360, 1366]) {
+            const {page, state} = await fixture(browser, {width, initialCategory: 1, productionStyles: true});
+            const rows = page.locator('.vw-lesson-row');
+            const heading = page.getByRole('heading', {name: 'Đời sống hằng ngày'});
+            await heading.waitFor({state: 'visible'});
+            await rows.first().waitFor({state: 'visible'});
+            await page.getByLabel('Sắp xếp', {exact: true}).selectOption('words');
+            await page.getByLabel('Chiều sắp xếp').selectOption('asc');
+            await page.waitForFunction(() => document.querySelector('.vw-lesson-word-count')?.textContent.trim() === '0 từ');
+            assert.match(await rows.first().innerText(), /Feelings & connections/);
+            await page.getByLabel('Chiều sắp xếp').selectOption('desc');
+            await page.waitForFunction(() => document.querySelector('.vw-lesson-copy strong')?.textContent.trim() === 'Little things, every day');
+            const visibility = rows.first().getByRole('checkbox', {name:/Ẩn với học sinh/});
+            await visibility.check();
+            await page.waitForFunction(() => !document.querySelector('.vw-lesson-visibility input').disabled);
+            assert.equal(state.lessons[0].isShow, false);
+            assert.ok(await heading.isVisible());
+            state.failVisibility = true;
+            await visibility.uncheck();
+            await page.waitForFunction(() => document.querySelector('.vw-lesson-visibility input').checked);
+            state.failVisibility = false;
+            await visibility.uncheck();
+            await page.waitForFunction(() => !document.querySelector('.vw-lesson-visibility input').disabled);
+            assert.equal(state.lessons[0].isShow, true);
+            assert.ok(state.requests.some(request => request.data?.lessonSortField === 'words' && request.data?.lessonSortDirection === 'asc'));
+            assert.ok(state.requests.some(request => request.data?.lessonSortField === 'words' && request.data?.lessonSortDirection === 'desc'));
+            assert.deepEqual(state.errors, []);
+            await page.close();
+        }
+        const {page} = await fixture(browser, {role: "VIEWER", initialCategory: 1});
+        await page.getByRole("button", {name: /Little things/}).waitFor({state: "visible"});
+        assert.equal(await page.locator(".vw-lesson-visibility").count(), 0);
+        await page.close();
     } finally { await browser.close(); }
 });
 

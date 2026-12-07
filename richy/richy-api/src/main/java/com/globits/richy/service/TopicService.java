@@ -17,5 +17,6 @@ public interface TopicService {
 	public List<TopicForListAllDto> getAllTopics(TopicDto searchDto);
 	public TopicDto getObjectById(Long id);
 	public TopicDto saveObject(TopicDto dto);
+	boolean setLessonVisibility(Long id, boolean visible);
 	public boolean deleteObject(Long id);
 }

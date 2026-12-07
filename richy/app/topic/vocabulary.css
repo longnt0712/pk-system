@@ -48,6 +48,15 @@
 .vw-type-filter{border:0;background:transparent;color:#849087;font-size:11px;padding:8px 7px;max-width:100%;outline-offset:0}
 .vw-lesson{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 8px;border:1px solid transparent;border-radius:15px!important;background:transparent;margin:3px 0;color:#5b6b60;transition:background .15s}
 .vw-lesson-row{display:flex;align-items:center;gap:8px}
+.vw-lesson-row>.vw-lesson{flex:1 1 0;width:auto;min-width:0}
+.vw-lesson-word-count{flex:none;color:#536b59;background:#edf3eb;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;white-space:nowrap}
+.vw-lesson-visibility{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:38px;margin:0;color:#5b6b60;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap}
+.vw-lesson-visibility input{margin:0;accent-color:#557a64}
+.vw-lesson-controls{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:8px}
+.vw-lesson-sort{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-left:auto;color:#536b59;font-size:12px}
+.vw-lesson-sort label{margin:0;font-weight:600}
+.vw-lesson-sort select{min-height:36px;padding:5px 8px;border:1px solid #d9e4da;border-radius:9px;background:#fff;color:#42584a;font:inherit}
+@media(max-width:480px){.vw-lesson-row{gap:5px}.vw-lesson-row>.vw-lesson{gap:6px}.vw-lesson-visibility-detail{display:none}.vw-lesson-sort{margin-left:0}}
 .vw-lesson-row.is-selected .vw-lesson{background:#f1f6ee;border-color:#bdcdb5}
 .vw-lesson:hover{background:rgba(232,239,233,.55)}
 .vw-lesson.is-active{background:rgba(255,255,255,.92);border-color:#e1e8e0;box-shadow:0 3px 8px rgba(43,65,49,.04)}

@@ -69,41 +69,82 @@ public class TopicServiceImpl implements TopicService {
 		User user = VocabularyPolicy.authenticatedUser(authentication);
 		boolean admin = VocabularyPolicy.hasRole(authentication, "ROLE_ADMIN");
 		Map<String, Object> parameters = new LinkedHashMap<>();
-		StringBuilder from = new StringBuilder(" from Topic s left join s.topicCategory category where ");
+		String topicFrom = " from Topic s left join s.topicCategory category";
+		StringBuilder where = new StringBuilder(" where ");
 		if (forGames) {
-			appendPlayableTopics(from, parameters, user, searchDto.getUserId());
+			appendPlayableTopics(where, parameters, user, searchDto.getUserId());
 		} else {
 			if (user == null) { return new PageImpl<>(Collections.emptyList(), pageable, 0); }
 			Long ownerId = admin && searchDto.getUserId() != null ? searchDto.getUserId() : user.getId();
-			from.append("s.user.id = :lessonOwner and (category.ownerId is null or category.ownerId = :viewerId)");
+			where.append("s.user.id = :lessonOwner and (category.ownerId is null or category.ownerId = :viewerId)");
 			parameters.put("lessonOwner", ownerId);
 			parameters.put("viewerId", user.getId());
 			if (searchDto.isWithoutCategory()) {
-				from.append(admin ? " and s.topicCategory is null" : " and category.ownerId is null");
+				where.append(admin ? " and s.topicCategory is null" : " and category.ownerId is null");
 			}
 		}
 		String textSearch = searchDto.getTextSearch();
 		if (textSearch != null && !textSearch.isEmpty()) {
-			from.append(" and s.name like :textSearch");
+			where.append(" and s.name like :textSearch");
 			parameters.put("textSearch", "%" + textSearch + "%");
 		}
 		String contentSearch = searchDto.getContentSearch();
 		if (contentSearch != null && !contentSearch.isEmpty()) {
-			from.append(" and (s.content like :contentSearch or s.contentHtml like :contentSearch)");
+			where.append(" and (s.content like :contentSearch or s.contentHtml like :contentSearch)");
 			parameters.put("contentSearch", "%" + contentSearch + "%");
 		}
 		if (searchDto.getTopicCategory() != null && searchDto.getTopicCategory().getId() != null) {
-			from.append(" and category.id = :topicCategoryId");
+			where.append(" and category.id = :topicCategoryId");
 			parameters.put("topicCategoryId", searchDto.getTopicCategory().getId());
-			if (!admin && !forGames) { from.append(" and category.ownerId = :viewerId"); }
+			if (!admin && !forGames) { where.append(" and category.ownerId = :viewerId"); }
 		}
-		TypedQuery<TopicDto> page = manager.createQuery("select new com.globits.richy.dto.TopicDto(s)" + from
-				+ " order by s.createDate desc, s.id desc", TopicDto.class);
-		TypedQuery<Long> count = manager.createQuery("select count(s.id)" + from, Long.class);
-		parameters.forEach(page::setParameter);
+		TypedQuery<Long> count = manager.createQuery("select count(s.id)" + topicFrom + where, Long.class);
 		parameters.forEach(count::setParameter);
+		if (!forGames && searchDto.getLessonSortField() != null) {
+			return getVocabularyLessonPage(searchDto, topicFrom, where.toString(), parameters, pageable, count.getSingleResult());
+		}
+		TypedQuery<TopicDto> page = manager.createQuery("select new com.globits.richy.dto.TopicDto(s)" + topicFrom + where
+				+ " order by s.createDate desc, s.id desc", TopicDto.class);
+		parameters.forEach(page::setParameter);
 		return new PageImpl<>(page.setFirstResult(pageable.getOffset()).setMaxResults(pageSize).getResultList(),
 				pageable, count.getSingleResult());
+	}
+
+	private Page<TopicDto> getVocabularyLessonPage(TopicDto searchDto, String topicFrom, String where,
+			Map<String, Object> parameters, Pageable pageable, long total) {
+		String wordCount = "count(distinct word.id)";
+		String sort;
+		switch (searchDto.getLessonSortField()) {
+		case "name": sort = "lower(s.name)"; break;
+		case "modified": sort = "coalesce(s.modifyDate, s.createDate)"; break;
+		case "words": sort = wordCount; break;
+		default: sort = "s.createDate";
+		}
+		String direction = "asc".equals(searchDto.getLessonSortDirection()) ? " asc" : " desc";
+		String group = " group by s.id" + (wordCount.equals(sort) ? "" : ", " + sort);
+		TypedQuery<Object[]> summary = manager.createQuery("select s.id, " + wordCount + topicFrom
+				+ " left join QuestionTopic link on link.topic.id = s.id"
+				+ " left join link.question word on word.questionType.id = 6 and word.parent is null and word.user.id = s.user.id"
+				+ where + group + " order by " + sort + direction + ", s.id desc", Object[].class);
+		parameters.forEach(summary::setParameter);
+		List<Object[]> rows = summary.setFirstResult(pageable.getOffset()).setMaxResults(pageable.getPageSize()).getResultList();
+		if (rows.isEmpty()) { return new PageImpl<>(Collections.emptyList(), pageable, total); }
+
+		Map<Long, Long> counts = new LinkedHashMap<>();
+		for (Object[] row : rows) { counts.put((Long) row[0], (Long) row[1]); }
+		List<TopicDto> details = manager.createQuery("select new com.globits.richy.dto.TopicDto(s) from Topic s where s.id in (:ids)", TopicDto.class)
+				.setParameter("ids", counts.keySet()).getResultList();
+		Map<Long, TopicDto> detailsById = new LinkedHashMap<>();
+		for (TopicDto lesson : details) { detailsById.put(lesson.getId(), lesson); }
+		List<TopicDto> ordered = new ArrayList<>();
+		counts.forEach((id, wordTotal) -> {
+			TopicDto lesson = detailsById.get(id);
+			if (lesson != null) {
+				lesson.setWordCount(wordTotal);
+				ordered.add(lesson);
+			}
+		});
+		return new PageImpl<>(ordered, pageable, total);
 	}
 
 	@Override
@@ -159,6 +200,20 @@ public class TopicServiceImpl implements TopicService {
 		}
 		Set<Long> allowed = topicCategoryVisibilityService.getAllowedCategoryIdsForCurrentStudent();
 		return allowed == null || (category != null && allowed.contains(category.getId())) ? new TopicDto(topic, true) : null;
+	}
+
+	@Override
+	@Transactional
+	public boolean setLessonVisibility(Long id, boolean visible) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		User admin = VocabularyPolicy.authenticatedUser(authentication);
+		if (admin == null || !VocabularyPolicy.hasRole(authentication, "ROLE_ADMIN")) {
+			throw new AccessDeniedException("Chỉ quản trị viên được đổi trạng thái chia sẻ bài từ vựng.");
+		}
+		return manager.createQuery("update Topic topic set topic.isShow = :visible, topic.modifiedBy = :username, "
+				+ "topic.modifyDate = :now where topic.id = :id")
+				.setParameter("visible", visible).setParameter("username", admin.getUsername())
+				.setParameter("now", LocalDateTime.now()).setParameter("id", id).executeUpdate() > 0;
 	}
 
 	@Override

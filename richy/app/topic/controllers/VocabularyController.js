@@ -65,6 +65,10 @@
         };
         vm.lessons = []; vm.categories = []; vm.cards = []; vm.selected = {}; vm.selectedCount = 0;
         vm.lessonPage = 0; vm.lessonPageSize = 20; vm.lessonTotal = 0;
+        vm.lessonSort = {field: 'created', direction: 'desc'};
+        vm.lessonSortLabels = {name: ['A → Z', 'Z → A'], created: ['Cũ → mới', 'Mới → cũ'],
+            modified: ['Cũ → mới', 'Mới → cũ'], words: ['Ít → nhiều', 'Nhiều → ít']};
+        vm.lessonVisibilitySaving = {};
         vm.page = 1; vm.pageSize = 8; vm.total = 0; vm.status = 0; vm.query = '';
         vm.findExactWord = true;
         vm.pageSizeInput = vm.pageSize;
@@ -112,7 +116,8 @@
             var request = ++lessonRequest;
             vm.lessonsLoading = true;
             vm.lessonError = '';
-            var search = {userId: vm.user.id, username: vm.user.username, textSearch: vm.lessonQuery};
+            var search = {userId: vm.user.id, username: vm.user.username, textSearch: vm.lessonQuery,
+                lessonSortField: vm.lessonSort.field, lessonSortDirection: vm.lessonSort.direction};
             if (vm.lessonCategory.id === uncategorized.id) { search.withoutCategory = true; }
             else { search.topicCategory = {id: vm.lessonCategory.id}; }
             return lessons.getPage(search, page, vm.lessonPageSize).then(function (data) {
@@ -121,6 +126,7 @@
                 var seen = new Set(vm.lessons.map(function (lesson) { return lesson.id; }));
                 incoming.forEach(function (lesson) {
                     if (!seen.has(lesson.id)) {
+                        lesson.hideFromStudents = lesson.isShow === false;
                         vm.lessons.push(lesson);
                         seen.add(lesson.id);
                     }
@@ -146,6 +152,25 @@
             vm.lessonsLoading = false;
             vm.lessonError = '';
             return fetchLessonPage();
+        };
+        vm.changeLessonVisibility = function (lesson) {
+            if (!vm.isAdmin || !lesson || !lesson.id || vm.lessonVisibilitySaving[lesson.id]) { return; }
+            var visible = !lesson.hideFromStudents;
+            vm.lessonVisibilitySaving[lesson.id] = true;
+            return lessons.setLessonVisibility(lesson.id, visible).then(function (updatedVisibility) {
+                if (updatedVisibility !== visible) { throw new Error('Không xác nhận được trạng thái chia sẻ.'); }
+                lesson.isShow = visible;
+                if (!alive) { return; }
+                var row = vm.lessons.find(function (entry) { return entry.id === lesson.id; });
+                if (row) {
+                    row.isShow = visible;
+                    row.hideFromStudents = !visible;
+                    if (vm.lessonSort.field === 'modified') { vm.loadLessons(); }
+                }
+            }).catch(function (error) {
+                lesson.hideFromStudents = lesson.isShow === false;
+                if (alive) { toastr.error(errorMessage(error, 'Không đổi được trạng thái chia sẻ. Vui lòng thử lại.')); }
+            }).finally(function () { delete vm.lessonVisibilitySaving[lesson.id]; });
         };
         vm.loadMoreLessons = function () {
             if (vm.hasMoreLessons && !vm.lessonsLoading && !vm.lessonError) {

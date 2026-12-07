@@ -342,6 +342,83 @@ public class VocabularyWorkspacePersistenceTest {
         assertEquals(2, cards.getVocabularyPage(search, 1, 8).getTotalElements());
     }
 
+    @Test public void lessonSortingAndWordCountsApplyBeforePagination() {
+        User owner = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        Topic populated = manager.find(Topic.class, lessonId);
+        populated.setName("Zulu");
+        populated.setCreateDate(new org.joda.time.LocalDateTime(2026, 1, 1, 9, 0));
+        Topic small = topic(owner); small.setName("Bravo");
+        small.setCreateDate(new org.joda.time.LocalDateTime(2026, 2, 1, 9, 0));
+        Question word = word(owner, "one", "một", 1, small);
+        QuestionTopic duplicate = new QuestionTopic();
+        duplicate.setTopic(small); duplicate.setQuestion(word); manager.persist(duplicate);
+        Topic empty = topic(owner); empty.setName("Alpha");
+        empty.setCreateDate(new org.joda.time.LocalDateTime(2026, 4, 1, 9, 0));
+        manager.flush();
+        // Use stored timestamps, since the entity audit listener stamps every fixture update.
+        manager.createQuery("update Topic t set t.modifyDate = null where t.user.id = :owner")
+                .setParameter("owner", owner.getId()).executeUpdate();
+        manager.createQuery("update Topic t set t.modifyDate = :modified where t.id = :id")
+                .setParameter("modified", new org.joda.time.LocalDateTime(2026, 3, 1, 9, 0))
+                .setParameter("id", populated.getId()).executeUpdate();
+        manager.clear();
+
+        TopicDto search = new TopicDto();
+        search.setLessonSortField("words"); search.setLessonSortDirection("asc");
+        org.springframework.data.domain.Page<TopicDto> firstPage = lessons.getPageObject(search, 1, 1);
+        assertEquals(3L, firstPage.getTotalElements());
+        assertEquals(empty.getId(), firstPage.getContent().get(0).getId());
+        assertEquals(Long.valueOf(0), firstPage.getContent().get(0).getWordCount());
+        TopicDto second = lessons.getPageObject(search, 2, 1).getContent().get(0);
+        assertEquals(small.getId(), second.getId());
+        assertEquals(Long.valueOf(1), second.getWordCount());
+        search.setLessonSortDirection("desc");
+        TopicDto biggest = lessons.getPageObject(search, 1, 1).getContent().get(0);
+        assertEquals(populated.getId(), biggest.getId());
+        assertEquals(Long.valueOf(2), biggest.getWordCount());
+
+        search.setLessonSortField("name"); search.setLessonSortDirection("asc");
+        assertEquals(empty.getId(), lessons.getPageObject(search, 1, 1).getContent().get(0).getId());
+        search.setLessonSortDirection("desc");
+        assertEquals(populated.getId(), lessons.getPageObject(search, 1, 1).getContent().get(0).getId());
+        search.setLessonSortField("created");
+        assertEquals(small.getId(), lessons.getPageObject(search, 2, 1).getContent().get(0).getId());
+        search.setLessonSortField("modified");
+        assertEquals(populated.getId(), lessons.getPageObject(search, 2, 1).getContent().get(0).getId());
+    }
+
+    @Test public void onlyAdminCanHideAndRestoreALessonInTheDailyVocabPicker() {
+        User owner = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User viewer = manager.find(Topic.class, foreignLessonId).getUser();
+        TopicCategory folder = new TopicCategory(); folder.setName("Shared vocabulary"); manager.persist(folder);
+        manager.find(Topic.class, lessonId).setTopicCategory(folder);
+        manager.flush();
+        TopicDto search = new TopicDto(); search.setUserId(owner.getId()); search.setTopicCategory(new TopicCategoryDto(folder));
+        UsernamePasswordAuthenticationToken learnerLogin = new UsernamePasswordAuthenticationToken(viewer, "",
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_VIEWER")));
+        UsernamePasswordAuthenticationToken adminLogin = new UsernamePasswordAuthenticationToken(owner, "",
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_ADMIN")));
+        SecurityContextHolder.getContext().setAuthentication(learnerLogin);
+        assertEquals(1, lessons.getPageObjectForGames(search, 1, 20).getTotalElements());
+        try { lessons.setLessonVisibility(lessonId, false); fail("A learner may not change sharing"); }
+        catch (AccessDeniedException expected) { }
+
+        SecurityContextHolder.getContext().setAuthentication(adminLogin);
+        assertTrue(lessons.setLessonVisibility(lessonId, false));
+        manager.clear();
+        search.setLessonSortField("created");
+        TopicDto hidden = lessons.getPageObject(search, 1, 20).getContent().get(0);
+        assertEquals(Boolean.FALSE, hidden.getIsShow());
+        assertEquals(Long.valueOf(2), hidden.getWordCount());
+        SecurityContextHolder.getContext().setAuthentication(learnerLogin);
+        assertEquals(0, lessons.getPageObjectForGames(search, 1, 20).getTotalElements());
+
+        SecurityContextHolder.getContext().setAuthentication(adminLogin);
+        assertTrue(lessons.setLessonVisibility(lessonId, true));
+        SecurityContextHolder.getContext().setAuthentication(learnerLogin);
+        assertEquals(1, lessons.getPageObjectForGames(search, 1, 20).getTotalElements());
+    }
+
     @Test public void privateLessonCategoriesAreOwnerScopedAndHiddenFromSharedReaders() {
         User owner = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User other = manager.find(Topic.class, foreignLessonId).getUser();
