@@ -32,6 +32,10 @@ import com.globits.richy.service.EnrolmentClassService;
 public class TeachingPdfService {
     private static final long MAX_FILE_SIZE = 9L * 1024 * 1024;
     private static final int MAX_PROGRESS_LENGTH = 512 * 1024;
+    private static final String UNFINISHED_EARLIER_RUN = "r.class_id = ? AND r.completed = 0 "
+            + "AND EXISTS (SELECT 1 FROM dbo.tbl_class_teaching_pdf_day link "
+            + "JOIN dbo.tbl_enrolment_class_schedule_day earlier ON earlier.id = link.day_id "
+            + "WHERE link.run_id = r.id AND earlier.enrolment_class_id = r.class_id AND earlier.schedule_date < ?)";
     private final JdbcTemplate jdbc;
     private final EnrolmentClassService classes;
 
@@ -51,8 +55,8 @@ public class TeachingPdfService {
         result.put("library", jdbc.queryForList("SELECT id, name, folder_id AS folderId FROM dbo.tbl_class_teaching_pdf "
                 + "WHERE owner_id = ? AND library_deleted = 0 ORDER BY name, id", session.ownerId));
         result.put("folders", folders(session.ownerId));
-        result.put("current", lessons(session.dayId, false));
-        result.put("previous", lessons(session.previousDayId, true));
+        result.put("current", currentLessons(session.dayId));
+        result.put("previous", previousLessons(classId, date));
         return result;
     }
 
@@ -167,12 +171,18 @@ public class TeachingPdfService {
         return result;
     }
 
-    private List<Map<String, Object>> lessons(Long dayId, boolean unfinished) {
+    private List<Map<String, Object>> currentLessons(Long dayId) {
         if (dayId == null) { return Collections.emptyList(); }
         return jdbc.queryForList("SELECT r.id, r.pdf_id AS pdfId, p.name, r.completed FROM dbo.tbl_class_teaching_pdf_day a "
                 + "JOIN dbo.tbl_class_teaching_pdf_run r ON r.id = a.run_id "
                 + "JOIN dbo.tbl_class_teaching_pdf p ON p.id = r.pdf_id "
-                + "WHERE a.day_id = ? AND (? = 0 OR r.completed = 0) ORDER BY p.name, r.id", dayId, unfinished ? 1 : 0);
+                + "WHERE a.day_id = ? ORDER BY p.name, r.id", dayId);
+    }
+
+    private List<Map<String, Object>> previousLessons(Long classId, String date) {
+        return jdbc.queryForList("SELECT r.id, r.pdf_id AS pdfId, p.name, r.completed "
+                + "FROM dbo.tbl_class_teaching_pdf_run r JOIN dbo.tbl_class_teaching_pdf p ON p.id = r.pdf_id "
+                + "WHERE " + UNFINISHED_EARLIER_RUN + " ORDER BY p.name, r.id", classId, date);
     }
 
     public Map<String, String> upload(Long classId, String date, MultipartFile file, String folderId) throws IOException {
@@ -203,10 +213,8 @@ public class TeachingPdfService {
         TeachingPdfSession session = classes.teachingPdfSession(classId, date, true);
         String run = previousRun;
         if (run != null) {
-            Integer valid = jdbc.queryForObject("SELECT COUNT(*) FROM dbo.tbl_class_teaching_pdf_run r "
-                    + "JOIN dbo.tbl_class_teaching_pdf_day a ON a.run_id = r.id "
-                    + "WHERE r.id = ? AND r.class_id = ? AND a.day_id = ? AND r.completed = 0",
-                    Integer.class, run, classId, session.previousDayId);
+            Integer valid = jdbc.queryForObject("SELECT COUNT(*) FROM dbo.tbl_class_teaching_pdf_run r WHERE r.id = ? AND "
+                    + UNFINISHED_EARLIER_RUN, Integer.class, run, classId, date);
             if (valid == null || valid != 1) { throw error(HttpStatus.CONFLICT, "Lượt dạy này không còn có thể tiếp tục."); }
         } else {
             Integer owned = jdbc.queryForObject("SELECT COUNT(*) FROM dbo.tbl_class_teaching_pdf "

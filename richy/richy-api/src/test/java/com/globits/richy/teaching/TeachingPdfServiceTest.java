@@ -44,13 +44,20 @@ public class TeachingPdfServiceTest {
         jdbc.execute("CREATE TABLE dbo.tbl_class_teaching_pdf_run (id VARCHAR(36) PRIMARY KEY, class_id BIGINT, "
                 + "pdf_id VARCHAR(36), revision INT NOT NULL DEFAULT 0, completed BIT NOT NULL DEFAULT 0, progress NVARCHAR(MAX))");
         jdbc.execute("CREATE TABLE dbo.tbl_class_teaching_pdf_day (day_id BIGINT, run_id VARCHAR(36), PRIMARY KEY(day_id, run_id))");
+        jdbc.execute("CREATE TABLE dbo.tbl_enrolment_class_schedule_day (id BIGINT PRIMARY KEY, enrolment_class_id BIGINT, schedule_date VARCHAR(10))");
+        for (long classId = 1; classId <= 2; classId++) {
+            for (int day : new int[] {4, 6, 11, 13}) {
+                jdbc.update("INSERT INTO dbo.tbl_enrolment_class_schedule_day VALUES (?, ?, ?)",
+                        classId * 100 + day, classId, day < 10 ? "2026-11-0" + day : "2026-11-" + day);
+            }
+        }
         EnrolmentClassService classes = (EnrolmentClassService) Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[] {EnrolmentClassService.class}, (proxy, method, args) -> {
                     Long classId = (Long) args[0];
                     if (classId > 2) { throw new AccessDeniedException("Different class"); }
-                    boolean next = "2026-11-06".equals(args[1]);
-                    long day = classId * 10;
-                    return new TeachingPdfSession(owner, next ? day + 1 : day, next ? day : null);
+                    List<Long> days = jdbc.queryForList("SELECT id FROM dbo.tbl_enrolment_class_schedule_day "
+                            + "WHERE enrolment_class_id = ? AND schedule_date = ?", Long.class, classId, args[1]);
+                    return new TeachingPdfSession(owner, days.isEmpty() ? null : days.get(0));
                 });
         pdf = new TeachingPdfService(source, classes);
     }
@@ -144,6 +151,43 @@ public class TeachingPdfServiceTest {
         pdf.save(1L, "2026-11-06", first, state(1, 6, true));
         assertEquals(0, previous(1L));
         assertEquals(Boolean.TRUE, pdf.open(1L, "2026-11-04", first).get("completed"));
+    }
+
+    @Test
+    public void anUnfinishedPdfSurvivesSkippedSessionsUntilItIsCompleted() throws Exception {
+        String firstDate = "2026-11-04";
+        String resumeDate = "2026-11-11";
+        String laterDate = "2026-11-13";
+        String run = pdf.attach(1L, firstDate, upload(), null).get("id");
+        pdf.save(1L, firstDate, run, state(0, 5, false));
+
+        assertTrue(previousRuns(1L, firstDate).isEmpty());
+        assertEquals(Collections.singletonList(run), previousRuns(1L, "2026-11-06"));
+        assertEquals(Collections.emptyList(), pdf.list(1L, "2026-11-06").get("current"));
+        assertEquals(Collections.singletonList(run), previousRuns(1L, "2026-11-09"));
+        assertEquals(Collections.singletonList(run), previousRuns(1L, resumeDate));
+        assertTrue(previousRuns(2L, resumeDate).isEmpty());
+
+        assertEquals(run, pdf.attach(1L, resumeDate, null, run).get("id"));
+        assertEquals(run, pdf.attach(1L, resumeDate, null, run).get("id"));
+        assertEquals(5, json.readTree((String) pdf.open(1L, resumeDate, run).get("progress")).path("page").asInt());
+        assertEquals(Collections.singletonList(run), previousRuns(1L, laterDate));
+
+        pdf.save(1L, resumeDate, run, state(1, 6, true));
+        assertTrue(previousRuns(1L, laterDate).isEmpty());
+        assertEquals(Boolean.TRUE, pdf.open(1L, firstDate, run).get("completed"));
+        try {
+            pdf.attach(1L, laterDate, null, run);
+            fail("A completed run may not be resumed from an old link");
+        } catch (EnrolmentClassScheduleException expected) {
+            assertEquals(HttpStatus.CONFLICT, expected.getStatus());
+        }
+    }
+
+    private List<String> previousRuns(Long classId, String date) {
+        List<?> suggestions = (List<?>) pdf.list(classId, date).get("previous");
+        return suggestions.stream().map(item -> (String) ((Map<?, ?>) item).get("id"))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     @Test

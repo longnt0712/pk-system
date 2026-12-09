@@ -1282,11 +1282,7 @@ public class EnrolmentClassServiceImpl implements EnrolmentClassService {
             day.setCreatedBy(teacher.getUsername());
             day = scheduleDayRepository.saveAndFlush(day);
         }
-        EffectiveClassSchedule.Slot previous = timeline.previous(date);
-        EnrolmentClassScheduleDay prior = previous == null ? null
-                : scheduleDayRepository.findByEnrolmentClassIdAndScheduleDate(classId, previous.date);
-        return new com.globits.richy.dto.TeachingPdfSession(teacher.getId(), day == null ? null : day.getId(),
-                prior == null ? null : prior.getId());
+        return new com.globits.richy.dto.TeachingPdfSession(teacher.getId(), day == null ? null : day.getId());
     }
 
     @Override
