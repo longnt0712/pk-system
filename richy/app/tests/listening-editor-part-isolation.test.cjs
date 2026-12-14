@@ -27,6 +27,15 @@ test('Listening volume gaps return inside their own bullets with the same answer
     assert.equal(question.question, fixed);
     assert.equal(question.ordinalNumber, 21);
     assert.deepEqual(question.questionAnswers, [{id: 19}]);
+
+    question.question = '<ul><li><p>Other variables: age, education, race,</p></li></ul>' +
+        '<p>}{SPACE}{ and whether born overseas }{SPACE}{ held at Mobile Examination Centers</p>' +
+        '<ul><li><p>Separate statement.</p></li></ul><p>}{SPACE}{ starts a separate sentence.</p>';
+    context.repairListeningVolumeGaps(input);
+    assert.equal(question.question,
+        '<ul><li><p>Other variables: age, education, race, }{SPACE}{ and whether born overseas</p></li></ul>' +
+        '<p>}{SPACE}{ held at Mobile Examination Centers</p>' +
+        '<ul><li><p>Separate statement.</p></li></ul><p>}{SPACE}{ starts a separate sentence.</p>');
 });
 
 const start = source.indexOf('        function isolateListeningEditorParts(');

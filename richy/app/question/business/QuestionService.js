@@ -502,16 +502,30 @@
             var listItem = /(<li\b[^>]*>\s*<p\b[^>]*>(?:(?!<\/?(?:p|li|ul|ol)\b)[\s\S])*?)(<\/p>\s*<\/li>\s*<\/(?:ul|ol)>)/;
             var continuations = /((?:\s*\}\{SPACE\}\{(?:[^<]|<\/?(?:a|b|em|i|span|strong|u)\b[^<>]*>)*<\/p>)+)/;
             var detachedGap = new RegExp(listItem.source + continuations.source, 'gi');
+            // Rich-text saves can wrap a detached gap in its own paragraph.
+            var savedGap = new RegExp(listItem.source +
+                /\s*(<p\b[^>]*>)\s*(\}\{SPACE\}\{(?:[^<]|<\/?(?:a|b|em|i|span|strong|u)\b[^<>]*>)*)<\/p>/.source, 'gi');
+            var incompleteBullet = /(?:[,:]|\b(?:a|an|and|as|at|by|for|from|in|more|of|on|or|the|to|with))$/i;
+            var gapMarker = '}{SPACE}{';
             angular.forEach(test.subQuestions, function (part) {
                 angular.forEach(part && part.subQuestions, function (group) {
                     angular.forEach(group && group.subQuestions, function (question) {
                         if (question && typeof question.question === 'string') {
                             question.question = question.question.replace(detachedGap, function (original, item, listEnd, gapAndSuffix) {
-                                if (item.indexOf('}{SPACE}{') >= 0) { return original; }
+                                if (item.indexOf(gapMarker) >= 0) { return original; }
                                 var lines = gapAndSuffix.replace(/<\/p>$/i, '').split(/<\/p>\s*(?=\}\{SPACE\}\{)/gi);
                                 var firstLine = ' ' + lines.shift().trim();
                                 var followingLines = lines.map(function (line) { return '<p>' + line.trim() + '</p>'; }).join('');
                                 return item + firstLine + listEnd + followingLines;
+                            }).replace(savedGap, function (original, item, listEnd, paragraph, gapAndSuffix) {
+                                var bulletText = item.replace(/<[^>]*>/g, '').replace(/&nbsp;|\u00a0/g, ' ').trim();
+                                if (item.indexOf(gapMarker) >= 0 || !incompleteBullet.test(bulletText)) { return original; }
+                                var nextGap = gapAndSuffix.indexOf(gapMarker, gapMarker.length);
+                                if (nextGap < 0) { return item + ' ' + gapAndSuffix.trimEnd() + listEnd; }
+                                var firstGap = gapAndSuffix.slice(0, nextGap);
+                                if (firstGap.indexOf('<') >= 0) { return original; }
+                                return item + ' ' + firstGap.trimEnd() + listEnd +
+                                    paragraph + gapAndSuffix.slice(nextGap) + '</p>';
                             });
                         }
                     });
