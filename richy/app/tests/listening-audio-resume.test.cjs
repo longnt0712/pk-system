@@ -129,6 +129,36 @@ test('a subset plays only its own recordings and a missing Part file uses the fu
     assert.equal(fallback.audio.src, 'full.mp3'); fallback.audio.metadata(); fallback.audio.finish(); assert.equal(fallback.plays(), 1);
 });
 
+test('an unavailable full recording falls back to all four Parts in order', () => {
+    const partUrls = ['part1.mp3', 'part2.mp3', 'part3.mp3', 'part4.mp3'];
+    for (const mode of ['STUDY', 'SERIOUS']) {
+        const f = fixture({mode});
+        f.vm.listeningPartAudioUrls = partUrls;
+        f.play();
+        assert.equal(f.audio.src, 'full.mp3');
+        f.audio.onerror();
+        assert.equal(f.audio.onerror, null);
+        for (const url of partUrls) {
+            assert.equal(f.audio.src, url);
+            f.audio.metadata(400);
+            f.audio.finish();
+        }
+        assert.deepEqual(f.records(), partUrls.map(source => ({source, seconds: 400})));
+    }
+});
+
+test('whole-test fallback requires four separate tracks and respects assigned Parts', () => {
+    const incomplete = fixture();
+    incomplete.vm.listeningPartAudioUrls = ['part1.mp3', 'part2.mp3', 'part3.mp3', ''];
+    incomplete.play();
+    assert.equal(incomplete.audio.onerror, null);
+
+    const assigned = assignedAudio([4]);
+    assigned.play();
+    assert.equal(assigned.audio.src, 'part4.mp3');
+    assert.equal(assigned.audio.onerror, null);
+});
+
 test('pause saves positions through the existing local/cloud draft alongside answers, annotations and embedded audio', () => {
     const f = fixture(); f.play(); f.audio.metadata(); f.audio.currentTime = 317.1234; f.audio.emit('pause');
     const local = f.drafts.get('7:42:STUDY'), remote = JSON.parse(f.cloud.at(-1).payload);

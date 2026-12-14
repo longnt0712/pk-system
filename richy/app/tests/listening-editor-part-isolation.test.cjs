@@ -2,6 +2,33 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), nodeVm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../question/controllers/IELTSReadingActualTestController.js'), 'utf8');
+
+test('Listening volume gaps return inside their own bullets with the same answer order', () => {
+    const questionService = fs.readFileSync(path.join(__dirname, '../question/business/QuestionService.js'), 'utf8');
+    const serviceStart = questionService.indexOf('        function repairListeningVolumeGaps(');
+    const serviceEnd = questionService.indexOf('        self.reviewStudyMistakes', serviceStart);
+    const context = nodeVm.createContext({angular: {forEach: (items, callback) => (items || []).forEach(callback)}});
+    nodeVm.runInContext(questionService.slice(serviceStart, serviceEnd), context);
+
+    const question = {ordinalNumber: 21, questionAnswers: [{id: 19}],
+        question: '<table><tbody><tr><td><ul><li><p>Check the</p></li></ul> }{SPACE}{ <em>in the last section</em></p>' +
+            '<ul><li><p>Add more</p></li></ul> }{SPACE}{ as well as</p> }{SPACE}{ for this topic</p>' +
+            '<p>}{SPACE}{ starts a separate item</p></td></tr></tbody></table>'};
+    const input = {title: 'Vol 2 LISTENING FULL TEST 1', subQuestions: [{subQuestions: [{subQuestions: [question]}]}]};
+    const original = question.question;
+    context.repairListeningVolumeGaps({...input, title: 'Another Listening test'});
+    assert.equal(question.question, original);
+    context.repairListeningVolumeGaps(input);
+    const fixed = '<table><tbody><tr><td><ul><li><p>Check the }{SPACE}{ <em>in the last section</em></p></li></ul>' +
+        '<ul><li><p>Add more }{SPACE}{ as well as }{SPACE}{ for this topic</p></li></ul>' +
+        '<p>}{SPACE}{ starts a separate item</p></td></tr></tbody></table>';
+    assert.equal(question.question, fixed);
+    context.repairListeningVolumeGaps(input);
+    assert.equal(question.question, fixed);
+    assert.equal(question.ordinalNumber, 21);
+    assert.deepEqual(question.questionAnswers, [{id: 19}]);
+});
+
 const start = source.indexOf('        function isolateListeningEditorParts(');
 const end = source.indexOf('        function buildOneEditorQuestion(', start);
 assert.ok(start >= 0 && end > start);

@@ -4209,6 +4209,7 @@
 
         $scope.$on('$destroy', function () {
             detachMainListeningAudioResume(); resumeAudioDestroyed = true;
+            if (mainAudio) { mainAudio.onerror = null; }
         });
 
         function getMainAudio() {
@@ -4261,6 +4262,16 @@
             return sources.filter(function (source, index) { return source && sources.indexOf(source) === index; });
         }
 
+        function fullListeningPartSources() {
+            var sources = (vm.listeningPartAudioUrls || []).slice(0, 4);
+            if (sources.length !== 4 || !sources.every(function (source, index) {
+                return source && sources.indexOf(source) === index;
+            })) {
+                return [];
+            }
+            return sources;
+        }
+
         function playMainListeningAudio(audioElement) {
             if (resumeAudioDestroyed || readingDraftSubmitted || vm.passageNumber === 4) { return; }
             var playPromise = audioElement.play();
@@ -4290,6 +4301,18 @@
             }, 0);
         }
 
+        function startMainListeningAudio(audioElement, sources) {
+            mainListeningSources = sources;
+            if (!sources.length) { return; }
+            // Resume the latest started track after the contiguous Parts already played.
+            var index = 0;
+            while (index + 1 < sources.length && mainListeningPosition(sources[index]) &&
+                    mainListeningPosition(sources[index + 1])) {
+                index++;
+            }
+            loadMainListeningAudio(audioElement, index);
+        }
+
         vm.setUpAudio = function () {
             if (!vm.isListeningRoute) { return; }
             // The audio element is created by ng-if/ng-show after the test data
@@ -4299,16 +4322,18 @@
                 var audioElement = getMainAudio();
                 if (!audioElement) { return; }
                 rememberMainListeningAudioPosition();
-                mainListeningSources = selectedListeningAudioSources();
-                if (!mainListeningSources.length) { return; }
-                var index = 0;
-                // A track is recorded when it starts. In a sequence, resume the latest
-                // started track after the contiguous Parts already played in this draft.
-                while (index + 1 < mainListeningSources.length && mainListeningPosition(mainListeningSources[index]) &&
-                        mainListeningPosition(mainListeningSources[index + 1])) {
-                    index++;
+                var sources = selectedListeningAudioSources();
+                var partSources = vm.isPartAssignment || vm.isPreviewMode ? [] : fullListeningPartSources();
+                audioElement.onerror = null;
+                if (partSources.length && sources.length && partSources.indexOf(sources[0]) < 0) {
+                    audioElement.onerror = function () {
+                        if (resumeAudioDestroyed || readingDraftSubmitted || vm.passageNumber === 4 ||
+                                mainListeningSources !== sources) { return; }
+                        audioElement.onerror = null;
+                        startMainListeningAudio(audioElement, partSources);
+                    };
                 }
-                loadMainListeningAudio(audioElement, index);
+                startMainListeningAudio(audioElement, sources.length ? sources : partSources);
             }, 0);
         };
 

@@ -490,7 +490,31 @@
             }
 
             var url = baseUrl + restUrl+'/' + 'get_one/' + id;
-            return utils.resolve(url, 'GET', angular.noop, angular.noop);
+            return utils.resolve(url, 'GET', angular.noop, angular.noop).then(repairListeningVolumeGaps);
+        }
+
+        function repairListeningVolumeGaps(test) {
+            if (!test || !/^Vol\s+\d+\s+LISTENING FULL TEST\s+\d+$/i.test(String(test.title || '').trim())) {
+                return test;
+            }
+
+            // Imported list fragments close the bullet before appending the gap and its suffix.
+            var listItem = /(<li\b[^>]*>\s*<p\b[^>]*>(?:(?!<\/?(?:p|li|ul|ol)\b)[\s\S])*?)(<\/p>\s*<\/li>\s*<\/(?:ul|ol)>)/;
+            var continuations = /((?:\s*\}\{SPACE\}\{(?:[^<]|<\/?(?:a|b|em|i|span|strong|u)\b[^<>]*>)*<\/p>)+)/;
+            var detachedGap = new RegExp(listItem.source + continuations.source, 'gi');
+            angular.forEach(test.subQuestions, function (part) {
+                angular.forEach(part && part.subQuestions, function (group) {
+                    angular.forEach(group && group.subQuestions, function (question) {
+                        if (question && typeof question.question === 'string') {
+                            question.question = question.question.replace(detachedGap, function (original, item, listEnd, gapAndSuffix) {
+                                if (item.indexOf('}{SPACE}{') >= 0) { return original; }
+                                return item + gapAndSuffix.replace(/<\/p>\s*/gi, ' ').trimEnd() + listEnd;
+                            });
+                        }
+                    });
+                });
+            });
+            return test;
         }
 
         self.reviewStudyMistakes = function (testId, submissions) {
