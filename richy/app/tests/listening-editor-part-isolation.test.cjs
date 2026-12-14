@@ -20,7 +20,7 @@ test('Listening volume gaps return inside their own bullets with the same answer
     assert.equal(question.question, original);
     context.repairListeningVolumeGaps(input);
     const fixed = '<table><tbody><tr><td><ul><li><p>Check the }{SPACE}{ <em>in the last section</em></p></li></ul>' +
-        '<ul><li><p>Add more }{SPACE}{ as well as }{SPACE}{ for this topic</p></li></ul>' +
+        '<ul><li><p>Add more }{SPACE}{ as well as</p></li></ul><p>}{SPACE}{ for this topic</p>' +
         '<p>}{SPACE}{ starts a separate item</p></td></tr></tbody></table>';
     assert.equal(question.question, fixed);
     context.repairListeningVolumeGaps(input);

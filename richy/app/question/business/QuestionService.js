@@ -508,7 +508,10 @@
                         if (question && typeof question.question === 'string') {
                             question.question = question.question.replace(detachedGap, function (original, item, listEnd, gapAndSuffix) {
                                 if (item.indexOf('}{SPACE}{') >= 0) { return original; }
-                                return item + gapAndSuffix.replace(/<\/p>\s*/gi, ' ').trimEnd() + listEnd;
+                                var lines = gapAndSuffix.replace(/<\/p>$/i, '').split(/<\/p>\s*(?=\}\{SPACE\}\{)/gi);
+                                var firstLine = ' ' + lines.shift().trim();
+                                var followingLines = lines.map(function (line) { return '<p>' + line.trim() + '</p>'; }).join('');
+                                return item + firstLine + listEnd + followingLines;
                             });
                         }
                     });
