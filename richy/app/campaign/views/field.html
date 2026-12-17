@@ -59,12 +59,20 @@
                 <div class="field-weekly-heading">
                     <h2 id="field-weekly-title">Phiếu Hoa Thiêng</h2>
                     <div class="field-weekly-actions">
-                        <button type="button" class="field-button field-export-button" ng-click="vm.exportWeeklyPdf()"
+                        <button type="button" class="field-button field-export-button"
+                            ng-if="!vm.weeklySheets.statistics || vm.weeklySheets.statistics.period != null"
+                            ng-click="vm.loadStatistics()" ng-disabled="vm.weeklySheets.pdf.busy">Thống kê</button>
+                        <button type="button" class="field-button field-export-button" ng-if="vm.weeklySheets.statistics.period == null"
+                            ng-click="vm.loadStatistics(vm.weeklySheets.week)"
+                            ng-disabled="vm.weeklySheets.week == null || vm.weeklySheets.pdf.busy">Thống kê theo lớp</button>
+                        <button type="button" class="field-button" ng-if="vm.weeklySheets.statistics"
+                            ng-click="vm.toggleWeeklyStatistics()">Xem phiếu</button>
+                        <button type="button" class="field-button field-export-button" ng-if="!vm.weeklySheets.statistics" ng-click="vm.exportWeeklyPdf()"
                             ng-disabled="vm.weeklySheets.week == null || vm.weeklySheets.pdf.busy" title="Xuất các phiếu có dữ liệu trong tuần, gồm mọi lớp">Xuất PDF tuần này</button>
                         <button type="button" class="field-button" ng-click="vm.closeWeeklySheets()">Về cánh đồng hoa</button>
                     </div>
                 </div>
-                <div class="field-weekly-controls">
+                <div class="field-weekly-controls" ng-show="!vm.weeklySheets.statistics">
                     <nav class="campaign-advent-weeks" aria-label="Chọn tuần Hoa Thiêng">
                         <button type="button" class="btn btn-default" ng-repeat="week in vm.adventWeeks track by $index"
                             ng-attr-aria-pressed="{{vm.weeklySheets.week === $index}}" ng-click="vm.openWeeklySheets($index)">Tuần {{$index + 1}}</button>
@@ -75,25 +83,102 @@
                             placeholder="Tất cả lớp" label="Chọn lớp để lọc phiếu Hoa Thiêng"></class-tree-picker>
                     </div>
                 </div>
-                <p class="field-weekly-count" role="status" ng-if="vm.weeklySheets.total != null">
+                <p class="field-weekly-count" role="status" ng-if="!vm.weeklySheets.statistics && vm.weeklySheets.total != null">
                     <strong>{{vm.weeklySheets.total}} phiếu</strong> · {{vm.weeklySheets.dates[0]}} – {{vm.weeklySheets.dates[vm.weeklySheets.dates.length - 1]}}
                 </p>
                 <p class="field-weekly-export-status" role="status" ng-if="vm.weeklySheets.pdf.busy">
                     Đang tạo PDF · {{vm.weeklySheets.pdf.pages}}<span ng-if="vm.weeklySheets.pdf.total != null">/{{vm.weeklySheets.pdf.total}}</span> phiếu
                     <button type="button" class="field-link-button" ng-click="vm.cancelWeeklyPdf()">Hủy xuất PDF</button>
                 </p>
-                <p class="field-weekly-export-status" role="status" ng-if="vm.weeklySheets.pdf.message">{{vm.weeklySheets.pdf.message}}</p>
-                <p class="field-error" role="alert" ng-if="vm.weeklySheets.pdf.error">{{vm.weeklySheets.pdf.error}}</p>
+                <p class="field-weekly-export-status" role="status" ng-if="!vm.weeklySheets.statistics && vm.weeklySheets.pdf.message">{{vm.weeklySheets.pdf.message}}</p>
+                <p class="field-error" role="alert" ng-if="!vm.weeklySheets.statistics && vm.weeklySheets.pdf.error">{{vm.weeklySheets.pdf.error}}</p>
             </header>
-            <div class="field-weekly-grid">
-                <article class="field-weekly-paper" ng-repeat="paper in vm.weeklySheets.papers track by paper.student.id" aria-label="Phiếu Hoa Thiêng của {{::paper.student.fullName}}">
-                    <campaign-advent-paper model="paper"></campaign-advent-paper>
-                </article>
+            <section id="field-weekly-statistics" class="field-weekly-statistics" ng-if="vm.weeklySheets.statistics" aria-labelledby="field-weekly-statistics-title">
+                <h3 id="field-weekly-statistics-title" ng-switch="vm.weeklySheets.statistics.period">
+                    <span ng-switch-when="campaign">Tiến độ cả chiến dịch</span>
+                    <span ng-switch-default>{{vm.weeklySheets.statistics.period == null ? 'Số em đã làm theo lớp và tuần' : 'Danh sách các em đã làm theo lớp'}}</span>
+                </h3>
+                <nav class="campaign-advent-weeks" aria-label="Chọn thời gian thống kê">
+                    <button type="button" class="btn btn-default"
+                        ng-attr-aria-pressed="{{vm.weeklySheets.statistics.period === 'campaign'}}"
+                        ng-click="vm.loadStatistics('campaign')">Cả chiến dịch</button>
+                    <button type="button" class="btn btn-default" ng-repeat="week in vm.adventWeeks track by $index"
+                        ng-attr-aria-pressed="{{vm.weeklySheets.statistics.period === $index}}"
+                        ng-click="vm.loadStatistics($index)">Tuần {{$index + 1}}</button>
+                </nav>
+                <p class="field-status" role="status" ng-if="vm.weeklySheets.statistics.loading">Đang tải thống kê…</p>
+                <div class="field-error" role="alert" ng-if="vm.weeklySheets.statistics.error">
+                    {{vm.weeklySheets.statistics.error}} <button type="button" class="field-button" ng-click="vm.loadStatistics(vm.weeklySheets.statistics.period)">Thử lại</button>
+                </div>
+                <div ng-if="vm.weeklySheets.statistics.period === 'campaign' && vm.weeklySheets.statistics.data">
+                    <p>{{vm.weeklySheets.statistics.data.startDate | date:'dd/MM/yyyy'}} – {{vm.weeklySheets.statistics.data.endDate | date:'dd/MM/yyyy'}}</p>
+                    <dl class="field-campaign-totals" aria-label="Tổng số thiếu nhi cả chiến dịch">
+                        <div>
+                            <dt>Đã làm</dt>
+                            <dd>{{vm.weeklySheets.statistics.data.totals.completed | number}} em</dd>
+                        </div>
+                        <div>
+                            <dt>Chưa làm</dt>
+                            <dd>{{vm.weeklySheets.statistics.data.totals.pending | number}} em</dd>
+                        </div>
+                    </dl>
+                    <div class="field-weekly-statistics-table field-campaign-statistics-table" ng-if="vm.weeklySheets.statistics.data.classes.length">
+                        <table aria-label="Tiến độ cả chiến dịch theo lớp">
+                            <thead>
+                                <tr><th scope="col">Lớp</th><th scope="col">Đã làm</th><th scope="col">Chưa làm</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr ng-repeat="row in vm.weeklySheets.statistics.data.classes track by row.id">
+                                    <th scope="row">{{row.name}}</th>
+                                    <td>{{row.completed | number}}</td>
+                                    <td>{{row.pending | number}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p ng-if="vm.weeklySheets.statistics.data.classes.length === 0">Chưa có lớp để thống kê.</p>
+                <div class="field-weekly-statistics-table" ng-if="vm.weeklySheets.statistics.period == null && vm.weeklySheets.statistics.data.classes.length"
+                    tabindex="0" role="region" aria-label="Bảng số em đã làm theo lớp và tuần">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Lớp</th>
+                                <th scope="col" ng-repeat="week in vm.weeklySheets.statistics.data.weeks track by week.week">
+                                    Tuần {{week.week + 1}}
+                                    <small>{{week.dates[0] | date:'dd/MM'}} – {{week.dates[week.dates.length - 1] | date:'dd/MM'}}</small>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="row in vm.weeklySheets.statistics.data.classes track by row.id">
+                                <th scope="row">{{row.name}}</th>
+                                <td ng-repeat="count in row.counts track by $index">{{count}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="field-weekly-class-stats" ng-if="vm.weeklySheets.statistics.period != null && vm.weeklySheets.statistics.period !== 'campaign' && vm.weeklySheets.statistics.data.classes.length">
+                    <article ng-repeat="row in vm.weeklySheets.statistics.data.classes track by row.id">
+                        <h4>{{row.name}} <span>{{row.participants.length}} em đã làm</span></h4>
+                        <ul ng-if="row.participants.length">
+                            <li ng-repeat="participant in row.participants track by participant.id">{{participant.saintName}} {{participant.fullName}}</li>
+                        </ul>
+                    </article>
+                </div>
+                <p ng-if="vm.weeklySheets.statistics.data">Có ít nhất một lượt tích hoặc lời nguyện trong thời gian đã chọn được tính là đã làm.</p>
+            </section>
+            <div ng-show="!vm.weeklySheets.statistics">
+                <div class="field-weekly-grid">
+                    <article class="field-weekly-paper" ng-repeat="paper in vm.weeklySheets.papers track by paper.student.id" aria-label="Phiếu Hoa Thiêng của {{::paper.student.fullName}}">
+                        <campaign-advent-paper model="paper"></campaign-advent-paper>
+                    </article>
+                </div>
+                <p class="field-status" role="status" ng-if="vm.weeklySheets.loading">Đang tải phiếu Hoa Thiêng…</p>
+                <p class="field-empty" ng-if="vm.weeklySheets.total === 0 && !vm.weeklySheets.loading && !vm.weeklySheets.error">Tuần này chưa có phiếu có lượt tích hoặc lời nguyện trong danh sách đang lọc.</p>
+                <div class="field-error" role="alert" ng-if="vm.weeklySheets.error">{{vm.weeklySheets.error}} <button type="button" class="field-button" ng-click="vm.loadWeeklySheets()">Thử lại</button></div>
+                <div class="field-weekly-more" ng-if="vm.weeklySheets.afterId && !vm.weeklySheets.error"><button type="button" class="field-button" ng-click="vm.loadWeeklySheets()" ng-disabled="vm.weeklySheets.loading">Xem thêm phiếu</button></div>
             </div>
-            <p class="field-status" role="status" ng-if="vm.weeklySheets.loading">Đang tải phiếu Hoa Thiêng…</p>
-            <p class="field-empty" ng-if="vm.weeklySheets.total === 0 && !vm.weeklySheets.loading && !vm.weeklySheets.error">Tuần này chưa có phiếu có lượt tích hoặc lời nguyện trong danh sách đang lọc.</p>
-            <div class="field-error" role="alert" ng-if="vm.weeklySheets.error">{{vm.weeklySheets.error}} <button type="button" class="field-button" ng-click="vm.loadWeeklySheets()">Thử lại</button></div>
-            <div class="field-weekly-more" ng-if="vm.weeklySheets.afterId && !vm.weeklySheets.error"><button type="button" class="field-button" ng-click="vm.loadWeeklySheets()" ng-disabled="vm.weeklySheets.loading">Xem thêm phiếu</button></div>
         </div>
     </section>
     <section class="field-dialog" ng-if="vm.selected" role="dialog" aria-modal="true" aria-labelledby="field-dialog-title" campaign-field-dialog>

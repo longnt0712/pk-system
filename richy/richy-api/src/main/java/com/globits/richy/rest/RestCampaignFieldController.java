@@ -42,6 +42,19 @@ public class RestCampaignFieldController {
         if (classId != null) { selectedClasses.add(classId); }
         return response(service.weeklySheets(id,week,selectedClasses,q,afterId,size));
     }
+    @RequestMapping(value="/api/campaigns/{id}/field/sheets/statistics",method=RequestMethod.GET)
+    public ResponseEntity<CampaignFieldDto.SheetStatistics> weeklyStatistics(@PathVariable("id") Long id) {
+        return response(service.weeklyStatistics(id));
+    }
+    @RequestMapping(value="/api/campaigns/{id}/field/sheets/statistics/campaign",method=RequestMethod.GET)
+    public ResponseEntity<CampaignFieldDto.CampaignStatistics> campaignStatistics(@PathVariable("id") Long id) {
+        return response(service.campaignStatistics(id));
+    }
+    @RequestMapping(value="/api/campaigns/{id}/field/sheets/statistics/participants",method=RequestMethod.GET)
+    public ResponseEntity<CampaignFieldDto.WeeklyClassParticipants> weeklyClassParticipants(@PathVariable("id") Long id,
+            @RequestParam(value="week",required=false) Integer week) {
+        return response(service.weeklyClassParticipants(id,week));
+    }
     @RequestMapping(value="/public/campaigns/{id}/field/classes",method=RequestMethod.GET)
     public ResponseEntity<List<CampaignFieldDto.ClassOption>> classes(@PathVariable("id") Long id) {return response(service.classes(id));}
     @RequestMapping(value="/api/campaigns/{id}/field/export",method=RequestMethod.GET)

@@ -1,6 +1,7 @@
 package com.globits.richy.service.impl;
 
 import java.time.*;
+import java.text.Collator;
 import java.text.Normalizer;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -87,6 +88,117 @@ public class CampaignFieldService {
         return dto;
     }
 
+    @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
+    public CampaignFieldDto.SheetStatistics weeklyStatistics(Long id) {
+        Campaign campaign = campaign(id);
+        List<String> keys = itemKeys(campaign);
+        String prayerKey = AdventFlowerRules.matches(campaign) ? AdventFlowerRules.PRAYER_KEY : null;
+        LocalDate today = LocalDate.now(clock);
+        int weekCount = new CampaignFlowerService.SheetWeek(campaign, 0, today).count;
+        CampaignFieldDto.SheetStatistics result = new CampaignFieldDto.SheetStatistics();
+        for (CampaignFieldDto.ClassOption option : classOptions()) {
+            result.classes.add(new CampaignFieldDto.ClassParticipation(option.id, option.name));
+        }
+        CampaignFieldDto.ClassParticipation unassigned = new CampaignFieldDto.ClassParticipation(0L, "Chưa xếp lớp");
+        for (int week = 0; week < weekCount; week++) {
+            CampaignFlowerService.SheetWeek dates = new CampaignFlowerService.SheetWeek(campaign, week, today);
+            CampaignFieldDto.SheetWeek column = new CampaignFieldDto.SheetWeek();
+            fillSheetDates(column, dates);
+            result.weeks.add(column);
+
+            Map<Long, Long> counts = new HashMap<>();
+            for (Object[] row : field.weeklyParticipationByClass(id, keys, prayerKey, dates.first.toString(), dates.last.toString())) {
+                counts.put(row[0] == null ? 0L : number(row[0]), number(row[1]));
+            }
+            for (CampaignFieldDto.ClassParticipation row : result.classes) {
+                row.counts.add(counts.getOrDefault(row.id, 0L));
+            }
+            unassigned.counts.add(counts.getOrDefault(unassigned.id, 0L));
+        }
+        if (unassigned.counts.stream().anyMatch(count -> count > 0)) {
+            result.classes.add(unassigned);
+        }
+        return result;
+    }
+
+    @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
+    public CampaignFieldDto.CampaignStatistics campaignStatistics(Long id) {
+        Campaign campaign = campaign(id);
+        List<String> keys = itemKeys(campaign);
+        String prayerKey = AdventFlowerRules.matches(campaign) ? AdventFlowerRules.PRAYER_KEY : null;
+        LocalDate today = LocalDate.now(clock);
+        int weekCount = new CampaignFlowerService.SheetWeek(campaign, 0, today).count;
+        Set<Long> completed = new HashSet<>();
+        for (int week = 0; week < weekCount; week++) {
+            CampaignFlowerService.SheetWeek dates = new CampaignFlowerService.SheetWeek(campaign, week, today);
+            for (Number studentId : field.weeklyStudentIds(id, keys, prayerKey, dates.first.toString(), dates.last.toString())) {
+                completed.add(studentId.longValue());
+            }
+        }
+
+        CampaignFieldDto.CampaignStatistics result = new CampaignFieldDto.CampaignStatistics();
+        result.startDate = campaign.getStartDate();
+        result.endDate = AdventFlowerRules.lastPracticeDate(campaign);
+        Map<Long, CampaignFieldDto.ClassProgress> byClass = new LinkedHashMap<>();
+        for (CampaignFieldDto.ClassOption option : classOptions()) {
+            byClass.put(option.id, new CampaignFieldDto.ClassProgress(option.id, option.name));
+        }
+        CampaignFieldDto.ClassProgress unassigned = new CampaignFieldDto.ClassProgress(0L, "Chưa xếp lớp");
+        Set<Long> counted = new HashSet<>();
+        Set<Long> assigned = new HashSet<>();
+        for (Object[] row : field.studentClassMemberships()) {
+            long studentId = number(row[0]);
+            boolean hasParticipated = completed.contains(studentId);
+            if (counted.add(studentId)) { result.totals.add(hasParticipated); }
+            if (row[1] == null) { continue; }
+            assigned.add(studentId);
+            CampaignFieldDto.ClassProgress progress = byClass.get(number(row[1]));
+            if (progress != null) { progress.add(hasParticipated); }
+        }
+        result.classes.addAll(byClass.values());
+        counted.removeAll(assigned);
+        if (!counted.isEmpty()) {
+            for (Long studentId : counted) { unassigned.add(completed.contains(studentId)); }
+            result.classes.add(unassigned);
+        }
+        return result;
+    }
+
+    @Secured({"ROLE_ADMIN","ROLE_EDUCATION_MANAGEMENT","ROLE_STUDENT_MANAGEMENT"})
+    public CampaignFieldDto.WeeklyClassParticipants weeklyClassParticipants(Long id, Integer week) {
+        Campaign campaign = campaign(id);
+        CampaignFlowerService.SheetWeek dates = new CampaignFlowerService.SheetWeek(campaign, week, LocalDate.now(clock));
+        CampaignFieldDto.WeeklyClassParticipants result = new CampaignFieldDto.WeeklyClassParticipants();
+        fillSheetDates(result, dates);
+
+        Map<Long, CampaignFieldDto.ClassParticipants> byClass = new LinkedHashMap<>();
+        for (CampaignFieldDto.ClassOption option : classOptions()) {
+            byClass.put(option.id, new CampaignFieldDto.ClassParticipants(option.id, option.name));
+        }
+        CampaignFieldDto.ClassParticipants unassigned = new CampaignFieldDto.ClassParticipants(0L, "Chưa xếp lớp");
+        String prayerKey = AdventFlowerRules.matches(campaign) ? AdventFlowerRules.PRAYER_KEY : null;
+        for (Object[] row : field.weeklyParticipantsByClass(id, itemKeys(campaign), prayerKey, dates.first.toString(), dates.last.toString())) {
+            CampaignFieldDto.ClassParticipants members = row[5] == null ? unassigned : byClass.get(number(row[5]));
+            if (members == null) { continue; }
+            CampaignFieldDto.Participant participant = new CampaignFieldDto.Participant();
+            fillParticipant(participant, row);
+            members.participants.add(participant);
+        }
+        if (!unassigned.participants.isEmpty()) { byClass.put(unassigned.id, unassigned); }
+        Collator vietnamese = Collator.getInstance(new Locale("vi", "VN"));
+        Comparator<CampaignFieldDto.Participant> byName = Comparator
+                .comparing((CampaignFieldDto.Participant participant) -> participant.fullName, vietnamese)
+                .thenComparing(participant -> participant.id)
+                .thenComparing(participant -> participant.saintName);
+        for (CampaignFieldDto.ClassParticipants members : byClass.values()) {
+            members.participants.sort(byName);
+            Set<Long> participantIds = new HashSet<>();
+            members.participants.removeIf(participant -> !participantIds.add(participant.id));
+            result.classes.add(members);
+        }
+        return result;
+    }
+
     private static void fillSheetDates(CampaignFieldDto.SheetWeek sheet, CampaignFlowerService.SheetWeek dates) {
         sheet.week = dates.index;
         sheet.weekCount = dates.count;
@@ -112,6 +224,9 @@ public class CampaignFieldService {
     }
     public List<CampaignFieldDto.ClassOption> classes(Long id) {
         campaign(id);
+        return classOptions();
+    }
+    private List<CampaignFieldDto.ClassOption> classOptions() {
         List<CampaignFieldDto.ClassOption> result=new ArrayList<>();
         for(Object[] row:field.classes()) {
             CampaignFieldDto.ClassOption option=new CampaignFieldDto.ClassOption(); option.id=number(row[0]); option.name=clean(row[1]);

@@ -312,6 +312,10 @@ public class CampaignFieldTest {
         login("ROLE_STUDENT");
         try { service.weeklySheets(5L, 0, null, "", null, 1); fail("Expected management role"); }
         catch (AccessDeniedException expected) { }
+        try { service.weeklyStatistics(5L); fail("Expected management role for statistics"); }
+        catch (AccessDeniedException expected) { }
+        try { service.weeklyClassParticipants(5L, 0); fail("Expected management role for class lists"); }
+        catch (AccessDeniedException expected) { }
         login("ROLE_STUDENT_MANAGEMENT");
         CampaignFieldDto.SheetPage first = service.weeklySheets(5L, 0, null, "", null, 1);
         assertEquals(Long.valueOf(2), first.total);
@@ -347,8 +351,100 @@ public class CampaignFieldTest {
                 .andExpect(status().isOk()).andReturn();
         assertEquals(1, mapper.readTree(singleClass.getResponse().getContentAsByteArray()).path("total").asInt());
         mvc.perform(get("/public/campaigns/5/field/sheets")).andExpect(status().isNotFound());
+        execute("insert into tbl_enrolment_class(id,name,school_id) values(14,'Lớp mới',2)");
+        MvcResult stats = mvc.perform(get("/api/campaigns/5/field/sheets/statistics")).andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store, max-age=0")).andReturn();
+        com.fasterxml.jackson.databind.JsonNode statistics = mapper.readTree(stats.getResponse().getContentAsByteArray());
+        assertEquals(5, statistics.path("weeks").size());
+        assertEquals("2027-01-02", statistics.path("weeks").get(4).path("dates").get(6).asText());
+        Map<Integer, String> counts = new HashMap<>();
+        for (com.fasterxml.jackson.databind.JsonNode row : statistics.path("classes")) {
+            counts.put(row.path("id").asInt(), row.path("counts").toString());
+        }
+        assertEquals("[1,0,0,0,0]", counts.get(12));
+        assertEquals("[2,0,0,0,0]", counts.get(13));
+        assertEquals("[0,0,0,0,0]", counts.get(14));
+        assertEquals("[0,1,0,0,0]", counts.get(0));
+        assertEquals(4, counts.size());
+        assertFalse(statistics.toString().contains("prayerText"));
+        assertFalse(statistics.toString().contains("fullName"));
+        mvc.perform(get("/public/campaigns/5/field/sheets/statistics")).andExpect(status().isNotFound());
+        execute("insert into tbl_person values(1,'Đa Minh','Nguyễn','Em Z','',12)");
+        MvcResult participants = mvc.perform(get("/api/campaigns/5/field/sheets/statistics/participants").param("week", "0"))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store, max-age=0")).andReturn();
+        com.fasterxml.jackson.databind.JsonNode classLists = mapper.readTree(participants.getResponse().getContentAsByteArray());
+        assertEquals(0, classLists.path("week").asInt());
+        Map<Integer, List<String>> names = new HashMap<>();
+        for (com.fasterxml.jackson.databind.JsonNode row : classLists.path("classes")) {
+            List<String> members = new ArrayList<>();
+            for (com.fasterxml.jackson.databind.JsonNode member : row.path("participants")) {
+                members.add(member.path("saintName").asText() + " " + member.path("fullName").asText());
+            }
+            names.put(row.path("id").asInt(), members);
+        }
+        assertEquals(Collections.singletonList("Đa Minh Nguyễn Em 1"), names.get(12));
+        assertEquals(Arrays.asList("Đa Minh Nguyễn Em 1", "Đa Minh Nguyễn Em 2"), names.get(13));
+        assertTrue(names.get(14).isEmpty());
+        assertFalse(names.containsKey(0));
+        assertFalse(classLists.toString().contains("prayerText"));
+        mvc.perform(get("/public/campaigns/5/field/sheets/statistics/participants").param("week", "0")).andExpect(status().isNotFound());
+        CampaignFieldDto.WeeklyClassParticipants nextWeek = service.weeklyClassParticipants(5L, 1);
+        CampaignFieldDto.ClassParticipants unassignedMembers = nextWeek.classes.get(nextWeek.classes.size() - 1);
+        assertEquals(Long.valueOf(0), unassignedMembers.id);
+        assertEquals(1, unassignedMembers.participants.size());
+        assertEquals(Long.valueOf(10), unassignedMembers.participants.get(0).id);
         assertFalse(json.toString().contains("paintColor"));
         assertFalse(json.toString().contains("token"));
+    }
+
+    @Test public void campaignTotalsCountEachStudentOnceAndIncludeStudentsWithNoEntries() throws Exception {
+        campaign.setName("Hoa Thiêng Mùa Vọng – Giáng Sinh 2026");
+        campaign.setStartDate("2026-11-29");
+        campaign.setEndDate("2027-01-03");
+        participant(12, 1, 12, 1);
+        participant(13, 1, 13, 1);
+        participant(14, 1, 13, 1);
+        participant(15, 1, null, 1);
+        execute("insert into tbl_enrolment_class(id,name,school_id) values(14,'Lớp mới',2)");
+        execute("insert into tbl_person values(2,'Đa Minh','Nguyễn','Em Z','',null)");
+        check(1, "2026-11-29", key, true);
+        check(1, "2027-01-02", key, true);
+        check(2, "2026-11-29", key, true);
+        check(3, "2026-12-06", key, true);
+        check(6, "2026-12-06", key, true);
+        check(10, "2026-12-06", key, true);
+        check(12, "2027-01-03", key, true);
+        check(13, "2026-11-29", "advent-weekly-prayer", false);
+        check(13, "2026-12-01", "advent-weekly-prayer", true);
+        check(13, "2026-12-06", "advent-weekly-prayer", true);
+        execute("update tbl_campaign_flower_entry set prayer_text='Lời nguyện' where student_id=13 and completed=1");
+        execute("update tbl_campaign_flower_entry set prayer_text='' where student_id=13 and completed=0");
+        check(14, "2026-12-06", key, false);
+        check(14, "2026-12-06", "retired", true);
+
+        login("ROLE_STUDENT");
+        try { service.campaignStatistics(5L); fail("Expected management role for campaign totals"); }
+        catch (AccessDeniedException expected) { }
+        login("ROLE_STUDENT_MANAGEMENT");
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(context.getBean(RestCampaignFieldController.class)).build();
+        MvcResult response = mvc.perform(get("/api/campaigns/5/field/sheets/statistics/campaign"))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store, max-age=0")).andReturn();
+        com.fasterxml.jackson.databind.JsonNode statistics = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(response.getResponse().getContentAsByteArray());
+        assertEquals("2026-11-29", statistics.path("startDate").asText());
+        assertEquals("2027-01-02", statistics.path("endDate").asText());
+        assertEquals(4, statistics.path("totals").path("completed").asInt());
+        assertEquals(3, statistics.path("totals").path("pending").asInt());
+        Map<Integer, List<Integer>> counts = new HashMap<>();
+        for (com.fasterxml.jackson.databind.JsonNode row : statistics.path("classes")) {
+            counts.put(row.path("id").asInt(), Arrays.asList(row.path("completed").asInt(), row.path("pending").asInt()));
+        }
+        assertEquals(Arrays.asList(1, 1), counts.get(12));
+        assertEquals(Arrays.asList(3, 1), counts.get(13));
+        assertEquals(Arrays.asList(0, 0), counts.get(14));
+        assertEquals(Arrays.asList(1, 1), counts.get(0));
+        assertFalse(statistics.toString().contains("fullName"));
+        mvc.perform(get("/public/campaigns/5/field/sheets/statistics/campaign")).andExpect(status().isNotFound());
     }
 
     @Test public void classExportRequiresAdminAndIncludesManagersAndZeroGardens() {

@@ -31,6 +31,15 @@
         this.fieldSheets = function (id, filters) {
             return $http.get(privateUrl + '/' + id + '/field/sheets', {params: filters, timeout: 20000});
         };
+        this.fieldSheetStatistics = function (id) {
+            return $http.get(privateUrl + '/' + id + '/field/sheets/statistics', {timeout: 20000});
+        };
+        this.fieldCampaignStatistics = function (id) {
+            return $http.get(privateUrl + '/' + id + '/field/sheets/statistics/campaign', {timeout: 20000});
+        };
+        this.fieldSheetClassParticipants = function (id, week) {
+            return $http.get(privateUrl + '/' + id + '/field/sheets/statistics/participants', {params: {week: week}, timeout: 20000});
+        };
         var flowerUrl = settings.api.baseUrl + 'public/campaign-flower/';
         this.scanStudentQr = function (studentCode) { return $http.post(flowerUrl + 'scan', {studentCode: studentCode}, {skipSessionAuth: true}); };
         this.studentLanding = function (token) { return $http.get(flowerUrl + encodeURIComponent(token), {skipSessionAuth: true}); };

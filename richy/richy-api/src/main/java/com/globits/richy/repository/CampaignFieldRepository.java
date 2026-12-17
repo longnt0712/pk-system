@@ -49,23 +49,68 @@ public class CampaignFieldRepository {
     private Query weeklyParticipantsQuery(Long campaignId, List<String> keys, String prayerKey, String start, String end,
             List<Long> classIds, String search, Long afterId, int limit) {
         String projection = limit == 0 ? "count(*)" : "top " + limit + " " + IDENTITY;
+        String sql = "select " + projection + PARTICIPANTS + " where " + scope(true) + filters(classIds, search)
+                + weeklyParticipation(keys, prayerKey);
+        if (afterId != null) { sql += " and u.id>:afterId"; }
+        if (limit > 0) { sql += " order by u.id asc"; }
+        Query query = weeklyQuery(sql, campaignId, keys, prayerKey, start, end);
+        bindFilters(query, classIds, search);
+        if (afterId != null) { query.setParameter("afterId", afterId); }
+        return query;
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Object[]> weeklyParticipationByClass(Long campaignId, List<String> keys, String prayerKey, String start, String end) {
+        String sql = "select c.id as class_id, count(distinct u.id) as participants"
+                + weeklyClassParticipation(keys, prayerKey) + " group by c.id";
+        return weeklyQuery(sql, campaignId, keys, prayerKey, start, end).getResultList();
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Object[]> weeklyParticipantsByClass(Long campaignId, List<String> keys, String prayerKey, String start, String end) {
+        String sql = "select distinct " + IDENTITY + ", c.id as class_id" + weeklyClassParticipation(keys, prayerKey);
+        return weeklyQuery(sql, campaignId, keys, prayerKey, start, end).getResultList();
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Number> weeklyStudentIds(Long campaignId, List<String> keys, String prayerKey, String start, String end) {
+        String sql = "select distinct u.id as student_id" + PARTICIPANTS + " where " + scope(false)
+                + weeklyParticipation(keys, prayerKey);
+        return weeklyQuery(sql, campaignId, keys, prayerKey, start, end).getResultList();
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Object[]> studentClassMemberships() {
+        return entityManager.createNativeQuery("select distinct u.id as student_id, c.id as class_id"
+                + participantsWithClasses() + " where " + scope(false)).getResultList();
+    }
+
+    private static String participantsWithClasses() {
+        return PARTICIPANTS
+                + " left join tbl_enrolment_class c on c.school_id=2 and (c.id=p.class_id"
+                + " or exists (select 1 from tbl_user_enrolment_class uc where uc.user_id=u.id and uc.enrolment_class_id=c.id))";
+    }
+
+    private static String weeklyClassParticipation(List<String> keys, String prayerKey) {
+        return participantsWithClasses() + " where " + scope(true) + weeklyParticipation(keys, prayerKey);
+    }
+
+    private static String weeklyParticipation(List<String> keys, String prayerKey) {
         String practice = keys.isEmpty() ? "1=0" : "(e.completed=1 and e.item_key in (" + parameters("key", keys.size()) + "))";
         // A cleared legacy prayer takes precedence over any later duplicate in the same week.
         String prayer = prayerKey == null ? "" : " or (e.item_key=:prayer and ltrim(rtrim(e.prayer_text))<>''"
                 + " and e.entry_date=(select min(pw.entry_date) from tbl_campaign_flower_entry pw"
                 + " where pw.campaign_id=e.campaign_id and pw.student_id=e.student_id and pw.item_key=:prayer"
                 + " and pw.entry_date between :start and :end and pw.prayer_text is not null))";
-        String sql = "select " + projection + PARTICIPANTS + " where " + scope(true) + filters(classIds, search)
-                + " and exists (select 1 from tbl_campaign_flower_entry e where e.student_id=u.id"
+        return " and exists (select 1 from tbl_campaign_flower_entry e where e.student_id=u.id"
                 + " and e.campaign_id=:campaign and e.entry_date between :start and :end and (" + practice + prayer + "))";
-        if (afterId != null) { sql += " and u.id>:afterId"; }
-        if (limit > 0) { sql += " order by u.id asc"; }
+    }
+
+    private Query weeklyQuery(String sql, Long campaignId, List<String> keys, String prayerKey, String start, String end) {
         Query query = entityManager.createNativeQuery(sql);
         query.setParameter("campaign", campaignId).setParameter("start", start).setParameter("end", end);
         bindParameters(query, "key", keys);
         if (prayerKey != null) { query.setParameter("prayer", prayerKey); }
-        bindFilters(query, classIds, search);
-        if (afterId != null) { query.setParameter("afterId", afterId); }
         return query;
     }
 

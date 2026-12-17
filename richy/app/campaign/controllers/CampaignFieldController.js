@@ -189,6 +189,35 @@
                     gallery.error = (error.data && error.data.message) || 'Chưa tải được các phiếu Hoa Thiêng. Vui lòng thử lại.';
                 }).finally(function () { gallery.loading = false; });
             };
+            vm.loadStatistics = function (period) {
+                var gallery = vm.weeklySheets;
+                if (!gallery || !vm.canSeeManagers()) { return; }
+                if (gallery.statistics && gallery.statistics.loading && gallery.statistics.period === period) { return; }
+                var statistics = gallery.statistics = {loading: true, period: period};
+                function current() {
+                    return gallery === vm.weeklySheets && statistics === gallery.statistics && vm.canSeeManagers();
+                }
+                var request;
+                if (period === 'campaign') {
+                    request = service.fieldCampaignStatistics(vm.campaign.id);
+                } else if (period == null) {
+                    request = service.fieldSheetStatistics(vm.campaign.id);
+                } else {
+                    request = service.fieldSheetClassParticipants(vm.campaign.id, period);
+                }
+                return request.then(function (response) {
+                    if (current()) { statistics.data = response.data; }
+                }, function (error) {
+                    if (!current()) { return; }
+                    if (error.status === 401 || error.status === 403) { loseManagedAccess(); return; }
+                    statistics.error = (error.data && error.data.message) || 'Chưa tải được thống kê Hoa Thiêng.';
+                }).finally(function () { statistics.loading = false; });
+            };
+            vm.toggleWeeklyStatistics = function () {
+                if (!vm.weeklySheets) { return; }
+                if (vm.weeklySheets.statistics) { vm.weeklySheets.statistics = null; return; }
+                return vm.loadStatistics();
+            };
             vm.cancelWeeklyPdf = function () {
                 if (vm.weeklySheets) { vm.weeklySheets.pdf = null; }
             };
@@ -306,7 +335,9 @@
             var timer = $timeout(function () { var button = element[0].querySelector('button'); if (button) { button.focus(); } }, 0, false);
             function key(event) {
                 if (event.key === 'Escape') {
-                    scope.$evalAsync(scope.vm.weeklySheets ? scope.vm.closeWeeklySheets : scope.vm.exportDialog ? scope.vm.closeExport : scope.vm.closeGarden);
+                    var gallery = scope.vm.weeklySheets;
+                    scope.$evalAsync(gallery ? (gallery.statistics ? scope.vm.toggleWeeklyStatistics : scope.vm.closeWeeklySheets)
+                        : scope.vm.exportDialog ? scope.vm.closeExport : scope.vm.closeGarden);
                 }
                 if (event.key === 'Tab') {
                     var items = Array.prototype.filter.call(element[0].querySelectorAll('button:not([disabled]),input:not([disabled]),[tabindex="0"]'), function (item) { return item.getClientRects().length; });

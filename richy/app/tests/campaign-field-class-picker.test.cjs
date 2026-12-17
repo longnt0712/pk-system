@@ -20,8 +20,8 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
         for (const {width, advent, manager = false} of [{width: 1366}, {width: 390}, {width: 390, advent: true},
             {width: 1366, advent: true, manager: true}]) {
             const page = await browser.newPage({viewport: {width, height: 850}});
-            const requests = [], sheetWeeks = [], galleryReads = [], errors = [];
-            let classReads = 0;
+            const requests = [], sheetWeeks = [], galleryReads = [], classStatisticsWeeks = [], errors = [];
+            let classReads = 0, statisticsReads = 0;
             page.on('pageerror', error => errors.push(error.message));
             await page.route('**/*', route => {
                 const request = route.request(), url = new URL(request.url());
@@ -48,6 +48,31 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                         sheetWeeks.push(week);
                         result = week === '1' ? {week: 1, weekCount: 5, dates: ['2026-12-06', '2026-12-07'], checks: [], prayerWritten: false}
                             : {week: 0, weekCount: 5, dates: ['2026-11-29', '2026-11-30'], checks: [{date: '2026-11-29', itemKey: 'p'}], prayerWritten: true};
+                    } else if (manager && url.pathname === '/service/api/campaigns/5/field/sheets/statistics') {
+                        statisticsReads++;
+                        assert.equal(url.search, '');
+                        result = {
+                            weeks: [{week: 0, dates: ['2026-11-29', '2026-12-05']}, {week: 1, dates: ['2026-12-06', '2026-12-12']}],
+                            classes: [{id: 10, name: 'Ấu Nhi', counts: [2, 1]}, {id: 11, name: 'Lucia - Vâng Lời', counts: [1, 0]}]
+                        };
+                    } else if (manager && url.pathname === '/service/api/campaigns/5/field/sheets/statistics/campaign') {
+                        assert.equal(url.search, '');
+                        result = {
+                            startDate: '2026-11-29', endDate: '2027-01-02', totals: {completed: 2, pending: 3},
+                            classes: [{id: 10, name: 'Ấu Nhi', completed: 2, pending: 3}, {id: 11, name: 'Lucia - Vâng Lời', completed: 1, pending: 0}]
+                        };
+                    } else if (manager && url.pathname === '/service/api/campaigns/5/field/sheets/statistics/participants') {
+                        const week = url.searchParams.get('week');
+                        classStatisticsWeeks.push(week);
+                        const an = {id: 1, saintName: 'Đa Minh', fullName: 'Em An'};
+                        const binh = {id: 2, saintName: 'Anna', fullName: 'Em Bình'};
+                        result = {
+                            week: Number(week),
+                            classes: [
+                                {id: 10, name: 'Ấu Nhi', participants: week === '0' ? [an, binh] : [an]},
+                                {id: 11, name: 'Lucia - Vâng Lời', participants: week === '0' ? [binh] : []}
+                            ]
+                        };
                     } else if (manager && url.pathname === '/service/api/campaigns/5/field/sheets') {
                         const week = url.searchParams.get('week'), afterId = url.searchParams.get('afterId');
                         const classIds = url.searchParams.getAll('classIds');
@@ -145,6 +170,42 @@ test('Hoa thiêng uses the real class tree with public filtering on desktop and 
                     assert.equal(await paper.count(), 0);
                     assert.equal(await binh.locator('.campaign-advent-class > span').textContent(), 'Ấu Nhi');
                     assert.match(await weeklyClass.innerText(), /Ấu Nhi.*Lucia.*Ca đoàn/);
+                    await gallery.getByRole('button', {name: 'Thống kê', exact: true}).click();
+                    const stats = gallery.getByRole('region', {name: /Bảng số em/});
+                    await stats.getByRole('columnheader', {name: /Tuần 1/}).waitFor();
+                    assert.equal(await stats.getByRole('columnheader', {name: /Tuần 2/}).count(), 1);
+                    assert.deepEqual(await stats.getByRole('row', {name: /Lucia/}).getByRole('cell').allTextContents(), ['1', '0']);
+                    assert.equal(statisticsReads, 1);
+                    await page.setViewportSize({width: 390, height: 850});
+                    assert.ok(await stats.evaluate(element => element.scrollWidth > element.clientWidth));
+                    await gallery.getByRole('button', {name: 'Thống kê theo lớp', exact: true}).click();
+                    const classStats = gallery.getByRole('region', {name: 'Danh sách các em đã làm theo lớp'});
+                    const auNhi = classStats.getByRole('article').filter({hasText: 'Ấu Nhi'});
+                    const lucia = classStats.getByRole('article').filter({hasText: 'Lucia - Vâng Lời'});
+                    await auNhi.getByRole('heading', {name: /2 em đã làm/}).waitFor();
+                    assert.deepEqual(await auNhi.getByRole('listitem').allTextContents(), ['Đa Minh Em An', 'Anna Em Bình']);
+                    assert.deepEqual(await lucia.getByRole('listitem').allTextContents(), ['Anna Em Bình']);
+                    assert.ok(await classStats.evaluate(element => element.scrollWidth <= element.clientWidth));
+                    const weekTwo = classStats.getByRole('button', {name: 'Tuần 2', exact: true});
+                    await weekTwo.click();
+                    await lucia.getByRole('heading', {name: /0 em đã làm/}).waitFor();
+                    assert.equal(await weekTwo.getAttribute('aria-pressed'), 'true');
+                    assert.deepEqual(await auNhi.getByRole('listitem').allTextContents(), ['Đa Minh Em An']);
+                    assert.deepEqual(classStatisticsWeeks, ['0', '1']);
+                    await classStats.getByRole('button', {name: 'Cả chiến dịch'}).click();
+                    const campaignStats = gallery.getByRole('region', {name: 'Tiến độ cả chiến dịch', exact: true});
+                    const campaignTable = campaignStats.getByRole('table', {name: 'Tiến độ cả chiến dịch theo lớp'});
+                    await campaignTable.waitFor();
+                    assert.deepEqual(await campaignStats.locator('dt').allTextContents(), ['Đã làm', 'Chưa làm']);
+                    assert.deepEqual(await campaignStats.locator('dd').allTextContents(), ['2 em', '3 em']);
+                    assert.deepEqual(await campaignTable.getByRole('row', {name: /Lucia/}).getByRole('cell').allTextContents(), ['1', '0']);
+                    assert.equal(await campaignStats.getByRole('button', {name: 'Cả chiến dịch'}).getAttribute('aria-pressed'), 'true');
+                    assert.ok(await campaignStats.evaluate(element => element.scrollWidth <= element.clientWidth));
+                    await page.setViewportSize({width, height: 850});
+                    await gallery.getByRole('button', {name: 'Xem phiếu', exact: true}).click();
+                    assert.match(await weeklyClass.innerText(), /Lucia/);
+                    await binh.waitFor();
+                    assert.equal(await gallery.getByRole('button', {name: 'Tuần 1', exact: true}).getAttribute('aria-pressed'), 'true');
                     const [download] = await Promise.all([
                         Promise.race([
                             page.waitForEvent('download', {timeout: 20000}).catch(async error => {

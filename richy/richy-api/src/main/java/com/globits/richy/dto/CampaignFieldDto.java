@@ -41,6 +41,57 @@ public class CampaignFieldDto {
         public Long total;
         public Long nextAfterId;
     }
+    public static class SheetStatistics {
+        public List<SheetWeek> weeks = new ArrayList<>();
+        public List<ClassParticipation> classes = new ArrayList<>();
+    }
+    public static class CampaignStatistics {
+        public String startDate;
+        public String endDate;
+        public Participation totals = new Participation();
+        public List<ClassProgress> classes = new ArrayList<>();
+    }
+    public static class Participation {
+        public long completed;
+        public long pending;
+
+        public void add(boolean hasParticipated) {
+            if (hasParticipated) { completed++; }
+            else { pending++; }
+        }
+    }
+    public static class ClassProgress extends Participation {
+        public Long id;
+        public String name;
+
+        public ClassProgress(Long id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+    }
+    public static class ClassParticipation {
+        public Long id;
+        public String name;
+        public List<Long> counts = new ArrayList<>();
+
+        public ClassParticipation(Long id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+    }
+    public static class WeeklyClassParticipants extends SheetWeek {
+        public List<ClassParticipants> classes = new ArrayList<>();
+    }
+    public static class ClassParticipants {
+        public Long id;
+        public String name;
+        public List<Participant> participants = new ArrayList<>();
+
+        public ClassParticipants(Long id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+    }
     public static class WeeklySheet extends Participant {
         public List<Check> checks = new ArrayList<>();
         public Boolean prayerWritten;
