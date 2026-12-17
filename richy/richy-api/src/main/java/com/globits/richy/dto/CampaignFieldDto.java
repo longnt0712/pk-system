@@ -63,6 +63,7 @@ public class CampaignFieldDto {
     public static class ClassProgress extends Participation {
         public Long id;
         public String name;
+        public List<Participant> participants = new ArrayList<>();
 
         public ClassProgress(Long id, String name) {
             this.id = id;

@@ -139,27 +139,43 @@ public class CampaignFieldService {
         CampaignFieldDto.CampaignStatistics result = new CampaignFieldDto.CampaignStatistics();
         result.startDate = campaign.getStartDate();
         result.endDate = AdventFlowerRules.lastPracticeDate(campaign);
-        Map<Long, CampaignFieldDto.ClassProgress> byClass = new LinkedHashMap<>();
         for (CampaignFieldDto.ClassOption option : classOptions()) {
-            byClass.put(option.id, new CampaignFieldDto.ClassProgress(option.id, option.name));
+            result.classes.add(new CampaignFieldDto.ClassProgress(option.id, option.name));
         }
-        CampaignFieldDto.ClassProgress unassigned = new CampaignFieldDto.ClassProgress(0L, "Chưa xếp lớp");
-        Set<Long> counted = new HashSet<>();
+        Map<Long, Set<Long>> membersByClass = new HashMap<>();
+        Map<Long, CampaignFieldDto.Participant> completedIdentities = new HashMap<>();
+        Set<Long> roster = new HashSet<>();
         Set<Long> assigned = new HashSet<>();
         for (Object[] row : field.studentClassMemberships()) {
             long studentId = number(row[0]);
-            boolean hasParticipated = completed.contains(studentId);
-            if (counted.add(studentId)) { result.totals.add(hasParticipated); }
-            if (row[1] == null) { continue; }
-            assigned.add(studentId);
-            CampaignFieldDto.ClassProgress progress = byClass.get(number(row[1]));
-            if (progress != null) { progress.add(hasParticipated); }
+            if (roster.add(studentId)) {
+                boolean hasParticipated = completed.contains(studentId);
+                result.totals.add(hasParticipated);
+                if (hasParticipated) {
+                    CampaignFieldDto.Participant participant = new CampaignFieldDto.Participant();
+                    fillParticipant(participant, row);
+                    completedIdentities.put(studentId, participant);
+                }
+            }
+            if (row[5] != null) {
+                assigned.add(studentId);
+                membersByClass.computeIfAbsent(number(row[5]), ignored -> new HashSet<>()).add(studentId);
+            }
         }
-        result.classes.addAll(byClass.values());
-        counted.removeAll(assigned);
-        if (!counted.isEmpty()) {
-            for (Long studentId : counted) { unassigned.add(completed.contains(studentId)); }
+        roster.removeAll(assigned);
+        if (!roster.isEmpty()) {
+            CampaignFieldDto.ClassProgress unassigned = new CampaignFieldDto.ClassProgress(0L, "Chưa xếp lớp");
+            membersByClass.put(unassigned.id, roster);
             result.classes.add(unassigned);
+        }
+        Comparator<CampaignFieldDto.Participant> byName = participantNameOrder();
+        for (CampaignFieldDto.ClassProgress progress : result.classes) {
+            for (Long studentId : membersByClass.getOrDefault(progress.id, Collections.emptySet())) {
+                CampaignFieldDto.Participant participant = completedIdentities.get(studentId);
+                progress.add(participant != null);
+                if (participant != null) { progress.participants.add(participant); }
+            }
+            progress.participants.sort(byName);
         }
         return result;
     }
@@ -185,11 +201,7 @@ public class CampaignFieldService {
             members.participants.add(participant);
         }
         if (!unassigned.participants.isEmpty()) { byClass.put(unassigned.id, unassigned); }
-        Collator vietnamese = Collator.getInstance(new Locale("vi", "VN"));
-        Comparator<CampaignFieldDto.Participant> byName = Comparator
-                .comparing((CampaignFieldDto.Participant participant) -> participant.fullName, vietnamese)
-                .thenComparing(participant -> participant.id)
-                .thenComparing(participant -> participant.saintName);
+        Comparator<CampaignFieldDto.Participant> byName = participantNameOrder();
         for (CampaignFieldDto.ClassParticipants members : byClass.values()) {
             members.participants.sort(byName);
             Set<Long> participantIds = new HashSet<>();
@@ -197,6 +209,13 @@ public class CampaignFieldService {
             result.classes.add(members);
         }
         return result;
+    }
+
+    private static Comparator<CampaignFieldDto.Participant> participantNameOrder() {
+        Collator vietnamese = Collator.getInstance(new Locale("vi", "VN"));
+        return Comparator.comparing((CampaignFieldDto.Participant participant) -> participant.fullName, vietnamese)
+                .thenComparing(participant -> participant.id)
+                .thenComparing(participant -> participant.saintName);
     }
 
     private static void fillSheetDates(CampaignFieldDto.SheetWeek sheet, CampaignFlowerService.SheetWeek dates) {

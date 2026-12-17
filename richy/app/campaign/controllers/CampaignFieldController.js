@@ -189,11 +189,48 @@
                     gallery.error = (error.data && error.data.message) || 'Chưa tải được các phiếu Hoa Thiêng. Vui lòng thử lại.';
                 }).finally(function () { gallery.loading = false; });
             };
+            function showStatisticsRows(statistics) {
+                var rows = [];
+                function append(node, depth) {
+                    node.indent = Math.min(depth, 4) * 16;
+                    node.expanded = !!statistics.expanded[node.row.id];
+                    rows.push(node);
+                    if (node.expanded) {
+                        node.children.forEach(function (child) { append(child, depth + 1); });
+                    }
+                }
+                statistics.roots.forEach(function (node) { append(node, 0); });
+                statistics.rows = rows;
+            }
+            function buildStatisticsTree(statistics) {
+                var classes = Object.create(null), byId = Object.create(null);
+                vm.classes.forEach(function (item) { classes[item.id] = item; });
+                var nodes = statistics.data.classes.map(function (row) {
+                    return byId[row.id] = {row: row, children: [], parent: null};
+                });
+                nodes.forEach(function (node) {
+                    var item = classes[node.row.id];
+                    var parent = item && byId[item.parentId];
+                    if (!parent) { return; }
+                    for (var ancestor = parent; ancestor; ancestor = ancestor.parent) {
+                        if (ancestor === node) { return; }
+                    }
+                    node.parent = parent;
+                    parent.children.push(node);
+                });
+                statistics.roots = nodes.filter(function (node) { return !node.parent; });
+                showStatisticsRows(statistics);
+            }
+            vm.toggleStatisticsBranch = function (node) {
+                var statistics = vm.weeklySheets.statistics;
+                statistics.expanded[node.row.id] = !node.expanded;
+                showStatisticsRows(statistics);
+            };
             vm.loadStatistics = function (period) {
                 var gallery = vm.weeklySheets;
                 if (!gallery || !vm.canSeeManagers()) { return; }
                 if (gallery.statistics && gallery.statistics.loading && gallery.statistics.period === period) { return; }
-                var statistics = gallery.statistics = {loading: true, period: period};
+                var statistics = gallery.statistics = {loading: true, period: period, expanded: Object.create(null)};
                 function current() {
                     return gallery === vm.weeklySheets && statistics === gallery.statistics && vm.canSeeManagers();
                 }
@@ -206,7 +243,9 @@
                     request = service.fieldSheetClassParticipants(vm.campaign.id, period);
                 }
                 return request.then(function (response) {
-                    if (current()) { statistics.data = response.data; }
+                    if (!current()) { return; }
+                    statistics.data = response.data;
+                    if (vm.classesLoaded) { buildStatisticsTree(statistics); }
                 }, function (error) {
                     if (!current()) { return; }
                     if (error.status === 401 || error.status === 403) { loseManagedAccess(); return; }
@@ -291,7 +330,12 @@
                         vm.adventItems = $window.AdventCampaign2026.sheetItems(vm.campaign);
                     }
                     vm.reload();
-                    return service.fieldClasses(vm.campaign.id).then(function (result) { if (!destroyed) { vm.classes = result.data; vm.classesLoaded = true; vm.classesError = ''; } }, function () {
+                    return service.fieldClasses(vm.campaign.id).then(function (result) {
+                        if (destroyed) { return; }
+                        vm.classes = result.data; vm.classesLoaded = true; vm.classesError = '';
+                        var statistics = vm.weeklySheets && vm.weeklySheets.statistics;
+                        if (statistics && statistics.data) { buildStatisticsTree(statistics); }
+                    }, function () {
                         if (!destroyed) { vm.classesError = 'Chưa tải được danh sách lớp.'; }
                     });
                 }).catch(function (error) { if (!destroyed) { vm.startError = errorMessage(error); } })

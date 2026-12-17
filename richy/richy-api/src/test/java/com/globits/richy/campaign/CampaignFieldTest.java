@@ -436,14 +436,27 @@ public class CampaignFieldTest {
         assertEquals(4, statistics.path("totals").path("completed").asInt());
         assertEquals(3, statistics.path("totals").path("pending").asInt());
         Map<Integer, List<Integer>> counts = new HashMap<>();
+        Map<Integer, List<String>> names = new HashMap<>();
         for (com.fasterxml.jackson.databind.JsonNode row : statistics.path("classes")) {
-            counts.put(row.path("id").asInt(), Arrays.asList(row.path("completed").asInt(), row.path("pending").asInt()));
+            int classId = row.path("id").asInt();
+            counts.put(classId, Arrays.asList(row.path("completed").asInt(), row.path("pending").asInt()));
+            List<String> members = new ArrayList<>();
+            for (com.fasterxml.jackson.databind.JsonNode member : row.path("participants")) {
+                members.add(member.path("saintName").asText() + " " + member.path("fullName").asText());
+            }
+            names.put(classId, members);
+            assertEquals(row.path("completed").asInt(), members.size());
         }
         assertEquals(Arrays.asList(1, 1), counts.get(12));
         assertEquals(Arrays.asList(3, 1), counts.get(13));
         assertEquals(Arrays.asList(0, 0), counts.get(14));
         assertEquals(Arrays.asList(1, 1), counts.get(0));
-        assertFalse(statistics.toString().contains("fullName"));
+        assertEquals(Collections.singletonList("Đa Minh Nguyễn Em 1"), names.get(12));
+        assertEquals(Arrays.asList("Đa Minh Nguyễn Em 1", "Đa Minh Nguyễn Em 13", "Đa Minh Nguyễn Em 2"), names.get(13));
+        assertEquals(Collections.singletonList("Đa Minh Nguyễn Em 10"), names.get(0));
+        assertTrue(names.get(14).isEmpty());
+        assertFalse(statistics.toString().contains("prayerText"));
+        assertFalse(statistics.toString().contains("token"));
         mvc.perform(get("/public/campaigns/5/field/sheets/statistics/campaign")).andExpect(status().isNotFound());
     }
 

@@ -81,8 +81,9 @@ public class CampaignFieldRepository {
 
     @SuppressWarnings("unchecked")
     public List<Object[]> studentClassMemberships() {
-        return entityManager.createNativeQuery("select distinct u.id as student_id, c.id as class_id"
-                + participantsWithClasses() + " where " + scope(false)).getResultList();
+        return entityManager.createNativeQuery("select distinct " + IDENTITY + ", c.id as class_id"
+                + participantsWithClasses() + " where " + scope(false)
+                + " order by participant_id, last_name, first_name, display_name, saint_name").getResultList();
     }
 
     private static String participantsWithClasses() {

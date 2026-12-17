@@ -106,7 +106,7 @@
                         ng-attr-aria-pressed="{{vm.weeklySheets.statistics.period === $index}}"
                         ng-click="vm.loadStatistics($index)">Tuần {{$index + 1}}</button>
                 </nav>
-                <p class="field-status" role="status" ng-if="vm.weeklySheets.statistics.loading">Đang tải thống kê…</p>
+                <p class="field-status" role="status" ng-if="vm.weeklySheets.statistics.loading || (vm.starting && !vm.classesLoaded)">Đang tải thống kê…</p>
                 <div class="field-error" role="alert" ng-if="vm.weeklySheets.statistics.error">
                     {{vm.weeklySheets.statistics.error}} <button type="button" class="field-button" ng-click="vm.loadStatistics(vm.weeklySheets.statistics.period)">Thử lại</button>
                 </div>
@@ -122,49 +122,55 @@
                             <dd>{{vm.weeklySheets.statistics.data.totals.pending | number}} em</dd>
                         </div>
                     </dl>
-                    <div class="field-weekly-statistics-table field-campaign-statistics-table" ng-if="vm.weeklySheets.statistics.data.classes.length">
-                        <table aria-label="Tiến độ cả chiến dịch theo lớp">
-                            <thead>
-                                <tr><th scope="col">Lớp</th><th scope="col">Đã làm</th><th scope="col">Chưa làm</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr ng-repeat="row in vm.weeklySheets.statistics.data.classes track by row.id">
-                                    <th scope="row">{{row.name}}</th>
-                                    <td>{{row.completed | number}}</td>
-                                    <td>{{row.pending | number}}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
                 </div>
+                <p ng-if="vm.classesError && !vm.starting">Chưa tải được cây lớp. <button type="button" class="field-link-button" ng-click="vm.start()">Tải lại</button></p>
                 <p ng-if="vm.weeklySheets.statistics.data.classes.length === 0">Chưa có lớp để thống kê.</p>
-                <div class="field-weekly-statistics-table" ng-if="vm.weeklySheets.statistics.period == null && vm.weeklySheets.statistics.data.classes.length"
-                    tabindex="0" role="region" aria-label="Bảng số em đã làm theo lớp và tuần">
-                    <table>
+                <div class="field-weekly-statistics-table"
+                    ng-if="vm.weeklySheets.statistics.rows.length"
+                    ng-class="{'field-statistics-week-matrix': vm.weeklySheets.statistics.period == null}"
+                    ng-attr-tabindex="{{vm.weeklySheets.statistics.period == null ? '0' : undefined}}"
+                    ng-attr-role="{{vm.weeklySheets.statistics.period == null ? 'region' : undefined}}"
+                    ng-attr-aria-label="{{vm.weeklySheets.statistics.period == null ? 'Bảng số em đã làm theo lớp và tuần' : undefined}}">
+                    <table ng-attr-aria-label="{{vm.weeklySheets.statistics.period === 'campaign' ? 'Tiến độ cả chiến dịch theo lớp' : 'Thống kê theo lớp và đội'}}">
                         <thead>
                             <tr>
-                                <th scope="col">Lớp</th>
+                                <th scope="col">Lớp / đội</th>
                                 <th scope="col" ng-repeat="week in vm.weeklySheets.statistics.data.weeks track by week.week">
                                     Tuần {{week.week + 1}}
                                     <small>{{week.dates[0] | date:'dd/MM'}} – {{week.dates[week.dates.length - 1] | date:'dd/MM'}}</small>
                                 </th>
+                                <th scope="col" ng-if="vm.weeklySheets.statistics.period != null">Đã làm</th>
+                                <th scope="col" ng-if="vm.weeklySheets.statistics.period === 'campaign'">Chưa làm</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr ng-repeat="row in vm.weeklySheets.statistics.data.classes track by row.id">
-                                <th scope="row">{{row.name}}</th>
-                                <td ng-repeat="count in row.counts track by $index">{{count}}</td>
+                            <tr ng-repeat-start="node in vm.weeklySheets.statistics.rows track by node.row.id">
+                                <th scope="row">
+                                    <div ng-style="{'padding-left': node.indent + 'px'}">
+                                        <button type="button" class="field-statistics-tree-name" ng-if="node.children.length || node.row.participants.length"
+                                            ng-click="vm.toggleStatisticsBranch(node)" ng-attr-aria-expanded="{{node.expanded}}">
+                                            <i class="fa fa-fw" ng-class="node.expanded ? 'fa-chevron-down' : 'fa-chevron-right'" aria-hidden="true"></i>
+                                            <i class="fa fa-fw" ng-class="node.expanded ? 'fa-folder-open' : 'fa-folder'" aria-hidden="true"></i>
+                                            <span>{{node.row.name}}</span>
+                                        </button>
+                                        <span class="field-statistics-tree-name field-statistics-tree-leaf" ng-if="!node.children.length && !node.row.participants.length">
+                                            <i class="fa fa-fw fa-folder" aria-hidden="true"></i><span>{{node.row.name}}</span>
+                                        </span>
+                                    </div>
+                                </th>
+                                <td ng-repeat="count in node.row.counts track by $index">{{count | number}}</td>
+                                <td ng-if="vm.weeklySheets.statistics.period != null">{{(vm.weeklySheets.statistics.period === 'campaign' ? node.row.completed : node.row.participants.length) | number}}</td>
+                                <td ng-if="vm.weeklySheets.statistics.period === 'campaign'">{{node.row.pending | number}}</td>
+                            </tr>
+                            <tr ng-repeat-end ng-if="node.expanded && node.row.participants.length">
+                                <td class="field-statistics-student-cell" ng-attr-colspan="{{vm.weeklySheets.statistics.period === 'campaign' ? 3 : 2}}">
+                                    <ul ng-style="{'margin-left': node.indent + 'px'}" aria-label="Các em đã làm trong {{node.row.name}}">
+                                        <li ng-repeat="participant in node.row.participants track by participant.id">{{participant.saintName}} {{participant.fullName}}</li>
+                                    </ul>
+                                </td>
                             </tr>
                         </tbody>
                     </table>
-                </div>
-                <div class="field-weekly-class-stats" ng-if="vm.weeklySheets.statistics.period != null && vm.weeklySheets.statistics.period !== 'campaign' && vm.weeklySheets.statistics.data.classes.length">
-                    <article ng-repeat="row in vm.weeklySheets.statistics.data.classes track by row.id">
-                        <h4>{{row.name}} <span>{{row.participants.length}} em đã làm</span></h4>
-                        <ul ng-if="row.participants.length">
-                            <li ng-repeat="participant in row.participants track by participant.id">{{participant.saintName}} {{participant.fullName}}</li>
-                        </ul>
-                    </article>
                 </div>
                 <p ng-if="vm.weeklySheets.statistics.data">Có ít nhất một lượt tích hoặc lời nguyện trong thời gian đã chọn được tính là đã làm.</p>
             </section>
