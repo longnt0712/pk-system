@@ -35,6 +35,10 @@ public class PersonDateDto implements Serializable{
 	private Long groupId;
 	private Date timeGoToExtraClass;
 	private Boolean qrAlreadyRecorded;
+	private boolean choirMember;
+
+	public boolean isChoirMember() { return choirMember; }
+	public void setChoirMember(boolean choirMember) { this.choirMember = choirMember; }
 
 
 	private LocalDateTime startDate;

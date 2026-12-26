@@ -1067,6 +1067,14 @@
                 .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
         }
 
+        vm.attendanceClassLabel = function (record) {
+            var person = record && record.user && record.user.person;
+            var name = vm.enrollmentClassMap[person && person.enrollmentClassId] || '';
+            if (!record || !record.choirMember) return name;
+            return name && !/(^|\s)ca\s*doan(\s|$)/.test(classFilterText(name))
+                ? name + ', CA ĐOÀN' : 'CA ĐOÀN';
+        };
+
         vm.classFilterLabel = function () {
             var selected = vm.searchDto.user.person.enrollmentClassId;
             var parts = [], visited = {};
@@ -1348,7 +1356,13 @@
                 var userId = record && record.user ? normalizeId(record.user.id) : null;
                 if (userId === null) return;
                 var entry = map[userId] || (map[userId] = {classes: {}, legacy: null});
+                // Choir membership shares the primary register, including when only the choir is selected.
                 var classId = normalizeId(record.attendanceClassId);
+                if (record.choirMember && (classId === null ||
+                        classId === normalizeId(record.user.person && record.user.person.enrollmentClassId) ||
+                        isExtracurricularClass(getRootDirectorySchoolClass(findEnrollmentClass(classId))))) {
+                    entry.choir = record;
+                }
                 if (classId === null) { entry.legacy = record; }
                 else {
                     var root = getRootDirectorySchoolClass(findEnrollmentClass(classId));
@@ -1360,7 +1374,9 @@
 
         function getStatisticAttendance(byUser, userId, classId) {
             var entry = byUser[normalizeId(userId)];
-            return entry && (entry.classes[normalizeId(classId)] || entry.legacy);
+            if (!entry) return null;
+            if (entry.choir && isExtracurricularClass(findEnrollmentClass(classId))) return entry.choir;
+            return entry.classes[normalizeId(classId)] || entry.legacy || entry.choir;
         }
 
         function countStatisticStudent(target, user, attendance, extracurricular) {
@@ -2037,6 +2053,7 @@
         vm.checkPerson = {};
 
         function applySavedPersonDate(target, data) {
+            target.choirMember = data.choirMember;
             target.statusMass = data.statusMass;
             target.timeGoToChurch = data.timeGoToChurch;
             target.statusClass = data.statusClass;
@@ -2123,6 +2140,7 @@
 
                 angular.forEach(vm.personDates || [], function (personDate) {
                     if (personDate && personDate.user &&
+                        (!data.choirMember || String(personDate.id) === String(data.id)) &&
                         String(personDate.user.id) === String(data.user.id)) {
                         applyQrSavedAttendance(personDate, data, selectedType);
                     }
@@ -2213,6 +2231,7 @@
             vm.checkType = checkType;
             vm.resetPersonDate(user,status,null);
             vm.personDate.id = personDate.id;
+            vm.personDate.attendanceClassId = personDate.attendanceClassId || null;
             vm.personDate.description = personDate.description;
 
             return service.saveObject(vm.personDate).then(function (data) {
@@ -2615,11 +2634,7 @@
                 width: 15,
                 align: 'center',
                 getter: function (personDate, index) {
-                    return vm.enrollmentClassMap[
-                            personDate && personDate.user && personDate.user.person
-                                ? personDate.user.person.enrollmentClassId
-                                : null
-                            ] || '';
+                    return vm.attendanceClassLabel(personDate);
                 }
             },
             {
@@ -3201,7 +3216,7 @@
                         userId: userId,
                         fullName: fullName,
                         birthDate: item.user.person.birthDate ? moment(item.user.person.birthDate).format('DD/MM/YYYY') : '',
-                        className: vm.enrollmentClassMap[item.user.person.enrollmentClassId] || '',
+                        className: vm.attendanceClassLabel(item),
 
                         /*
                          * Giữ person và sort key để phần thống kê,

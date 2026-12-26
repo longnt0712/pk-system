@@ -7,10 +7,11 @@ const playwright = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-
 const app = path.resolve(__dirname, '..');
 const repo = path.resolve(app, '../..');
 const chrome = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(fs.existsSync);
-const source = fs.readFileSync(path.join(app, 'person_date/controllers/PersonDateController.js'), 'utf8');
+const source = fs.readFileSync(path.join(app, 'person_date/controllers/PersonDateController.js'), 'utf8').replace(/\r\n/g, '\n');
 const template = fs.readFileSync(path.join(app, 'person_date/views/listing.html'), 'utf8');
 function section(start, end) { return source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start))); }
-const code = section('// Shared QR schedule.', 'vm.start = function') +
+const code = section('function classFilterText(', 'vm.classFilterLabel = function') +
+    section('// Shared QR schedule.', 'vm.start = function') +
     section('vm.statusMasses = [', 'function applyQrSavedAttendance') +
     section('function applyQrSavedAttendance', '/**\n         * Kiểm tra mục này') +
     section('vm.isAttendanceChecked = function', 'vm.saveNote = function');
@@ -20,7 +21,7 @@ function modal(id) {
 }
 const configModal = modal('attendance_config_modal.html'), qrModal = modal('qr_attendance_type_modal.html');
 const confirmationModal = modal('confirm_check_object_modal.html');
-const cells = template.slice(template.indexOf('<td class="attendance-mass-cell"'), template.indexOf('<td class="attendance-classroom-cell"'));
+const cells = template.slice(template.indexOf('<td class="attendance-mass-cell"'), template.indexOf('<td class="attendance-note-cell"'));
 const styles = Array.from(template.matchAll(/<style>([\s\S]*?)<\/style>/g), match => match[1]).join('\n');
 const css = ['bootstrap.min.css', 'select.min.css'].map(file => fs.readFileSync(path.join(app, 'assets/css/external', file), 'utf8')).join('\n');
 const menu = template.match(/<li ng-if="vm.canManageAttendanceConfig\(\)">[\s\S]*?<\/li>/)[0];
@@ -90,7 +91,7 @@ test('real Angular forms save settings, allow manual late and distinguish repeat
             await page.route('**/api/person_date/save', route => {
                 const dto = route.request().postDataJSON(); manual.push(dto);
                 return route.fulfill({contentType: 'application/json', body: JSON.stringify({id: 7, user: {id: 10},
-                    statusMass: 2, statusClass: 2, extraClass: 2, ...dto})});
+                    statusMass: 2, statusClass: 2, extraClass: 2, choirMember: true, ...dto})});
             });
             await page.route('**/api/person_date/save_by_qr/*', route => {
                 const dto = route.request().postDataJSON();
@@ -99,7 +100,7 @@ test('real Angular forms save settings, allow manual late and distinguish repeat
                 const alreadyRecorded = qrTypes.has(field); qrTypes.add(field);
                 return route.fulfill({contentType: 'application/json', body: JSON.stringify({id: 7,
                     user: {id: 10, username: 'HS001', person: {firstName: 'An', lastName: 'Nguyễn', enrollmentClassId: 100}},
-                    statusMass: 2, statusClass: 2, extraClass: 2, [field]: 3,
+                    statusMass: 2, statusClass: 2, extraClass: 2, choirMember: true, [field]: field === 'statusMass' ? 5 : 3,
                     [timeField]: '2026-10-11T02:15:00Z', qrAlreadyRecorded: alreadyRecorded})});
             });
             await page.goto('http://attendance.test');
@@ -126,7 +127,9 @@ test('real Angular forms save settings, allow manual late and distinguish repeat
                         vm.isRoleAdmin = true; vm.directorySchoolId = 2; vm.showExtraFeatures = true;
                         vm.searchDto = {user: {person: {enrollmentClassId: 100}}};
                         vm.enrollmentClasses = [{id: 100, name: 'Lớp kiểm tra'}];
-                        vm.personDates = [{id: 7, user: {id: 10}, statusMass: 2, statusClass: 2, extraClass: 2}];
+                        vm.enrollmentClassMap = {100: 'ẤU NHI 3'};
+                        vm.personDates = [{id: 7, user: {id: 10, person: {enrollmentClassId: 100}}, choirMember: true,
+                            attendanceClassId: 100, statusMass: 2, statusClass: 2, extraClass: 2}];
                         vm.confirmCheck = () => {window.manualConfirmed = (window.manualConfirmed || 0) + 1;}; vm.stop = () => {};
                         new Function('vm', '$scope', '$q', 'modal', '$timeout', 'service', 'toastr',
                             'parseDateOnly', 'refreshAttendanceSummary', code)(vm, $scope, $q, modal, $timeout, service,
@@ -168,6 +171,7 @@ test('real Angular forms save settings, allow manual late and distinguish repeat
             await page.getByRole('button', {name: 'Hủy', exact: true}).click();
             await page.locator('.qr-attendance-type-modal').waitFor({state: 'detached'});
             // Use the actual ui-select dropdown and ng-change callback to save manual late.
+            assert.equal((await page.locator('.attendance-classroom-cell').innerText()).trim(), 'ẤU NHI 3, CA ĐOÀN');
             for (const [cell, field] of [['.attendance-mass-cell', 'statusMass'], ['.attendance-class-cell', 'statusClass'], ['.attendance-extra-cell', 'extraClass']]) {
                 await page.locator(cell + ' .ui-select-toggle').click();
                 await page.locator(cell).getByText('MUỘN', {exact: true}).click();
@@ -188,6 +192,7 @@ test('real Angular forms save settings, allow manual late and distinguish repeat
                 const confirmation = page.locator('.modal-header .btn');
                 await confirmation.waitFor();
                 assert.match(await confirmation.innerText(), /THÀNH CÔNG/);
+                assert.match(await page.locator('.tntt-class-chip').innerText(), /ẤU NHI 3, CA ĐOÀN/);
                 assert.equal(await page.locator('.modal-body .alert-info').count(), 0);
                 const times = await page.locator('.tntt-times').innerText();
                 await confirmation.click(); await confirmation.waitFor({state: 'detached'});

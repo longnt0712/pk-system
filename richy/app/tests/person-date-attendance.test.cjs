@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const nodeVm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '../person_date/controllers/PersonDateController.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '../person_date/controllers/PersonDateController.js'), 'utf8').replace(/\r\n/g, '\n');
 const defaults = {massStartTime: '08:00', massLateMinutes: 5, massAutoLate: true,
     classStartTime: '09:00', classLateMinutes: 15, classAutoLate: false, qrSwitchTime: '09:00'};
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -235,6 +235,38 @@ function dailyStatistics({selected = [10, 20], users, records} = {}) {
     ];
     return JSON.parse(nodeVm.runInContext('JSON.stringify(buildStudentCountStatistics(users, records))', context));
 }
+
+test('a choir QR scan updates only the matching register on screen', async () => {
+    const h = setup({savedQr: {id: 7, user: {id: 10}, choirMember: true, statusMass: 5}});
+    h.vm.personDates.push({id: 8, user: {id: 10}, statusMass: 2});
+    await h.vm.loadAttendanceConfig();
+    h.vm.checkType = 1;
+    await h.vm.saveByScanQr('HS001');
+    assert.equal(h.vm.personDates[0].statusMass, 5);
+    assert.equal(h.vm.personDates[1].statusMass, 2);
+    assert.equal(h.vm.personDates[0].statusClass, 6);
+});
+
+test('filtering by choir does not change the class on a manual attendance request', async () => {
+    const h = setup();
+    const row = h.vm.personDates[0];
+    row.attendanceClassId = 10;
+    await h.vm.saveByClick(row, row.user, 2, 1);
+    const request = h.calls.find(call => call[0] === 'manual')[1];
+    assert.equal(request.attendanceClassId, 10);
+    assert.equal(request.statusMass, undefined);
+});
+
+test('shared register counts Mass for choir and catechism for the main class without a second pupil', () => {
+    const result = dailyStatistics({
+        users: [{id: 1, active: true, person: {enrollmentClassId: 10}, enrollmentClassIds: [20], roles: [{name: 'ROLE_STUDENT'}]}],
+        records: [{user: {id: 1, person: {enrollmentClassId: 10}}, attendanceClassId: 10,
+            choirMember: true, statusClass: 2, statusMass: 5, extraClass: 2}]
+    });
+    assert.equal(result.total, 1);
+    assert.equal(result.classes[0].present, 0);
+    assert.equal(result.extracurricularClasses[0].massPresent, 1);
+});
 
 test('daily statistics separate choir membership and count secondary classes without duplicating the overall total', () => {
     const result = dailyStatistics();

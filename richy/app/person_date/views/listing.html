@@ -320,7 +320,7 @@
                                     </td>
 
                                     <td class="attendance-classroom-cell">
-                                        {{ vm.enrollmentClassMap[personDate.user.person.enrollmentClassId] }}
+                                        {{ vm.attendanceClassLabel(personDate) }}
                                     </td>
 
                                     <td class="attendance-note-cell" style="min-width: 260px;">
@@ -1563,19 +1563,7 @@
                     </span>
 
                     <span class="tntt-chip tntt-class-chip">
-                        🎒 Lớp:
-                        <ui-select ng-disabled="true"
-                                ng-model="vm.checkPerson.user.person.enrollmentClassId"
-                                sortable="true"
-                                close-on-select="true"
-                                class="tntt-inline-select">
-                            <ui-select-match allow-clear="false" placeholder="LỚP HỌC">
-                                {{$select.selected.name}}
-                            </ui-select-match>
-                            <ui-select-choices repeat="so.id as so in vm.enrollmentClasses | propsFilter:{name:$select.search}">
-                                <div class="bold" ng-bind-html="so.name | highlight:$select.search"></div>
-                            </ui-select-choices>
-                        </ui-select>
+                        🎒 Lớp: {{vm.attendanceClassLabel(vm.checkPerson)}}
                     </span>
                 </div>
 

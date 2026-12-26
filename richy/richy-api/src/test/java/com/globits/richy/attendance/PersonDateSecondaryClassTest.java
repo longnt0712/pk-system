@@ -16,6 +16,15 @@ import com.globits.core.dto.PersonDto;
 import com.globits.richy.domain.EnrolmentClass;
 import com.globits.richy.domain.PersonDate;
 import com.globits.richy.dto.PersonDateDto;
+import com.globits.richy.dto.PersonDateBulkCreateDto;
+import com.globits.richy.dto.AttendanceConfigDto;
+import com.globits.richy.repository.EnrolmentClassRepository;
+import com.globits.richy.repository.PersonDateRepository;
+import com.globits.richy.service.AttendanceConfigService;
+import com.globits.security.repository.UserRepository;
+import org.springframework.data.jpa.repository.support.JpaRepositoryFactory;
+import org.joda.time.DateTimeUtils;
+import static org.mockito.Mockito.*;
 import com.globits.richy.service.impl.PersonDateServiceImpl;
 import com.globits.security.domain.User;
 import com.globits.security.domain.UserGroup;
@@ -49,7 +58,8 @@ public class PersonDateSecondaryClassTest {
     @BeforeClass public static void createDatabase() throws Exception {
         Configuration configuration = new Configuration()
                 .setProperty("hibernate.connection.driver_class", "org.h2.Driver")
-                .setProperty("hibernate.connection.url", "jdbc:h2:mem:person_date_secondary;MODE=MSSQLServer")
+                // The bundled H2 needs PageStore for the QR query's SELECT FOR UPDATE with a join.
+                .setProperty("hibernate.connection.url", "jdbc:h2:mem:person_date_secondary;MODE=MSSQLServer;MV_STORE=FALSE;MVCC=FALSE")
                 .setProperty("hibernate.dialect", "org.hibernate.dialect.H2Dialect")
                 .setProperty("hibernate.hbm2ddl.auto", "create-drop")
                 .setProperty("hibernate.show_sql", "false");
@@ -86,10 +96,116 @@ public class PersonDateSecondaryClassTest {
     }
 
     @After public void rollback() {
+        DateTimeUtils.setCurrentMillisSystem();
         if (manager != null) {
             if (manager.getTransaction().isActive()) manager.getTransaction().rollback();
             manager.close();
         }
+    }
+
+    private void parish() {
+        choirClass.setName("CA ĐOÀN");
+        manager.flush();
+        JpaRepositoryFactory repositories = new JpaRepositoryFactory(manager);
+        ReflectionTestUtils.setField(service, "personDateRepository", repositories.getRepository(PersonDateRepository.class));
+        ReflectionTestUtils.setField(service, "enrolmentClassRepository", repositories.getRepository(EnrolmentClassRepository.class));
+        AttendanceConfigService config = mock(AttendanceConfigService.class);
+        when(config.getConfig()).thenReturn(new AttendanceConfigDto(null));
+        ReflectionTestUtils.setField(service, "attendanceConfigService", config);
+    }
+
+    @Test public void choirAndMainFiltersReturnSameRegisterIncludingEarlierMassTime() {
+        parish();
+        PersonDate choir = attendance(multi, 2, choirClass.getId());
+        choir.setStatusMass(5);
+        choir.setTimeGoToChurch(new LocalDateTime(2026, 10, 24, 7, 41));
+        PersonDate main = attendance(multi, 2, primaryClass.getId());
+        main.setStatusClass(1);
+        attendance(multi, 1, primaryClass.getId());
+        expect(filter(null, 2), main);
+        expect(filter(choirClass, 2), main);
+        expect(filter(primaryClass, 2), main);
+        PersonDateDto result = service.getPageObject(filter(choirClass, 2), 1, 1).getContent().get(0);
+        assertTrue(result.isChoirMember());
+        assertEquals(Integer.valueOf(5), result.getStatusMass());
+        assertEquals(new PersonDateDto(choir).getTimeGoToChurch(), result.getTimeGoToChurch());
+        assertEquals(Integer.valueOf(1), result.getStatusClass());
+        PersonDate next = attendance(multi, 2, primaryClass.getId());
+        next.setCreateDate(main.getCreateDate().plusDays(1));
+        expect(filter(choirClass, 2), main, next);
+        assertEquals(next.getId(), service.getPageObject(filter(choirClass, 2), 2, 1).getContent().get(0).getId());
+    }
+
+    @Test public void manualChoirMarkAndCancellationLeaveCatechismAndOtherDaysAlone() {
+        parish();
+        PersonDate choir = attendance(multi, 2, choirClass.getId());
+        PersonDate main = attendance(multi, 2, primaryClass.getId());
+        PersonDate next = attendance(multi, 2, primaryClass.getId());
+        next.setCreateDate(main.getCreateDate().plusDays(1));
+        PersonDate otherSchool = attendance(multi, 1, primaryClass.getId());
+        manager.flush();
+        PersonDateDto request = filter(choirClass, 2);
+        request.setId(main.getId());
+        request.setStatusMass(1);
+        PersonDateDto saved = service.saveObject(request);
+        assertEquals(primaryClass.getId(), saved.getAttendanceClassId());
+        assertEquals(Integer.valueOf(5), saved.getStatusMass());
+        assertEquals(main.getTimeGoToChurch(), choir.getTimeGoToChurch());
+        assertEquals(Integer.valueOf(2), next.getStatusMass());
+        assertEquals(Integer.valueOf(2), otherSchool.getStatusMass());
+        request.setStatusMass(null);
+        request.setStatusClass(1);
+        service.saveObject(request);
+        assertEquals(Integer.valueOf(1), main.getStatusClass());
+        assertEquals(Integer.valueOf(2), choir.getStatusClass());
+        request.setStatusClass(null);
+        request.setStatusMass(2);
+        service.saveObject(request);
+        assertNull(choir.getTimeGoToChurch());
+        assertNull(main.getTimeGoToChurch());
+        assertEquals(Integer.valueOf(1), main.getStatusClass());
+        assertEquals(Integer.valueOf(2), choir.getStatusMass());
+    }
+
+    @Test public void choirQrUsesStatusFiveAndClassQrOnlyMarksCatechism() {
+        parish();
+        PersonDate choir = attendance(multi, 2, choirClass.getId());
+        PersonDate main = attendance(multi, 2, primaryClass.getId());
+        manager.flush();
+        PersonDateDto request = filter(null, 2);
+        request.getUser().setUsername(multi.getUsername());
+        request.setStatusMass(1);
+        DateTimeUtils.setCurrentMillisFixed(DateTime.parse("2026-10-24T08:10:00+07:00").getMillis());
+        PersonDateDto saved = service.saveByQr(request, "2026-10-24");
+        assertEquals(main.getId(), saved.getId());
+        assertEquals(Integer.valueOf(5), saved.getStatusMass());
+        assertTrue(service.saveByQr(request, "2026-10-24").getQrAlreadyRecorded());
+        assertEquals(Integer.valueOf(2), main.getStatusClass());
+        DateTimeUtils.setCurrentMillisFixed(DateTime.parse("2026-10-24T09:00:00+07:00").getMillis());
+        request.setStatusMass(null);
+        request.setStatusClass(1);
+        saved = service.saveByQr(request, "2026-10-24");
+        assertEquals(Integer.valueOf(5), saved.getStatusMass());
+        assertEquals(Integer.valueOf(1), main.getStatusClass());
+        assertEquals(Integer.valueOf(2), choir.getStatusClass());
+    }
+
+    @Test public void selectingChoirFirstCreatesOneInitiallyAbsentPrimaryRegister() {
+        parish();
+        UserRepository users = mock(UserRepository.class);
+        when(users.getUsersByEnrollmentClass(anyInt())).thenReturn(Arrays.asList(multi));
+        ReflectionTestUtils.setField(service, "userRepository", users);
+        PersonDateBulkCreateDto request = new PersonDateBulkCreateDto();
+        request.setClassIds(Arrays.asList(choirClass.getId(), primaryClass.getId()));
+        request.setSchoolId(2);
+        request.setAttendanceDate("2026-10-24");
+        assertEquals(1, service.saveListByEnrollmentClasses(request).get(0).getCreatedStudents());
+        service.saveListByEnrollmentClasses(request);
+        List<PersonDate> rows = manager.createQuery("from PersonDate", PersonDate.class).getResultList();
+        assertEquals(1, rows.size());
+        assertEquals(primaryClass.getId(), rows.get(0).getAttendanceClassId());
+        assertEquals(Integer.valueOf(2), rows.get(0).getStatusMass());
+        expect(filter(choirClass, 2), rows.get(0));
     }
 
     @Test public void choirQueryIncludesPrimarySecondaryAndSecondaryOnlyMembershipOnce() {
@@ -196,7 +312,10 @@ public class PersonDateSecondaryClassTest {
     private PersonDate attendance(User user, Integer schoolId, Long classId) {
         PersonDate row = new PersonDate(); row.setUser(user); row.setSchoolId(schoolId);
         row.setAttendanceClassId(classId); row.setStatusMass(2); row.setStatusClass(2); row.setExtraClass(2);
-        row.setCreateDate(new LocalDateTime(2026, 10, 24, 0, 0)); manager.persist(row); return row;
+        manager.persist(row);
+        // The audit listener initializes createDate on insert.
+        row.setCreateDate(new LocalDateTime(2026, 10, 24, 0, 0));
+        return row;
     }
 
     private PersonDateDto filter(EnrolmentClass selectedClass, Integer schoolId) {

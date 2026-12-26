@@ -1,6 +1,11 @@
 package com.globits.richy.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import com.globits.richy.attendance.ChoirAttendance;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 import java.util.HashSet;
@@ -157,247 +162,172 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 	        textSearch = searchDto.getTextSearch();
 	    }
 
-	    String sql =
-	            "select distinct " +
-	            "new com.globits.richy.dto.PersonDateDto(s) " +
-	            "from PersonDate s " +
-	            "join s.user u " +
-	            "left join u.groups g " +
-	            "where (1=1)";
-
-	    String sqlCount =
-	            "select count(distinct s.id) " +
-	            "from PersonDate s " +
-	            "join s.user u " +
-	            "left join u.groups g " +
-	            "where (1=1)";
-
-	    String whereClause = "";
-
-	    /*
-	     * Chỉ lấy user đang hoạt động.
-	     */
-	    whereClause += " and u.active = true";
-
-	    if (searchDto != null && searchDto.getSchoolId() != null) {
-	        whereClause += " and (s.schoolId = :schoolId "
-                + "or (s.schoolId is null and ((:schoolId = 2 and (s.statusMass is not null or s.extraClass is not null)) "
-                + "or (:schoolId = 1 and s.statusMass is null and s.extraClass is null))))";
-	    }
-	    if (searchDto != null && searchDto.getAttendanceClassId() != null) {
-	        whereClause += " and (s.attendanceClassId = :attendanceClassId or s.attendanceClassId is null)";
-	    }
-
-	    /*
-	     * Lọc nhóm.
-	     */
-	    if (
-	            searchDto != null &&
-	            searchDto.getGroupId() != null
-	    ) {
-	        whereClause += " and g.id = :groupId";
-	    }
-
-	    /*
-	     * Tìm kiếm.
-	     */
-	    if (
-	            textSearch != null &&
-	            textSearch.trim().length() > 0
-	    ) {
-	        whereClause +=
-	                " and (" +
-	                "lower(u.username) like :textSearch " +
-	                "or lower(u.person.displayName) like :textSearch " +
-	                "or lower(coalesce(u.person.patron,'')) like :textSearch " +
-	                "or lower(u.person.firstName) like :textSearch " +
-	                "or lower(u.person.lastName) like :textSearch " +
-	                "or lower(concat(coalesce(u.person.patron,''), ' ', " +
-	                "coalesce(u.person.lastName,''), ' ', " +
-	                "coalesce(u.person.firstName,''))) like :textSearch" +
-	                ")";
-	    }
-
-	    /*
-	     * Lọc ngày.
-	     */
-	    if (
-	            searchDto != null &&
-	            searchDto.getStartDate() != null &&
-	            searchDto.getEndDate() != null
-	    ) {
-	        whereClause +=
-	                " and (" +
-	                "s.createDate >= :startDate " +
-	                "and s.createDate < :endDate" +
-	                ")";
-	    }
-
-	    /*
-	     * Lọc lớp.
-	     */
-	    if (
-	            searchDto != null &&
-	            searchDto.getUser() != null &&
-	            searchDto.getUser().getPerson() != null &&
-	            searchDto.getUser()
-	                    .getPerson()
-	                    .getEnrollmentClassId() != null
-	    ) {
-	        whereClause +=
-	                " and (u.person.enrollmentClassId = :enrollmentClassId " +
-	                "or :additionalEnrollmentClassId member of u.enrollmentClassIds)";
-	    }
-
-	    sql += whereClause;
-	    sqlCount += whereClause;
-
-	    Query q = manager.createQuery(
-	            sql,
-	            PersonDateDto.class
-	    );
-
-	    Query qCount = manager.createQuery(sqlCount);
-
-	    if (searchDto != null && searchDto.getSchoolId() != null) {
-	        q.setParameter("schoolId", searchDto.getSchoolId());
-	        qCount.setParameter("schoolId", searchDto.getSchoolId());
-	    }
-	    if (searchDto != null && searchDto.getAttendanceClassId() != null) {
-	        q.setParameter("attendanceClassId", searchDto.getAttendanceClassId());
-	        qCount.setParameter("attendanceClassId", searchDto.getAttendanceClassId());
-	    }
-
-	    /*
-	     * Set group.
-	     */
-	    if (
-	            searchDto != null &&
-	            searchDto.getGroupId() != null
-	    ) {
-	        q.setParameter(
-	                "groupId",
-	                searchDto.getGroupId()
-	        );
-
-	        qCount.setParameter(
-	                "groupId",
-	                searchDto.getGroupId()
-	        );
-	    }
-
-	    /*
-	     * Set tìm kiếm.
-	     */
-	    if (
-	            textSearch != null &&
-	            textSearch.trim().length() > 0
-	    ) {
-	        String keyword =
-	                "%" +
-	                textSearch.trim().toLowerCase() +
-	                "%";
-
-	        q.setParameter(
-	                "textSearch",
-	                keyword
-	        );
-
-	        qCount.setParameter(
-	                "textSearch",
-	                keyword
-	        );
-	    }
-
-	    /*
-	     * Set ngày.
-	     */
-	    if (
-	            searchDto != null &&
-	            searchDto.getStartDate() != null &&
-	            searchDto.getEndDate() != null
-	    ) {
-	        LocalDateTime startDate =
-	                searchDto.getStartDate()
-	                        .plusDays(1)
-	                        .withHourOfDay(0);
-
-	        LocalDateTime endDate =
-	                searchDto.getEndDate()
-	                        .plusDays(2)
-	                        .withHourOfDay(0);
-
-	        q.setParameter(
-	                "startDate",
-	                startDate
-	        );
-
-	        qCount.setParameter(
-	                "startDate",
-	                startDate
-	        );
-
-	        q.setParameter(
-	                "endDate",
-	                endDate
-	        );
-
-	        qCount.setParameter(
-	                "endDate",
-	                endDate
-	        );
-	    }
-
-	    /*
-	     * Set lớp.
-	     *
-	     * Getter trả về Integer.
-	     */
-	    if (
-	            searchDto != null &&
-	            searchDto.getUser() != null &&
-	            searchDto.getUser().getPerson() != null &&
-	            searchDto.getUser()
-	                    .getPerson()
-	                    .getEnrollmentClassId() != null
-	    ) {
-	        Integer enrollmentClassId =
-	                searchDto.getUser()
-	                        .getPerson()
-	                        .getEnrollmentClassId();
-
-	        q.setParameter(
-	                "enrollmentClassId",
-	                enrollmentClassId
-	        );
-
-	        qCount.setParameter(
-	                "enrollmentClassId",
-	                enrollmentClassId
-	        );
-	        q.setParameter("additionalEnrollmentClassId", enrollmentClassId.longValue());
-	        qCount.setParameter("additionalEnrollmentClassId", enrollmentClassId.longValue());
-	    }
-
-	    q.setFirstResult(
-	            pageIndex * pageSize
-	    );
-
-	    q.setMaxResults(pageSize);
-
-	    Long numberResult =
-	            (Long) qCount.getSingleResult();
-
-	    List<PersonDateDto> content =
-	            q.getResultList();
-
-	    return new PageImpl<PersonDateDto>(
-	            content,
-	            pageable,
-	            numberResult
-	    );
+		Integer schoolId = searchDto == null ? null : searchDto.getSchoolId();
+		ChoirAttendance choir = ChoirAttendance.load(manager, schoolId);
+		Long selected = searchDto == null ? null : searchDto.getAttendanceClassId();
+		Map<String, Object> params = new LinkedHashMap<>();
+		String from = " from PersonDate s join s.user u left join u.person person ";
+		if (searchDto != null && searchDto.getGroupId() != null) {
+			from += "join u.groups g ";
+			params.put("groupId", searchDto.getGroupId());
+		}
+		from += "where u.active = true";
+		if (params.containsKey("groupId")) from += " and g.id = :groupId";
+		if (schoolId != null) {
+			from += " and (s.schoolId = :schoolId "
+					+ "or (s.schoolId is null and ((:schoolId = 2 and (s.statusMass is not null or s.extraClass is not null)) "
+					+ "or (:schoolId = 1 and s.statusMass is null and s.extraClass is null))))";
+			params.put("schoolId", schoolId);
+		}
+		if (selected != null) {
+			if (choir.isChoir(selected)) {
+				from += " and (s.attendanceClassId is null or s.attendanceClassId in (:choirIds)"
+						+ " or s.attendanceClassId = cast(person.enrollmentClassId as long))";
+				params.put("choirIds", choir.ids());
+			} else {
+				from += " and (s.attendanceClassId = :attendanceClassId or s.attendanceClassId is null";
+				params.put("attendanceClassId", selected);
+				if (choir.enabled()) {
+					from += " or (s.attendanceClassId in (:choirIds) and person.enrollmentClassId = :primaryId)";
+					params.put("choirIds", choir.ids());
+					params.put("primaryId", selected.intValue());
+				}
+				from += ")";
+			}
+		}
+		Integer membership = searchDto == null || searchDto.getUser() == null || searchDto.getUser().getPerson() == null
+				? null : searchDto.getUser().getPerson().getEnrollmentClassId();
+		if (choir.isChoir(selected)) membership = selected.intValue();
+		if (membership != null) {
+			from += " and (person.enrollmentClassId = :enrollmentClassId or :additionalEnrollmentClassId member of u.enrollmentClassIds)";
+			params.put("enrollmentClassId", membership);
+			params.put("additionalEnrollmentClassId", membership.longValue());
+		}
+		if (textSearch != null && !textSearch.trim().isEmpty()) {
+			from += " and (lower(u.username) like :textSearch or lower(person.displayName) like :textSearch "
+					+ "or lower(coalesce(person.patron,'')) like :textSearch or lower(person.firstName) like :textSearch "
+					+ "or lower(person.lastName) like :textSearch or lower(concat(coalesce(person.patron,''), ' ', "
+					+ "coalesce(person.lastName,''), ' ', coalesce(person.firstName,''))) like :textSearch)";
+			params.put("textSearch", "%" + textSearch.trim().toLowerCase() + "%");
+		}
+		if (searchDto != null && searchDto.getStartDate() != null && searchDto.getEndDate() != null) {
+			params.put("startDate", searchDto.getStartDate().plusDays(1).withHourOfDay(0));
+			params.put("endDate", searchDto.getEndDate().plusDays(2).withHourOfDay(0));
+			from += " and s.createDate >= :startDate and s.createDate < :endDate";
+		}
+		String legacyFlag = choir.enabled()
+				? "max(case when s.attendanceClassId in (:legacyChoirIds) then 1 else 0 end)" : "0";
+		Query count = manager.createQuery("select count(distinct s.id), " + legacyFlag + from);
+		params.forEach(count::setParameter);
+		if (choir.enabled()) count.setParameter("legacyChoirIds", choir.ids());
+		Object[] totals = (Object[]) count.getSingleResult();
+		if (Integer.valueOf(1).equals(totals[1])) {
+			// Only old lists with a separate choir register need regrouping before pagination.
+			Query keys = manager.createQuery("select distinct s.id, u.id, s.createDate, s.attendanceClassId, person.enrollmentClassId"
+					+ from + " order by s.id");
+			params.forEach(keys::setParameter);
+			return choirPage(keys.getResultList(), choir, pageable);
+		}
+		Query data = manager.createQuery("select s" + from + " order by s.id", PersonDate.class);
+		params.forEach(data::setParameter);
+		data.setFirstResult(pageIndex * pageSize).setMaxResults(pageSize);
+		List<PersonDateDto> content = new ArrayList<>();
+		for (Object row : data.getResultList()) {
+			content.add(attendanceView(Collections.singletonList((PersonDate) row), choir));
+		}
+		return new PageImpl<>(content, pageable, (Long) totals[0]);
 	}
 
+	private Page<PersonDateDto> choirPage(List<Object[]> keys, ChoirAttendance choir, Pageable pageable) {
+		Map<String, List<Long>> groups = new LinkedHashMap<>();
+		Set<String> choirDays = new HashSet<>();
+		for (Object[] key : keys) {
+			if (choir.isChoir((Long) key[3]) && key[2] != null) {
+				choirDays.add(key[1] + "/" + ((LocalDateTime) key[2]).toLocalDate());
+			}
+		}
+		for (Object[] key : keys) {
+			Long id = (Long) key[0], classId = (Long) key[3];
+			LocalDateTime date = (LocalDateTime) key[2];
+			boolean shared = classId == null || choir.isChoir(classId)
+					|| (key[4] != null && classId.equals(((Integer) key[4]).longValue()));
+			String day = shared && date != null ? key[1] + "/" + date.toLocalDate() : null;
+			String group = choirDays.contains(day) ? day : "row/" + id;
+			groups.computeIfAbsent(group, k -> new ArrayList<>()).add(id);
+		}
+		List<List<Long>> page = new ArrayList<>(groups.values());
+		int start = (int) Math.min(pageable.getOffset(), page.size());
+		page = page.subList(start, start + Math.min(pageable.getPageSize(), page.size() - start));
+		List<Long> ids = new ArrayList<>();
+		for (List<Long> group : page) ids.addAll(group);
+		Map<Long, PersonDate> rows = new LinkedHashMap<>();
+		for (int i = 0; i < ids.size(); i += 500) {
+			for (PersonDate row : manager.createQuery("select s from PersonDate s join fetch s.user u left join fetch u.person "
+					+ "where s.id in (:ids)", PersonDate.class)
+					.setParameter("ids", ids.subList(i, Math.min(i + 500, ids.size()))).getResultList()) {
+				rows.put(row.getId(), row);
+			}
+		}
+		List<PersonDateDto> result = new ArrayList<>();
+		for (List<Long> group : page) {
+			List<PersonDate> records = new ArrayList<>();
+			for (Long id : group) if (rows.containsKey(id)) records.add(rows.get(id));
+			if (!records.isEmpty()) result.add(attendanceView(records, choir));
+		}
+		return new PageImpl<>(result, pageable, groups.size());
+	}
+
+
+	// Old lists may contain both a catechism and a choir row. Keep the catechism
+	// row editable; retain a recorded Mass/extra mark if only the other row has it.
+	private PersonDate registerRow(List<PersonDate> records) {
+		PersonDate result = records.get(0);
+		Long primary = ChoirAttendance.primary(result.getUser());
+		for (PersonDate row : records) {
+			if (primary != null && primary.equals(row.getAttendanceClassId())) return row;
+			if (row.getAttendanceClassId() == null) result = row;
+		}
+		return result;
+	}
+
+	private PersonDateDto attendanceView(List<PersonDate> records, ChoirAttendance choir) {
+		PersonDate main = registerRow(records);
+		PersonDateDto view = new PersonDateDto(main);
+		view.setChoirMember(choir.member(main.getUser()));
+		for (PersonDate row : records) {
+			if (row == main) continue;
+			if (preferMark(row.getStatusMass(), view.getStatusMass())) {
+				view.setStatusMass(row.getStatusMass());
+				view.setTimeGoToChurch(new PersonDateDto(row).getTimeGoToChurch());
+			}
+			if (preferMark(row.getExtraClass(), view.getExtraClass())) {
+				view.setExtraClass(row.getExtraClass());
+				view.setTimeGoToExtraClass(new PersonDateDto(row).getTimeGoToExtraClass());
+			}
+		}
+		return view;
+	}
+
+	private boolean preferMark(Integer candidate, Integer current) {
+		return candidate != null && !Integer.valueOf(2).equals(candidate)
+				&& (current == null || Integer.valueOf(2).equals(current));
+	}
+
+	private ChoirAttendance choirFor(PersonDate row, Integer schoolId) {
+		User user = row.getUser();
+		boolean hasClass = row.getAttendanceClassId() != null || ChoirAttendance.primary(user) != null
+				|| (user != null && !user.getEnrollmentClassIds().isEmpty());
+		return ChoirAttendance.load(manager, hasClass ? schoolId : null);
+	}
+
+	private List<PersonDate> sharedRows(List<PersonDate> matches, ChoirAttendance choir) {
+		List<PersonDate> shared = new ArrayList<>();
+		for (PersonDate row : matches) {
+			Long id = row.getAttendanceClassId();
+			if (id == null || choir.isChoir(id) || id.equals(ChoirAttendance.primary(row.getUser()))) shared.add(row);
+		}
+		return shared;
+	}
 
 	@Override
 	public PersonDateDto getObjectById(Long id) {
@@ -455,31 +385,38 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 			}
 			
 		}
-		if(domain != null) {
-			domain.setModifiedBy(currentUserName);
-			domain.setModifyDate(currentDate);
-		}
-		if(domain == null) {
+		if (domain == null) {
 			domain = new PersonDate();
 			domain.setCreateDate(currentDate);
 			domain.setCreatedBy(currentUserName);
-		}
-		if (domain.getSchoolId() == null || dto.getSchoolId() != null) {
 			domain.setSchoolId(targetSchoolId);
-		}
-		if (domain.getAttendanceClassId() == null || dto.getAttendanceClassId() != null) {
 			domain.setAttendanceClassId(targetAttendanceClassId);
+			if (dto.getUser() != null && dto.getUser().getId() != null) {
+				domain.setUser(userRepository.getOne(dto.getUser().getId()));
+			}
+		} else if (domain.getSchoolId() != null) {
+			// A filter in the browser must never reassign an existing register.
+			targetSchoolId = domain.getSchoolId();
+		} else {
+			targetSchoolId = domain.getStatusMass() != null || domain.getExtraClass() != null ? 2 : 1;
 		}
-		
-		if(dto.getUser() != null && dto.getUser().getId() != null) {
-			User user = userRepository.getOne(dto.getUser().getId());
-			if(user != null) {
-				domain.setUser(user);
+		ChoirAttendance choir = choirFor(domain, targetSchoolId);
+		List<PersonDate> records = Collections.singletonList(domain);
+		if (domain.getId() != null && domain.getCreateDate() != null && domain.getUser() != null
+				&& (choir.member(domain.getUser()) || choir.isChoir(domain.getAttendanceClassId()))) {
+			LocalDateTime start = domain.getCreateDate().withTime(0, 0, 0, 0);
+			List<PersonDate> shared = sharedRows(personDateRepository.findForQrByUserDateAndSchool(
+					domain.getUser().getUsername(), targetSchoolId, start, start.plusDays(1)), choir);
+			for (PersonDate row : shared) {
+				if (domain.getId().equals(row.getId())) {
+					records = shared;
+					domain = registerRow(records);
+					break;
+				}
 			}
 		}
-//		else if (saveForQR == false){
-//			return ret;
-//		}
+		domain.setModifiedBy(currentUserName);
+		domain.setModifyDate(currentDate);
 		
 		// 1: có đi lễ ; 2: không đi lễ; 3: muộn; 5: ca đoàn; 6: Phép (lễ)
 		if(dto.getStatusClass() != null) {
@@ -518,37 +455,33 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 			domain.setExtraClass(dto.getExtraClass());
 		}
 		
-		if(dto.getStatusMass() != null) {
-			if(dto.getStatusMass() == 1) {// có đi LỄ
-			    LocalDateTime localDateTime = DateTime.now(AttendanceRules.TIME_ZONE).toLocalDateTime();
-			    domain.setTimeGoToChurch(localDateTime);
-			}
-			if(dto.getStatusMass() == 2) {// không đi LỄ
-			    domain.setTimeGoToChurch(null);
-			}
-			if(dto.getStatusMass() == 3) {// muộn => tách ra để sau này sửa thêm
-			    LocalDateTime localDateTime = DateTime.now(AttendanceRules.TIME_ZONE).toLocalDateTime();
-			    domain.setTimeGoToChurch(localDateTime);
-			}
-			if(dto.getStatusMass() == 5) {//ca đoàn
-			    LocalDateTime localDateTime = DateTime.now(AttendanceRules.TIME_ZONE).toLocalDateTime();
-			    domain.setTimeGoToChurch(localDateTime);
-			}
-			if(dto.getStatusMass() == 6) {// Phép
-			    domain.setTimeGoToChurch(null);
-			}
-			domain.setStatusMass(dto.getStatusMass());
+		if (dto.getStatusMass() != null) {
+			int status = dto.getStatusMass();
+			if (status == 1 && choir.member(domain.getUser())) status = 5;
+			domain.setStatusMass(status);
+			domain.setTimeGoToChurch(status == 1 || status == 3 || status == 5 ? currentDate : null);
 		}
 		
 		if(dto.getDescription() != null) {
 			domain.setDescription(dto.getDescription());	
 		}
 		
-		domain = personDateRepository.save(domain);
-		
-		ret = new PersonDateDto(domain);
-		
-		return ret;
+		personDateRepository.save(domain);
+		for (PersonDate other : records) {
+			if (other == domain || (dto.getStatusMass() == null && dto.getExtraClass() == null)) continue;
+			if (dto.getStatusMass() != null) {
+				other.setStatusMass(domain.getStatusMass());
+				other.setTimeGoToChurch(domain.getTimeGoToChurch());
+			}
+			if (dto.getExtraClass() != null) {
+				other.setExtraClass(domain.getExtraClass());
+				other.setTimeGoToExtraClass(domain.getTimeGoToExtraClass());
+			}
+			other.setModifiedBy(currentUserName);
+			other.setModifyDate(currentDate);
+			personDateRepository.save(other);
+		}
+		return attendanceView(records, choir);
 	}
 
 	@Override
@@ -597,6 +530,25 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 			User modifiedUser = (User) authentication.getPrincipal();
 			currentUserName = modifiedUser.getUsername();
 		}
+		ChoirAttendance choir = choirFor(matches.get(0), targetSchoolId);
+		boolean member = choir.member(matches.get(0).getUser());
+		List<PersonDate> shared = sharedRows(matches, choir);
+		boolean useShared = !shared.isEmpty() && (member || shared.stream().anyMatch(item -> choir.isChoir(item.getAttendanceClassId())));
+		if (useShared) {
+			PersonDate main = registerRow(shared);
+			if (markClass) {
+				// Choir has no separate catechism lesson.
+				matches = Collections.singletonList(main);
+			} else if (shared.stream().anyMatch(row -> markMass
+					? hasRecordedQrAttendance(row.getStatusMass(), row.getTimeGoToChurch(), true)
+					: hasRecordedQrAttendance(row.getExtraClass(), row.getTimeGoToExtraClass(), false))) {
+				PersonDateDto previous = attendanceView(shared, choir);
+				previous.setQrAlreadyRecorded(true);
+				return previous;
+			} else {
+				matches = shared;
+			}
+		}
 		LocalDateTime now = qrScanTime;
 		PersonDate firstSaved = null;
 		boolean allAlreadyRecorded = true;
@@ -610,7 +562,7 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 			if (!alreadyRecorded) {
 				allAlreadyRecorded = false;
 				if (markMass) {
-					domain.setStatusMass(AttendanceRules.qrStatus(config, true, now));
+					domain.setStatusMass(member ? 5 : AttendanceRules.qrStatus(config, true, now));
 					domain.setTimeGoToChurch(now);
 				} else if (markClass) {
 					domain.setStatusClass(AttendanceRules.qrStatus(config, false, now));
@@ -627,7 +579,9 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 				firstSaved = domain;
 			}
 		}
-		PersonDateDto result = new PersonDateDto(firstSaved);
+		PersonDateDto result = useShared
+				? attendanceView(shared, choir) : new PersonDateDto(firstSaved);
+		result.setChoirMember(member);
 		result.setQrAlreadyRecorded(allAlreadyRecorded);
 		return result;
 	}
@@ -680,7 +634,7 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 	}
 
 	private HashSet<Long> getExistingAttendanceUserIds(
-			List<User> students,
+			List<User> students, ChoirAttendance choir,
 			Integer schoolId,
 			Long classId,
 			LocalDateTime startDate,
@@ -691,12 +645,16 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 			if (student != null && student.getId() != null) { userIds.add(student.getId()); }
 		}
 		if (userIds.isEmpty()) { return result; }
-		List<PersonDate> existing = personDateRepository.findByUserIdsDateSchoolAndClass(
-				userIds, startDate, endDate, schoolId, classId);
+		List<PersonDate> existing = choir.enabled()
+				? personDateRepository.findByUserIdsAndDateAndSchoolId(userIds, startDate, endDate, schoolId)
+				: personDateRepository.findByUserIdsDateSchoolAndClass(userIds, startDate, endDate, schoolId, classId);
 		if (existing == null) { return result; }
 		for (PersonDate item : existing) {
 			if (item != null && item.getUser() != null && item.getUser().getId() != null) {
-				result.add(item.getUser().getId());
+				Long recorded = item.getAttendanceClassId();
+				if (recorded == null || choir.register(item.getUser(), classId).equals(choir.register(item.getUser(), recorded))) {
+					result.add(item.getUser().getId());
+				}
 			}
 		}
 		return result;
@@ -717,14 +675,14 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 			Integer schoolId,
 			LocalDateTime startDate,
 			LocalDateTime endDate,
-			int createdStudents) {
+			int createdStudents, ChoirAttendance choir) {
 		PersonDateClassReportDto report = new PersonDateClassReportDto();
 		report.setClassId(classId);
 		EnrolmentClass enrolmentClass = classId == null ? null : enrolmentClassRepository.findOne(classId);
 		report.setClassName(enrolmentClass == null ? "Lớp không xác định" : enrolmentClass.getName());
 		List<User> students = getAttendanceStudents(classId);
 		HashSet<Long> existingUserIds = getExistingAttendanceUserIds(
-				students, schoolId, classId, startDate, endDate);
+				students, choir, schoolId, classId, startDate, endDate);
 		List<String> missingNames = new ArrayList<String>();
 		for (User student : students) {
 			if (!existingUserIds.contains(student.getId())) {
@@ -747,8 +705,9 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 		List<PersonDateClassReportDto> result = new ArrayList<PersonDateClassReportDto>();
 		List<Long> classIds = enrolmentClassRepository.findIdsBySchoolId(targetSchoolId);
 		if (classIds == null) { return result; }
+		ChoirAttendance choir = ChoirAttendance.load(manager, targetSchoolId);
 		for (Long classId : classIds) {
-			result.add(buildAttendanceClassReport(classId, targetSchoolId, start, end, 0));
+			result.add(buildAttendanceClassReport(classId, targetSchoolId, start, end, 0, choir));
 		}
 		return result;
 	}
@@ -798,20 +757,24 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 			currentUserName = modifiedUser.getUsername();
 		}
 
+		ChoirAttendance choir = ChoirAttendance.load(manager, targetSchoolId);
+		Map<Long, Set<Long>> pendingByRegister = new LinkedHashMap<>();
 		List<PersonDate> personDates = new ArrayList<PersonDate>();
 		List<Long> processedClassIds = new ArrayList<Long>();
 		List<Integer> createdCounts = new ArrayList<Integer>();
 		for (Long classId : selectedClassIds) {
 			List<User> students = getAttendanceStudents(classId);
 			HashSet<Long> existingUserIds = getExistingAttendanceUserIds(
-					students, targetSchoolId, classId, startOfSelectedDate, startOfNextDate);
+					students, choir, targetSchoolId, classId, startOfSelectedDate, startOfNextDate);
 			int createdCount = 0;
 			for (User user : students) {
-				if (existingUserIds.contains(user.getId())) { continue; }
+				Long register = choir.register(user, classId);
+				if (existingUserIds.contains(user.getId()) ||
+						!pendingByRegister.computeIfAbsent(register, k -> new HashSet<>()).add(user.getId())) continue;
 				PersonDate personDate = new PersonDate();
 				personDate.setUser(user);
 				personDate.setSchoolId(targetSchoolId);
-				personDate.setAttendanceClassId(classId);
+				personDate.setAttendanceClassId(register);
 				personDate.setStatusClass(2);
 				personDate.setStatusMass(2);
 				personDate.setExtraClass(2);
@@ -852,7 +815,7 @@ public class PersonDateServiceImpl extends GenericServiceImpl<PersonDate, Long> 
 		for (int i = 0; i < processedClassIds.size(); i++) {
 			reports.add(buildAttendanceClassReport(
 					processedClassIds.get(i), targetSchoolId, startOfSelectedDate, startOfNextDate,
-					createdCounts.get(i).intValue()));
+					createdCounts.get(i).intValue(), choir));
 		}
 		return reports;
 	}

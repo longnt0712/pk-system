@@ -74,6 +74,20 @@ function expandAll(h) {
 
 function ids(vm) { return Array.from(vm.classFilterRows, row => Number(row.id)); }
 
+test('the same class cell shows the main class and CA ĐOÀN only once, independently of Mass status', () => {
+    const {vm} = setup({classId: 20});
+    vm.enrollmentClassMap = {10: 'ẤU NHI 1', 20: 'CA ĐOÀN'};
+    const row = {user: {person: {enrollmentClassId: 10}}, choirMember: true, statusMass: 2};
+    assert.equal(vm.attendanceClassLabel(row), 'ẤU NHI 1, CA ĐOÀN');
+    row.statusMass = 5;
+    assert.equal(vm.attendanceClassLabel(row), 'ẤU NHI 1, CA ĐOÀN');
+    row.choirMember = false;
+    assert.equal(vm.attendanceClassLabel(row), 'ẤU NHI 1');
+    row.choirMember = true;
+    row.user.person.enrollmentClassId = 20;
+    assert.equal(vm.attendanceClassLabel(row), 'CA ĐOÀN');
+});
+
 test('class picker builds a same-school hierarchy with normalized IDs and visits malformed links once', () => {
     const h = setup(); expandAll(h);
     assert.deepEqual(ids(h.vm).slice().sort((a, b) => a - b), [10, 11, 12, 20, 30, 31, 50, 60, 61, 111]);
