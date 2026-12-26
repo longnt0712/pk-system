@@ -332,20 +332,34 @@
         function ($http, $window, settings, toastr) {
             var vm = this;
             var endpoint = settings.api.baseUrl + settings.api.apiV1Url + 'system/server-restart';
-            vm.available = false;
+            vm.actions = [
+                {
+                    label: 'Reset server', icon: 'fa-power-off', url: endpoint, available: false,
+                    confirmation: 'Khởi động lại dịch vụ ứng dụng? Người đang học hoặc chơi có thể bị ngắt kết nối.'
+                },
+                {
+                    label: 'Reset SQL Server', icon: 'fa-database', url: endpoint + '/sql', available: false,
+                    confirmation: 'Khởi động lại SQL Server (SQLEXPRESS)? Các ứng dụng dùng chung SQL Server sẽ tạm mất kết nối. Thao tác đang lưu có thể bị gián đoạn.'
+                }
+            ];
             vm.sending = false;
+            vm.disabledReason = 'Đang kiểm tra…';
             $http.get(endpoint, {cache: false}).then(function (response) {
-                vm.available = response.data && response.data.available === true;
-            }, angular.noop);
-            vm.restart = function (event) {
+                var data = response.data || {};
+                vm.actions[0].available = data.available === true;
+                vm.actions[1].available = data.sqlAvailable === true;
+                vm.disabledReason = 'Chưa khả dụng';
+            }, function () {
+                vm.disabledReason = 'Chưa kiểm tra được';
+            });
+            vm.restart = function (event, action) {
                 event.preventDefault();
-                if (!vm.available || vm.sending || !$window.confirm(
-                    'Khởi động lại dịch vụ IELTSRoom? Người đang học hoặc chơi có thể bị ngắt kết nối.'
-                )) { return; }
+                if (!action.available || vm.sending || !$window.confirm(action.confirmation)) { return; }
                 vm.sending = true;
-                $http.post(endpoint, {confirmed: true}).then(function (response) {
+                $http.post(action.url, {confirmed: true}).then(function (response) {
                     toastr.info(response.data && response.data.message || 'Đã gửi yêu cầu khởi động lại dịch vụ.');
                 }, function (error) {
+                    if (error.status === 403 || error.status === 503) { action.available = false; }
                     toastr.error(error.data && error.data.message || 'Chưa gửi được yêu cầu khởi động lại.');
                 }).finally(function () { vm.sending = false; });
             };

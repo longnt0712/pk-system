@@ -293,7 +293,7 @@
                     </ul>
                 </li>
 
-                <li ng-show="settings.isAdmin == true" class="menu-dropdown">
+                <li ng-if="settings.isAdmin === true" class="menu-dropdown" ng-controller="ServerRestartMenuController as restartMenu">
                     <a href="" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
                         <i class="icon-equalizer"></i> System <span class="caret"></span>
                     </a>
@@ -324,9 +324,11 @@
                                 <i class="fa fa-gear"></i> Thiết lập hệ thống
                             </a>
                         </li>
-                        <li ng-if="settings.isAdmin === true" ng-controller="ServerRestartMenuController as restartMenu" ng-show="restartMenu.available">
-                            <a href="" role="button" ng-click="restartMenu.restart($event)" ng-attr-aria-disabled="{{restartMenu.sending}}">
-                                <i class="fa fa-power-off" aria-hidden="true"></i> Reset server
+                        <li ng-repeat="action in restartMenu.actions track by action.url" class="server-restart-action">
+                            <a href="" role="button" ng-click="restartMenu.restart($event, action)"
+                               ng-attr-aria-disabled="{{!action.available || restartMenu.sending}}">
+                                <i class="fa" ng-class="action.icon" aria-hidden="true"></i>
+                                <span>{{action.label}}<small ng-if="!action.available">{{restartMenu.disabledReason}}</small></span>
                             </a>
                         </li>
                         <li><a href="schools"><i class="fa fa-university"></i> Quản lý School</a></li>
@@ -797,6 +799,18 @@
 
     .learning-login-nav .dropdown-menu > li {
         margin: 2px 0 !important;
+    }
+
+    .learning-login-nav .server-restart-action a[aria-disabled="true"] {
+        cursor: not-allowed;
+        opacity: .72;
+    }
+
+    .learning-login-nav .server-restart-action small {
+        display: block;
+        margin-top: 2px;
+        font-weight: 500;
+        text-transform: none;
     }
 
     .learning-login-nav .dropdown-menu > li > a {

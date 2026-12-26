@@ -39,27 +39,24 @@ Các thao tác chuyển release, restart theo lịch và xử lý HTTP lỗi dù
 - Giữ ba release tự động mới nhất và bảo vệ release đang dùng/bản trước; giữ snapshot migration gốc. Giữ tối đa 20 log build còn nguyên.
 
 
-## Nút Reset server trong SYSTEM
+## Reset server và Reset SQL Server trong SYSTEM
 
-Tính năng này mặc định tắt. Nút chỉ hiện cho tài khoản có ROLE_ADMIN được ghi trong `pk.system.restart.operator`. Nút gửi một yêu cầu cho systemd khởi động lại riêng dịch vụ `pk-system`. Yêu cầu cũ quá hai phút sẽ bị bỏ qua và hai lần thử khởi động lại từ web cách nhau tối thiểu năm phút.
+Hai nút dành cho tài khoản quản trị được chỉ định. **Reset server** khởi động lại dịch vụ Java `pk-system`. **Reset SQL Server** chỉ khởi động lại `MSSQL$SQLEXPRESS` trên Windows. Cả hai đều yêu cầu xác nhận và có thể ngắt phiên đang hoạt động. Khi không đăng nhập được vào ứng dụng, hãy quản trị trực tiếp trên VPS.
 
-Sau khi duyệt và triển khai mã ứng dụng, quản trị viên Ubuntu cài riêng hai unit từ bản mã đã duyệt. Chạy lệnh bên dưới từ thư mục gốc của checkout trên VPS. Bước này không chạy trình cài auto deploy và không khởi động lại Java.
+### Cài trên hai VPS hiện tại
 
-```sh
-app_user="$(systemctl show -p User --value pk-system.service)"
-test -n "$app_user" && test "$app_user" != root || exit 1
-app_group="$(id -gn "$app_user")"
-printf 'd /run/pk-system-web-restart 0700 %s %s -\n' "$app_user" "$app_group" |
-  sudo tee /etc/tmpfiles.d/pk-system-web-restart.conf >/dev/null
-sudo systemd-tmpfiles --create /etc/tmpfiles.d/pk-system-web-restart.conf
-sudo install -o root -g root -m 0644 deployment/linux/pk_deploy.py /usr/local/lib/pk-deploy/pk_deploy.py
-sudo install -o root -g root -m 0644 deployment/linux/pk-system-web-restart.path deployment/linux/pk-system-web-restart.service /etc/systemd/system/
-sudo systemd-analyze verify /etc/systemd/system/pk-system-web-restart.path /etc/systemd/system/pk-system-web-restart.service
-sudo systemctl daemon-reload
-sudo systemctl enable --now pk-system-web-restart.path
-```
+1. Chờ backend và frontend mới triển khai xong. Tạo bộ cài bằng `python3 deployment/linux/install_restart.py --build PK-Reset.pyz` hoặc dùng tệp đã đóng gói từ cùng bản mã. Bộ cài đặt tài khoản `english`, vẫn yêu cầu `ROLE_ADMIN`. Tệp `/etc/pk-system/restart/operator` có ưu tiên cao hơn cấu hình cũ `pk.system.restart.operator`.
+2. Dùng MobaXterm tải `PK-Reset.pyz` lên `/root/` trên Ubuntu. Chạy `python3 /root/PK-Reset.pyz` bằng root. Bước này kiểm tra kết nối với Java, bật hai bộ theo dõi systemd và tạo `/root/PK-Reset-Windows.zip`. Bộ cài dùng bản helper riêng trong `/usr/local/lib/pk-deploy/restart/` và giữ nguyên lịch tự động cập nhật. Cài đặt không yêu cầu khởi động lại Java hoặc SQL.
+3. Tải `/root/PK-Reset-Windows.zip` qua SFTP rồi chép qua Remote Desktop vào thư mục riêng của quản trị viên trên VPS SQL. **ZIP chứa khóa riêng của hai máy.** Không đưa ZIP vào Git, thư mục web hoặc gửi qua chat. Giải nén, bấm phải `Install-SqlRestart.cmd` và chọn **Run as administrator**. Trình cài kiểm tra SQLEXPRESS và kết nối trước khi tạo tác vụ `PK SQL Express Restart`. Khi báo `Windows SQL bridge connected`, xóa các bản sao ZIP và thư mục giải nén tạm. Giữ nguyên thư mục dịch vụ `C:\ProgramData\PKMigrationBridge\Restart`.
+4. Tải lại trang bằng tài khoản `english` và mở **SYSTEM**. Kiểm tra Ubuntu bằng `python3 /root/PK-Reset.pyz --check`. Trên Windows chạy `& 'C:\ProgramData\PKMigrationBridge\Restart\Restart-SqlExpress.ps1' -CheckOnly` trong PowerShell quản trị. Hai lệnh kiểm tra chỉ đọc trạng thái.
 
-Thêm `pk.system.restart.operator=<tên-đăng-nhập-quản-trị>` vào `/etc/pk-system/application-production.properties` trước lần khởi động dịch vụ tiếp theo. Nút sẽ hiện sau khi Java đọc cấu hình và tài khoản quản trị mở lại trang. Thông báo trên web xác nhận gửi yêu cầu. Xem kết quả thực tế bằng `journalctl -u pk-system-web-restart.service -n 40 --no-pager`.
+### Vận hành
+
+- Windows dùng đường hầm sẵn có của `PK Migration SQL Tunnel` từ `127.0.0.1:8085` sang Java. Hai máy cần đồng bộ đồng hồ trong 90 giây. Windows kiểm tra mỗi 10 giây. Nút SQL chỉ khả dụng khi nhận tín hiệu hợp lệ trong 35 giây gần nhất. Sau mỗi lần thử, chờ ít nhất năm phút và tải lại trang.
+- Windows và ứng dụng xác thực cả hai chiều bằng HMAC-SHA256 với khóa tạo riêng khi cài. Chỉ API quản trị mới tạo yêu cầu. Windows nhận một mã tác vụ dùng một lần, chỉ chạy thao tác cố định trên SQLEXPRESS. Trình kiểm tra kết nối không nhận tác vụ.
+- Systemd dùng chung khóa bảo trì với auto deploy. Yêu cầu chờ quá hai phút hoặc tác vụ SQL không được nhận trong 30 giây sẽ hết hạn. Mỗi dịch vụ giới hạn một lần thử trong năm phút. Trên web, thông báo gửi thành công chỉ xác nhận đã xếp hàng.
+- Xem kết quả bằng `journalctl -u pk-system-web-restart.service -u pk-system-sql-restart.service -n 50 --no-pager` và `C:\ProgramData\PKMigrationBridge\Restart\status.txt` trên Windows.
+- Để ngừng nhận yêu cầu mới, chạy `python3 /root/PK-Reset.pyz --disable`. Sau khi xác nhận không còn lượt xử lý, dừng và vô hiệu hóa riêng tác vụ `PK SQL Express Restart` trên Windows. Giữ `PK Migration SQL Tunnel` hoạt động để ứng dụng còn kết nối SQL.
 
 ## Khi bản mới lỗi
 

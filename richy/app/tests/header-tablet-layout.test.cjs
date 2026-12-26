@@ -27,7 +27,7 @@ for (const viewport of [
     const browser = await playwright.chromium.launch({headless: true, executablePath});
     try {
         const page = await browser.newPage({viewport, reducedMotion: 'reduce'});
-        const errors = [];
+        const errors = [], restartRequests = [];
         page.on('pageerror', error => errors.push(error.message));
         await page.route('**/*', route => route.abort());
         await page.route('http://header-layout.test/**', route => {
@@ -35,7 +35,11 @@ for (const viewport of [
                 return route.fulfill({contentType: 'text/html', body: '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + shell + '</body></html>'});
             }
             if (route.request().url() === 'http://header-layout.test/api/system/server-restart' && route.request().method() === 'GET') {
-                return route.fulfill({json: {available: false}});
+                return route.fulfill({json: {available: viewport.width === 1920, sqlAvailable: viewport.width === 1920}});
+            }
+            if (route.request().method() === 'POST' && route.request().url().startsWith('http://header-layout.test/api/system/server-restart')) {
+                restartRequests.push([new URL(route.request().url()).pathname, route.request().postDataJSON()]);
+                return route.fulfill({status: 202, json: {message: 'Đã gửi yêu cầu.'}});
             }
             return route.abort();
         });
@@ -50,7 +54,8 @@ for (const viewport of [
         await page.evaluate(nav => {
             const settings = {permissionsLoaded: true, ieltsRoom: true, salesEnabled: false, isAdmin: true, isViewer: true,
                 campaignsEnabled: true, fairsEnabled: true, assetsPath: 'assets', api: {baseUrl: '/', apiV1Url: 'api/'}};
-            window.Hrm = angular.module('HeaderLayoutTest', []).value('$state', {}).value('settings', settings).value('toastr', {});
+            window.Hrm = angular.module('HeaderLayoutTest', []).value('$state', {}).value('settings', settings)
+                .value('toastr', {info() {}, error(message) { headerErrors.push(message); }});
             window.Layout = {initContent() {}};
             window.headerErrors = [];
             Hrm.value('$exceptionHandler', error => headerErrors.push(error.message));
@@ -86,6 +91,7 @@ for (const viewport of [
                         tnttDocumentAccess: !!variant.documentAccess}));
                 }, variant);
                 assert.equal(await page.locator('.fair-nav').count(), variant.visible ? 1 : 0, 'fair menu respects domain and role: ' + JSON.stringify(variant));
+                assert.equal(await page.locator('.server-restart-action').count(), variant.admin ? 2 : 0);
                 const links = await page.locator('.tntt-documents-nav .dropdown-menu a').evaluateAll(links =>
                     links.map(link => [link.textContent.trim(), link.getAttribute('href')]));
                 assert.deepEqual(links, [['Tài liệu', '/tai-lieu'], ['Mặt hàng hội chợ', '/hoi-cho/quan-tri']].slice(0, variant.documents));
@@ -177,6 +183,39 @@ for (const viewport of [
                 return element.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
             }), true, 'account action is not covered by page content');
             await page.locator('.user-dropdown-mobile > a').click();
+        }
+        if (viewport.width === 1920 || viewport.width === 390) {
+            const system = page.locator('.learning-login-nav .navbar-nav > li').filter({hasText: 'System'});
+            const toggle = system.locator(':scope > a');
+            const actions = system.locator('.server-restart-action a');
+            await toggle.click();
+            assert.equal(await actions.count(), 2);
+            assert.match(await actions.first().innerText(), /Reset server/i);
+            assert.match(await actions.last().innerText(), /Reset SQL Server/i);
+            if (viewport.width === 390) {
+                assert.equal(await actions.last().getAttribute('aria-disabled'), 'true');
+                await actions.last().dispatchEvent('click');
+                assert.deepEqual(restartRequests, []);
+            } else {
+                const prompts = [];
+                page.on('dialog', async dialog => {
+                    prompts.push(dialog.message());
+                    if (prompts.length === 1) { await dialog.dismiss(); }
+                    else { await dialog.accept(); }
+                });
+                await actions.last().click();
+                assert.deepEqual(restartRequests, []);
+                for (const action of [actions.first(), actions.last()]) {
+                    await toggle.click();
+                    await Promise.all([page.waitForResponse(response => response.request().method() === 'POST'), action.click()]);
+                }
+                assert.match(prompts[1], /dịch vụ ứng dụng/);
+                assert.match(prompts[2], /SQL Server/);
+                assert.deepEqual(restartRequests, [
+                    ['/api/system/server-restart', {confirmed: true}],
+                    ['/api/system/server-restart/sql', {confirmed: true}]
+                ]);
+            }
         }
         if (viewport.width === 1180) {
             const system = page.locator('.learning-login-nav .navbar-nav > li').filter({hasText: 'System'});

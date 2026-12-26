@@ -279,6 +279,45 @@ class WebRestartTests(unittest.TestCase):
             self.assertFalse(marker.exists())
             self.assertEqual(['stop', 'start-old.jar', 'check'], self.worker.events)
 
+    def test_sql_restart_has_its_own_queue_and_cooldown(self):
+        marker = self.root / 'sql-request'
+        web = self.root / 'web-request'
+        web.touch()
+        with mock.patch.object(deploy, 'SQL_RESTART_REQUEST', marker), mock.patch.object(
+                deploy, 'WEB_RESTART_REQUEST', web), mock.patch.object(self.worker, 'restart_sql') as run:
+            marker.touch()
+            os.utime(marker, (1, 1))
+            self.worker.web_restart(sql=True)
+            run.assert_not_called()
+            marker.write_text('untrusted marker contents')
+            self.worker.web_restart(sql=True)
+            marker.touch()
+            self.worker.web_restart(sql=True)
+            run.assert_called_once_with(self.root)
+            self.assertFalse(marker.exists())
+            self.assertTrue(web.exists())
+            self.assertEqual(self.worker.events, [])
+
+    def test_sql_waits_for_its_own_receipt_and_tunnel_and_expires_unclaimed_jobs(self):
+        offer = self.root / 'offer'
+        def collect(seconds):
+            if offer.exists():
+                job = offer.read_text()
+                self.assertRegex(job, '^[a-f0-9]{32}$')
+                offer.unlink()
+                (self.root / ('done-' + job)).touch()
+        with mock.patch.object(deploy.os, 'fchmod', create=True), mock.patch.object(
+                deploy.time, 'sleep', side_effect=collect), mock.patch.object(
+                deploy, 'tcp_open', side_effect=[False, True]) as tunnel:
+            self.worker.restart_sql(self.root)
+            self.assertEqual(tunnel.call_count, 2)
+            self.assertEqual(list(self.root.glob('done-*')), [])
+        with mock.patch.object(deploy.os, 'fchmod', create=True), mock.patch.object(
+                deploy.time, 'monotonic', side_effect=[0, 31, 31]):
+            with self.assertRaisesRegex(TimeoutError, 'did not collect'):
+                self.worker.restart_sql(self.root)
+        self.assertFalse(offer.exists())
+
     def test_web_restart_ignores_expired_requests_or_missing_sql(self):
         marker = self.root / 'web-request'
         marker.touch()

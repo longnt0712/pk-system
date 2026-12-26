@@ -26,6 +26,7 @@ import zipfile
 from render_frontend import render
 
 WEB_RESTART_REQUEST = pathlib.Path('/run/pk-system-web-restart/request')
+SQL_RESTART_REQUEST = pathlib.Path('/run/pk-system-sql-restart/request')
 
 DOMAINS = ('ieltsroom.com', 'tnttphungkhoang.com')
 DEFAULT = {
@@ -555,7 +556,10 @@ class Deployer:
                 raise RuntimeError('SQL tunnel unavailable; scheduled restart skipped')
             self.restart_backend('SCHEDULED_RESTART')
 
-    def web_restart(self, request=WEB_RESTART_REQUEST):
+    def web_restart(self, request=None, *, sql=False):
+        event = 'SQL_RESTART' if sql else 'WEB_RESTART'
+        if request is None:
+            request = SQL_RESTART_REQUEST if sql else WEB_RESTART_REQUEST
         # Only consume the marker. Never read its contents or follow a symlink.
         try:
             queued = request.lstat()
@@ -563,17 +567,24 @@ class Deployer:
         except FileNotFoundError:
             return
         if not stat.S_ISREG(queued.st_mode):
-            log('WEB_RESTART_SKIPPED invalid marker')
+            log(event + '_SKIPPED invalid marker')
             return
 
         with lock(self.c['maintenance_lock'], timeout=60):
             now = time.time()
             health = read_json(self.c['health_state'])
             if now - queued.st_mtime > 120:
-                log('WEB_RESTART_SKIPPED expired request')
+                log(event + '_SKIPPED expired request')
                 return
-            if now - health.get('last_web_restart_attempt', 0) < 300:
-                log('WEB_RESTART_SKIPPED cooldown')
+            cooldown_key = 'last_sql_restart_attempt' if sql else 'last_web_restart_attempt'
+            if now - health.get(cooldown_key, 0) < 300:
+                log(event + '_SKIPPED cooldown')
+                return
+            if sql:
+                health[cooldown_key] = now
+                atomic_json(self.c['health_state'], health)
+                self.restart_sql(request.parent)
+                log('SQL_RESTART_OK')
                 return
             if subprocess.run(['systemctl', 'is-active', '--quiet', 'pk-system']).returncode != 0:
                 log('WEB_RESTART_SKIPPED service is not running')
@@ -581,9 +592,34 @@ class Deployer:
             if not tcp_open(11433):
                 log('WEB_RESTART_SKIPPED SQL tunnel unavailable')
                 return
-            health['last_web_restart_attempt'] = now
+            health[cooldown_key] = now
             atomic_json(self.c['health_state'], health)
             self.restart_backend('WEB_RESTART')
+
+    @staticmethod
+    def restart_sql(queue):
+        # The Windows service only accepts a signed, single-use job over the existing SQL bridge.
+        job = uuid.uuid4().hex
+        staging = queue / ('.offer-' + job)
+        offer = queue / 'offer'
+        done = queue / ('done-' + job)
+        with staging.open('x', encoding='ascii') as stream:
+            stream.write(job)
+            os.fchmod(stream.fileno(), 0o644)
+        os.replace(staging, offer)
+        try:
+            # Keep the shared maintenance lock while the database and SSH tunnel recover.
+            started = time.monotonic()
+            while time.monotonic() - started < 165:
+                if done.exists() and tcp_open(11433):
+                    return
+                if time.monotonic() - started > 30 and offer.exists():
+                    raise TimeoutError('Windows did not collect SQL restart')
+                time.sleep(1)
+            raise TimeoutError('No SQL restart confirmation or tunnel not ready')
+        finally:
+            offer.unlink(missing_ok=True)
+            done.unlink(missing_ok=True)
 
     def healthcheck(self):
         try:
@@ -617,7 +653,7 @@ class Deployer:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('mode', choices=['poll', 'restart', 'web-restart', 'healthcheck', 'bootstrap'])
+    parser.add_argument('mode', choices=['poll', 'restart', 'web-restart', 'sql-restart', 'healthcheck', 'bootstrap'])
     parser.add_argument('--config', default='/etc/pk-deploy/settings.json')
     parser.add_argument('--retry', action='store_true')
     parser.add_argument('--verify-build', action='store_true')
@@ -631,6 +667,8 @@ def main():
         deployer.scheduled_restart()
     elif args.mode == 'web-restart':
         deployer.web_restart()
+    elif args.mode == 'sql-restart':
+        deployer.web_restart(sql=True)
     else:
         deployer.healthcheck()
 
