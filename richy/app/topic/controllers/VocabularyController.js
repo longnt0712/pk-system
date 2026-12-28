@@ -531,26 +531,47 @@
         vm.exportCards = function () {
             if (vm.exporting) { return; }
             if (!$window.ExcelJS || !$window.saveAs) { toastr.error('Chưa tải được thư viện Excel. Vui lòng tải lại trang rồi thử lại.'); return; }
-            var filter = angular.copy(vm.searchPayload()), name = vm.title(), words = []; vm.exporting = true;
+            var filter = angular.copy(vm.searchPayload()), name = vm.title(), pageSize = 500;
+            var seen = Object.create(null), count = 0, total, book, sheet;
+            var incomplete = {data: {message: 'Dữ liệu bị thiếu hoặc đã thay đổi khi xuất. Vui lòng tải lại bài rồi thử lại.'}};
+            vm.exporting = true;
             function read(page) {
-                return cards.getVocabularyPage(filter, page, 500).then(function (data) {
-                    var batch = data && data.content || []; words = words.concat(batch);
-                    if (words.length < (data && data.totalElements || 0) && batch.length) { return read(page + 1); }
+                return cards.getVocabularyExportPage(filter, page, pageSize).then(function (data) {
+                    if (!alive) { return; }
+                    if (page === 1) { total = data && data.totalElements; }
+                    if (!data || !Number.isSafeInteger(total) || total < 0 || data.totalElements !== total ||
+                            !Array.isArray(data.content) || data.content.length !== Math.min(pageSize, total - count)) {
+                        return $q.reject(incomplete);
+                    }
+                    for (var i = 0; i < data.content.length; i++) {
+                        var card = data.content[i];
+                        if (!card || card.id == null || seen[card.id]) { return $q.reject(incomplete); }
+                        seen[card.id] = true;
+                        sheet.addRow({word: card.question, pronounce: card.pronounce, meaning: card.motherTongue, level: card.level});
+                        count++;
+                    }
+                    if (count < total) { return read(page + 1); }
                 });
             }
-            return read(1).then(function () {
-                var book = new $window.ExcelJS.Workbook(), sheet = book.addWorksheet('Flashcards');
+            return $q.when().then(function () {
+                book = new $window.ExcelJS.Workbook(); sheet = book.addWorksheet('Flashcards');
                 sheet.columns = [{header: 'Word', key: 'word', width: 30}, {header: 'Pronounce', key: 'pronounce', width: 24},
                     {header: 'First language', key: 'meaning', width: 48}, {header: 'CEFR level', key: 'level', width: 14}];
-                words.forEach(function (card) { sheet.addRow({word: card.question, pronounce: card.pronounce, meaning: card.motherTongue, level: card.level}); });
                 sheet.getRow(1).font = {bold: true}; sheet.views = [{state: 'frozen', ySplit: 1}];
-                return book.xlsx.writeBuffer();
+                return read(1);
+            }).then(function () {
+                if (alive) { return book.xlsx.writeBuffer(); }
             }).then(function (buffer) {
+                if (!alive) { return; }
                 $window.saveAs(new $window.Blob([buffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),
                     name.replace(/[\\/:*?"<>|]/g, '-').slice(0, 120) + '.xlsx');
-                toastr.success('Đã xuất ' + words.length + ' từ vựng.');
-            }).catch(function (error) { toastr.error(errorMessage(error, 'Không xuất được Excel. Vui lòng thử lại.')); })
-                .finally(function () { vm.exporting = false; });
+                toastr.success('Đã xuất ' + count + ' từ vựng.');
+            }).catch(function (error) {
+                if (!alive) { return; }
+                var timeout = error && [-1, 408, 504].indexOf(error.status) !== -1;
+                var fallback = timeout ? 'Tải từ vựng quá thời gian chờ. Vui lòng thử lại.' : 'Không xuất được Excel. Vui lòng thử lại.';
+                toastr.error(errorMessage(error, fallback));
+            }).finally(function () { vm.exporting = false; });
         };
         vm.loadCategories = function () {
             if (vm.categoriesLoading) { return; }

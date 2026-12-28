@@ -6,6 +6,7 @@ import com.globits.richy.dto.QuestionDto;
 import com.globits.richy.dto.TopicCategoryDto;
 import com.globits.richy.dto.TopicDto;
 import com.globits.richy.dto.VocabularyBulkActionDto;
+import com.globits.richy.dto.VocabularyExportRowDto;
 import com.globits.richy.dto.VocabularyLessonBulkActionDto;
 import com.globits.richy.repository.QuestionRepository;
 import com.globits.richy.repository.TopicCategoryRepository;
@@ -105,6 +106,34 @@ public class VocabularyWorkspacePersistenceTest {
         card.setQuestion(text); card.setMotherTongue(meaning); card.setStatus(status); manager.persist(card);
         if (lesson != null) { QuestionTopic link = new QuestionTopic(); link.setQuestion(card); link.setTopic(lesson); manager.persist(link); }
         return card;
+    }
+    @Test public void exportReads327CardsWithoutLoadingEntitiesOrCollections() {
+        User owner = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        Topic lesson = topic(owner);
+        for (int i = 0; i < 327; i++) {
+            Question card = word(owner, "word " + i, "nghĩa " + i, 1, lesson);
+            card.setPronounce("/wɜːd/"); card.setLevel("B1");
+        }
+        word(manager.find(Topic.class, foreignLessonId).getUser(), "private", "riêng", 1, lesson);
+        manager.flush(); manager.clear();
+
+        QuestionDto filter = new QuestionDto(); filter.setTopicId(lesson.getId());
+        org.hibernate.stat.Statistics stats = factory.getStatistics();
+        stats.clear();
+        org.springframework.data.domain.Page<VocabularyExportRowDto> page = cards.getVocabularyExportPage(filter, 1, 500);
+        assertEquals(327, page.getTotalElements());
+        assertEquals(327, page.getContent().size());
+        assertEquals(327, page.getContent().stream().map(row -> row.id).distinct().count());
+        assertEquals(2, stats.getPrepareStatementCount());
+        assertEquals(0, stats.getEntityLoadCount());
+        assertEquals(0, stats.getCollectionLoadCount());
+
+        filter.setTextSearch("WORD 326"); filter.setFindExactWord(true);
+        List<VocabularyExportRowDto> matches = cards.getVocabularyExportPage(filter, 1, 500).getContent();
+        assertEquals(1, matches.size());
+        VocabularyExportRowDto row = matches.get(0);
+        assertEquals("word 326", row.question); assertEquals("nghĩa 326", row.motherTongue);
+        assertEquals("/wɜːd/", row.pronounce); assertEquals("B1", row.level);
     }
     @Test public void treeCatalogReadsOnlyMetadataAndKeepsSharedAndPrivateVisibility() {
         User owner = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();

@@ -75,6 +75,10 @@
                 {timeout: options && options.timeout || 30000, handleErrorsLocally: !!(options && options.handleErrorsLocally)})
                 .then(function (response) { return response.data; });
         };
+        self.getVocabularyExportPage = function (search, page, size) {
+            return $http.post(baseUrl + 'question/vocabulary/export/' + page + '/' + size, search,
+                {timeout: 30000, handleErrorsLocally: true}).then(function (response) { return response.data; });
+        };
         self.saveUnassignedVocabularyWord = function (word, userId) {
             var identity = authSession.capture();
             var key = userId + ':' + word.toLowerCase();

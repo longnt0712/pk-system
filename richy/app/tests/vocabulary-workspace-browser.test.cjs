@@ -108,7 +108,8 @@ async function fixture(browser, {role = 'ADMIN', width = 1600, full = false, ini
             }
             return json(dto.lessonIds.length);
         }
-        if (url.pathname === '/api/question/vocabulary/selection' || url.pathname.startsWith('/api/question/vocabulary/get_page/')) {
+        const exporting = url.pathname.startsWith('/api/question/vocabulary/export/');
+        if (exporting || url.pathname === '/api/question/vocabulary/selection' || url.pathname.startsWith('/api/question/vocabulary/get_page/')) {
             const dto = request.postDataJSON(), numbers = url.pathname.split('/').slice(-2).map(Number);
             if (state.holdUnassigned && dto.withoutTopics) await new Promise(resolve => { state.releaseUnassigned = resolve; });
             if (state.holdLesson === dto.topicId) await new Promise(resolve => { state.releaseLesson = resolve; });
@@ -117,7 +118,12 @@ async function fixture(browser, {role = 'ADMIN', width = 1600, full = false, ini
                 (!dto.textSearch || (dto.findExactWord ? card.question.toLowerCase() === dto.textSearch.trim().toLowerCase() :
                     (card.question + ' ' + card.motherTongue).toLowerCase().includes(dto.textSearch.toLowerCase()))));
             if (url.pathname.endsWith('/selection')) return json(rows.map(card => card.id));
-            return json({content: rows.slice((numbers[0]-1)*numbers[1], numbers[0]*numbers[1]), totalElements: rows.length});
+            let content = rows.slice((numbers[0]-1)*numbers[1], numbers[0]*numbers[1]);
+            if (exporting) {
+                content = content.map(({id, question, pronounce, motherTongue, level}) => ({id, question, pronounce, motherTongue, level}));
+                if (state.truncateExportPage === numbers[0]) content.pop();
+            }
+            return json({content, totalElements: rows.length});
         }
         if (url.pathname.startsWith('/api/question/vocabulary/bulk/')) {
             const dto = request.postDataJSON();
@@ -470,6 +476,7 @@ test('word modal stays compact and its searchable lesson dropdown is clickable a
             await page.setViewportSize({width, height: 640});
             const target = {id: 120, name: 'iR.VOL5.4.PASSAGE2.Bristlecone Pines — A very long vocabulary lesson name', topicCategory: {id: 1}};
             state.lessons.push(target);
+            if (width < 768) await page.locator('.vw-mobile-picker').click();
             await page.getByRole('button', {name: 'Chưa vào bài', exact: true}).click();
             await page.getByRole('button', {name: 'Thêm từ', exact: true}).click();
             const header = page.locator('.modal-dialog .vw-modal-head');
@@ -795,8 +802,45 @@ test('export follows the selected lesson and exports every result while preservi
         assert.equal(await page.evaluate(() => window.exportRows.length), 501);
         assert.equal(await page.evaluate(() => window.exportRows.at(-1).meaning), 'nghĩa 500');
         assert.equal(await page.evaluate(() => window.downloads[0].name), 'A world to discover.xlsx');
-        const pages = state.requests.filter(request => request.url.endsWith('/500'));
+        const pages = state.requests.filter(request => request.url.includes('/vocabulary/export/'));
         assert.equal(pages.length, 2); assert.ok(pages.every(request => request.data.topicId === 102));
+        assert.deepEqual(state.errors, []);
+    } finally { await browser.close(); }
+});
+
+test('export retries a truncated response without saving a partial workbook and keeps all 327 cards', async () => {
+    const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
+    try {
+        const {page, state} = await fixture(browser, {role: 'ADMIN'});
+        await selectCategory(page);
+        state.cards = Array.from({length: 327}, (_, i) => ({id: i + 1, question: 'word ' + i, pronounce: '/wɜːd/',
+            motherTongue: 'nghĩa ' + i, level: 'A2', status: 1, questionTopics: [{topic: {id: 102}}]}));
+        await page.getByRole('button', {name: /A world to discover/}).click();
+        await page.waitForFunction(() => !window.vm.cardsLoading && window.vm.total === 327);
+        await page.evaluate(() => {
+            window.downloads = [];
+            window.ExcelJS = {Workbook: class {
+                constructor() {
+                    this.rows = [];
+                    this.xlsx = {writeBuffer: () => Promise.resolve(JSON.stringify(this.rows))};
+                }
+                addWorksheet() { return {addRow: row => this.rows.push(row), getRow: () => ({})}; }
+            }};
+            window.saveAs = blob => window.downloads.push(blob);
+            angular.element(document).injector().get('toastr').error = text => { window.exportError = text; };
+        });
+        state.truncateExportPage = 1;
+        const button = page.getByRole('button', {name: 'Export', exact: true});
+        await button.click();
+        await page.waitForFunction(() => window.exportError && !window.vm.exporting);
+        assert.match(await page.evaluate(() => window.exportError), /Dữ liệu bị thiếu/);
+        assert.equal(await page.evaluate(() => window.downloads.length), 0);
+        state.truncateExportPage = null;
+        await button.click();
+        await page.waitForFunction(() => window.downloads.length === 1);
+        const rows = await page.evaluate(async () => JSON.parse(await window.downloads[0].text()));
+        assert.equal(rows.length, 327);
+        assert.deepEqual(rows[326], {word: 'word 326', pronounce: '/wɜːd/', meaning: 'nghĩa 326', level: 'A2'});
         assert.deepEqual(state.errors, []);
     } finally { await browser.close(); }
 });

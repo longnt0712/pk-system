@@ -44,6 +44,7 @@ import com.globits.richy.domain.QuestionType;
 import com.globits.richy.domain.Topic;
 import com.globits.richy.dto.QuestionAnswerDto;
 import com.globits.richy.dto.QuestionDto;
+import com.globits.richy.dto.VocabularyExportRowDto;
 import com.globits.richy.dto.QuestionForGamesDto;
 import com.globits.richy.dto.QuestionForTestsDto;
 import com.globits.richy.dto.QuestionOnlyQuestionDto;
@@ -1502,18 +1503,29 @@ public class QuestionServiceImpl implements QuestionService {
 	@Override
 	@Transactional(readOnly = true)
 	public Page<QuestionDto> getVocabularyPage(QuestionDto search, int page, int size) {
+		return vocabularyPage(search, page, size, "select new com.globits.richy.dto.QuestionDto(q)", QuestionDto.class);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Page<VocabularyExportRowDto> getVocabularyExportPage(QuestionDto search, int page, int size) {
+		return vocabularyPage(search, page, size,
+				"select new com.globits.richy.dto.VocabularyExportRowDto(q.id, q.question, q.pronounce, q.motherTongue, q.level)",
+				VocabularyExportRowDto.class);
+	}
+
+	private <T> Page<T> vocabularyPage(QuestionDto search, int page, int size, String projection, Class<T> resultType) {
 		User owner = vocabularyUser(false);
 		if (search == null) { search = new QuestionDto(); }
 		int pageIndex = Math.max(0, page - 1), pageSize = Math.max(1, Math.min(500, size));
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		String where = vocabularyFilter(search, owner.getId(), parameters);
-		TypedQuery<QuestionDto> rows = manager.createQuery("select new com.globits.richy.dto.QuestionDto(q)" + where
-				+ " order by q.createDate desc, q.id desc", QuestionDto.class);
+		TypedQuery<T> rows = manager.createQuery(projection + where + " order by q.createDate desc, q.id desc", resultType);
 		Query count = manager.createQuery("select count(q.id)" + where);
 		parameters.forEach(rows::setParameter);
 		parameters.forEach(count::setParameter);
 		rows.setFirstResult(pageIndex * pageSize); rows.setMaxResults(pageSize);
-		return new PageImpl<QuestionDto>(rows.getResultList(), new PageRequest(pageIndex, pageSize), (Long) count.getSingleResult());
+		return new PageImpl<T>(rows.getResultList(), new PageRequest(pageIndex, pageSize), (Long) count.getSingleResult());
 	}
 
 	@Override

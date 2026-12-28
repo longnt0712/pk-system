@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.globits.richy.dto.QuestionDto;
+import com.globits.richy.dto.VocabularyExportRowDto;
 import com.globits.richy.dto.QuestionForGamesDto;
 import com.globits.richy.dto.QuestionForTestsDto;
 import com.globits.richy.dto.QuestionImportConfirmDto;
@@ -82,6 +83,12 @@ public class RestQuestionController {
     @RequestMapping(value = "/vocabulary/get_page/{page}/{size}", method = RequestMethod.POST)
     public Page<QuestionDto> getVocabularyPage(@RequestBody QuestionDto search, @PathVariable int page, @PathVariable int size) {
         return service.getVocabularyPage(search, page, size);
+    }
+
+    @Secured({"ROLE_ADMIN", "ROLE_USER", "ROLE_VIEWER"})
+    @RequestMapping(value = "/vocabulary/export/{page}/{size}", method = RequestMethod.POST)
+    public Page<VocabularyExportRowDto> getVocabularyExportPage(@RequestBody QuestionDto search, @PathVariable int page, @PathVariable int size) {
+        return service.getVocabularyExportPage(search, page, size);
     }
 
     @Secured({"ROLE_ADMIN", "ROLE_USER"})
