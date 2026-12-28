@@ -84,6 +84,11 @@
                         <span class="vw-lesson-word-count" ng-if="lesson.wordCount != null">{{lesson.wordCount | number:0}} từ</span>
                         <i class="fa fa-angle-right" aria-hidden="true"></i>
                     </button>
+                    <button type="button" class="vw-btn vw-lesson-export" ng-click="vm.exportCards(lesson)"
+                            ng-disabled="vm.exporting || vm.bulkSaving" aria-label="Xuất Excel" title="Xuất Excel bài {{lesson.name}}">
+                        <i class="fa" ng-class="vm.exportingLessonId === lesson.id ? 'fa-spinner fa-spin' : 'fa-file-excel'" aria-hidden="true"></i>
+                        <span>{{vm.exportingLessonId === lesson.id ? 'Đang xuất…' : 'Xuất Excel'}}</span>
+                    </button>
                     <label class="vw-lesson-visibility" ng-if="vm.isAdmin" title="Ẩn bài khỏi danh sách chọn của học sinh trong Daily Vocab">
                         <input type="checkbox" ng-model="lesson.hideFromStudents" ng-change="vm.changeLessonVisibility(lesson)"
                                ng-disabled="vm.lessonVisibilitySaving[lesson.id] || vm.bulkSaving" aria-label="Ẩn với học sinh bài {{lesson.name}}">

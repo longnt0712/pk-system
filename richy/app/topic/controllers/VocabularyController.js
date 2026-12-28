@@ -528,13 +528,15 @@
         };
         vm.importTopicCreated = function (topic) { vm.selectLesson(topic, null, true); vm.loadUsage(); };
         vm.imported = function () { vm.loadCards(true); vm.loadUsage(); vm.loadLessons(); };
-        vm.exportCards = function () {
+        vm.exportCards = function (lesson) {
             if (vm.exporting) { return; }
             if (!$window.ExcelJS || !$window.saveAs) { toastr.error('Chưa tải được thư viện Excel. Vui lòng tải lại trang rồi thử lại.'); return; }
-            var filter = angular.copy(vm.searchPayload()), name = vm.title(), pageSize = 500;
+            var filter = lesson ? {questionType: {id: 6}, topicId: lesson.id, status: 0} : angular.copy(vm.searchPayload());
+            var name = lesson ? lesson.name : vm.title(), pageSize = 500;
             var seen = Object.create(null), count = 0, total, book, sheet;
             var incomplete = {data: {message: 'Dữ liệu bị thiếu hoặc đã thay đổi khi xuất. Vui lòng tải lại bài rồi thử lại.'}};
             vm.exporting = true;
+            vm.exportingLessonId = filter.topicId;
             function read(page) {
                 return cards.getVocabularyExportPage(filter, page, pageSize).then(function (data) {
                     if (!alive) { return; }
@@ -571,7 +573,7 @@
                 var timeout = error && [-1, 408, 504].indexOf(error.status) !== -1;
                 var fallback = timeout ? 'Tải từ vựng quá thời gian chờ. Vui lòng thử lại.' : 'Không xuất được Excel. Vui lòng thử lại.';
                 toastr.error(errorMessage(error, fallback));
-            }).finally(function () { vm.exporting = false; });
+            }).finally(function () { vm.exporting = false; vm.exportingLessonId = null; });
         };
         vm.loadCategories = function () {
             if (vm.categoriesLoading) { return; }

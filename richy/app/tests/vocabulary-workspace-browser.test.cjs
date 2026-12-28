@@ -808,6 +808,47 @@ test('export follows the selected lesson and exports every result while preservi
     } finally { await browser.close(); }
 });
 
+async function mockExcelDownload(page) {
+    await page.evaluate(() => {
+        window.downloads = [];
+        window.ExcelJS = {Workbook: class {
+            constructor() {
+                this.rows = [];
+                this.xlsx = {writeBuffer: () => Promise.resolve(JSON.stringify(this.rows))};
+            }
+            addWorksheet() { return {addRow: row => this.rows.push(row), getRow: () => ({})}; }
+        }};
+        window.saveAs = (blob, name) => window.downloads.push({blob, name});
+        angular.element(document).injector().get('toastr').error = text => { window.exportError = text; };
+    });
+}
+
+test('row export downloads the entire named lesson and stays in the folder on desktop and mobile', async () => {
+    const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
+    try {
+        for (const width of [360, 1366]) {
+            const {page, state} = await fixture(browser, {width, initialCategory: 1, productionStyles: true});
+            await mockExcelDownload(page);
+            const row = page.locator('.vw-lesson-row').filter({hasText: 'Little things, every day'});
+            const button = row.getByRole('button', {name: 'Xuất Excel'});
+            await button.waitFor();
+            const before = page.url();
+            assert.ok(await row.evaluate(el => el.scrollWidth <= el.clientWidth));
+            await page.evaluate(() => { window.vm.query = 'unrelated'; window.vm.status = 5; });
+            await button.click();
+            await page.waitForFunction(() => window.downloads.length === 1 && !window.vm.exporting);
+            const file = await page.evaluate(async () => ({name: window.downloads[0].name, rows: JSON.parse(await window.downloads[0].blob.text())}));
+            assert.equal(file.name, 'Little things, every day.xlsx');
+            assert.deepEqual(file.rows.map(r => r.word), state.cards.filter(c => c.questionTopics[0]?.topic.id === 101).map(c => c.question));
+            assert.equal(page.url(), before);
+            assert.ok(await button.isEnabled());
+            assert.equal(await row.locator('input:checked').count(), 0);
+            assert.deepEqual(state.errors, []);
+            await page.close();
+        }
+    } finally { await browser.close(); }
+});
+
 test('export retries a truncated response without saving a partial workbook and keeps all 327 cards', async () => {
     const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
     try {
@@ -817,18 +858,7 @@ test('export retries a truncated response without saving a partial workbook and 
             motherTongue: 'nghĩa ' + i, level: 'A2', status: 1, questionTopics: [{topic: {id: 102}}]}));
         await page.getByRole('button', {name: /A world to discover/}).click();
         await page.waitForFunction(() => !window.vm.cardsLoading && window.vm.total === 327);
-        await page.evaluate(() => {
-            window.downloads = [];
-            window.ExcelJS = {Workbook: class {
-                constructor() {
-                    this.rows = [];
-                    this.xlsx = {writeBuffer: () => Promise.resolve(JSON.stringify(this.rows))};
-                }
-                addWorksheet() { return {addRow: row => this.rows.push(row), getRow: () => ({})}; }
-            }};
-            window.saveAs = blob => window.downloads.push(blob);
-            angular.element(document).injector().get('toastr').error = text => { window.exportError = text; };
-        });
+        await mockExcelDownload(page);
         state.truncateExportPage = 1;
         const button = page.getByRole('button', {name: 'Export', exact: true});
         await button.click();
@@ -838,7 +868,7 @@ test('export retries a truncated response without saving a partial workbook and 
         state.truncateExportPage = null;
         await button.click();
         await page.waitForFunction(() => window.downloads.length === 1);
-        const rows = await page.evaluate(async () => JSON.parse(await window.downloads[0].text()));
+        const rows = await page.evaluate(async () => JSON.parse(await window.downloads[0].blob.text()));
         assert.equal(rows.length, 327);
         assert.deepEqual(rows[326], {word: 'word 326', pronounce: '/wɜːd/', meaning: 'nghĩa 326', level: 'A2'});
         assert.deepEqual(state.errors, []);
