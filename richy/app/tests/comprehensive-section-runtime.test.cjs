@@ -30,7 +30,7 @@ test('section filtering happens on a copy before shuffle and keeps original IDs,
  assert.deepEqual(plain(pack.subQuestions.map(q=>[q.id,q.ordinalNumber,q.questionAnswers[0].id])),[[51,51,151],[52,52,152]]);
  assert.equal(pack.parent.questionType.code,'IELTSRTP1');assert.equal(filtered.subQuestions[1].subQuestions.length,0);assert.equal(original.subQuestions[0].subQuestions[0].subQuestions.length,3);
  assert.match(filtered.subQuestions[0].question,/Shared introduction/);assert.doesNotMatch(filtered.subQuestions[0].question,/Second context/);
- const flow=chunk('                var testRequest;','        vm.getOneTestResult =',source.indexOf('if ($stateParams.ieltsReadingTestId != null)'));
+ const flow=chunk('                var testRequest;','        function refreshSubmittedAnswerReview(',source.indexOf('if ($stateParams.ieltsReadingTestId != null)'));
  assert.match(flow,/configureComprehensiveAssignment\(task\)[\s\S]*getOne\([^)]*\)\.then\(restrictComprehensiveAssignmentSection\)/);
 });
 test('a changed source or a shared answer group cut in half cannot silently render another section',()=>{

@@ -10,7 +10,7 @@ function setup(blocked = false) {
     function timeout(callback, delay) { const timer = {callback, delay, cancelled: false}; timers.push(timer); return timer; }
     timeout.cancel = timer => { if (timer) timer.cancelled = true; };
     const context = vmModule.createContext({
-        Date, JSON, String,
+        Date, JSON, String, usesHomeworkPracticeTimer: () => false,
         vm: {isVideoHomeworkPractice: () => false, currentUser: {id: 7}, testSessionMode: 'STUDY', isComprehensiveRoute: false, isWritingRoute: false, isListeningRoute: false},
         legacyModeDraftStorageKey: 'legacy-mode', legacyReadingDraftStorageKey: 'legacy',
         $stateParams: {ieltsReadingTestId: 42},
@@ -35,7 +35,7 @@ function setup(blocked = false) {
     const end = source.indexOf('        function loadReadingLearningDrafts()', start);
     vmModule.runInContext(source.slice(start, end), context);
     const loadStart = source.indexOf('        function loadReadingLearningDrafts()');
-    vmModule.runInContext(source.slice(loadStart, source.indexOf('        readingLearningDraftsReady = loadReadingLearningDrafts();', loadStart)), context);
+    vmModule.runInContext(source.slice(loadStart, source.indexOf('        if (!vm.assignmentTaskId) {', loadStart)), context);
     const waitStart = source.indexOf('        function waitForReadingLearningDrafts(');
     vmModule.runInContext(source.slice(waitStart, source.indexOf('        function readReadingDraft(', waitStart)), context);
     const restoreStart = source.indexOf('        function readReadingDraft(');
@@ -129,6 +129,40 @@ test('slow server restore waits; timeout cannot open or autosave an empty test',
     assert.equal(opened, 1);
 });
 
+test('assigned restore scopes the request and ignores unrelated malformed drafts, but protects the current attempt', async () => {
+    const {context: c, timers, calls} = setup();
+    Object.assign(c.vm, {assignmentTaskId: 732, assignedParts: [1], isComprehensiveRoute: true});
+    const key = c.readingDraftStorageKey(42, 'SERIOUS');
+    const attempt = 'a'.repeat(32);
+    const draft = {userId: 7, testId: 42, assignmentTaskId: 732, clientAttemptKey: attempt, answeredCount: 13};
+    const row = {draftKey: key + ':attempt:' + attempt, draftType: 'IELTS', savedAt: Date.now(), payload: JSON.stringify(draft)};
+    let resolve, opened = 0, failed = 0;
+    const start = () => c.waitForReadingLearningDrafts(() => opened++, () => failed++);
+    c.service.getLearningDrafts = id => {
+        assert.equal(id, 732);
+        return new Promise(done => { resolve = done; });
+    };
+    start();
+    assert.equal(timers[0].delay, 30000);
+    timers[0].callback();
+    resolve([row]);
+    await new Promise(setImmediate);
+    assert.equal(failed, 1);
+    assert.ok(!c.readStoredDraft(key));
+    start();
+    resolve([{...row, payload: '{'}]);
+    await new Promise(setImmediate);
+    assert.equal(failed, 2);
+    assert.equal(opened, 0);
+    start();
+    resolve([{...row, draftKey: key + ':section:other', payload: '{'}, row]);
+    await new Promise(setImmediate);
+    assert.equal(opened, 1);
+    assert.equal(c.readStoredDraft(key).answeredCount, 13);
+    assert.equal(c.readStoredDraft(row.draftKey).answeredCount, 13);
+    assert.deepEqual(calls, []);
+});
+
 test('failed or malformed server restore does not proceed; an older response cannot replace retry data', async () => {
     const {context: c} = setup();
     let opened = 0, failed = 0;
@@ -189,11 +223,22 @@ function apiService(transport) {
     const code = fs.readFileSync(path.join(__dirname, '../question/business/QuestionService.js'), 'utf8');
     vmModule.runInContext(code, context);
     return new Service({
-        get: url => Promise.resolve().then(() => transport('GET', url)),
+        get: (url, options) => Promise.resolve().then(() => transport('GET', url, options)),
         post: (url, data) => Promise.resolve().then(() => transport('POST', url, data))
     }, {when: Promise.resolve.bind(Promise), reject: Promise.reject.bind(Promise)}, null,
     {api: {baseUrl: 'https://example.test/', apiV1Url: 'api/'}}, {});
 }
+
+test('assignment query and extended timeout only apply to assigned drafts', async () => {
+    const requests = [];
+    const service = apiService((method, url, options) => {
+        requests.push(structuredClone(options));
+        return {data: []};
+    });
+    await service.getLearningDrafts(732);
+    await service.getLearningDrafts();
+    assert.deepEqual(requests, [{params: {assignmentTaskId: 732}, timeout: 30000}, {}]);
+});
 
 test('actual API service saves to the server endpoint and a fresh client reads its payload', async () => {
     let saved;

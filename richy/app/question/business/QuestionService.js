@@ -315,8 +315,9 @@
                 return response.data;
             });
         }
-        function getLearningDrafts() {
-            return $http.get(baseUrl + 'test_result/drafts').then(function (response) {
+        function getLearningDrafts(assignmentTaskId) {
+            var options = assignmentTaskId ? {params: {assignmentTaskId: assignmentTaskId}, timeout: 30000} : {};
+            return $http.get(baseUrl + 'test_result/drafts', options).then(function (response) {
                 if (!angular.isArray(response.data)) {
                     return $q.reject(new Error('Invalid learning drafts response'));
                 }

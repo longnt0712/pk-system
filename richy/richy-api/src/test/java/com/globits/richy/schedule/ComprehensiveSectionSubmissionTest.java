@@ -96,6 +96,35 @@ public class ComprehensiveSectionSubmissionTest {
     @Test public void fortyTwoOfFiftyFailsAndFortyThreePassesWithIndependentHistories() {
         TestResultDto failed=save(submission(0,42,50,"42/50")),passed=save(submission(0,43,50,"43/50"));assertEquals("FAILED",failed.getResultStatus());assertEquals("SUCCESS",passed.getResultStatus());assertNotEquals(failed.getId(),passed.getId());assertEquals(sections.get(0).getKey(),passed.getAssignmentSectionKey());assertEquals(task.getId(),passed.getAssignmentTaskId());assertEquals(2,resultCount());
     }
+    @Test public void assignmentRestoreOnlyReturnsThisStudentsExactTaskIncludingLegacyAndAttemptKeys() {
+        User other = new User();
+        other.setUsername("other-" + UUID.randomUUID());
+        other.setEmail(other.getUsername() + "@example.invalid");
+        other.setPassword("unused");
+        em.persist(other);
+        String base = "ieltsReadingInProgress:" + student.getId();
+        String current = base + ":comprehensive:test:72787:serious:task:732:parts:1:section:a:attempt:" + key("resume");
+        String legacy = base + ":task:732";
+        String[] keys = {legacy, current, base + ":task:7320", base + ":task:1732:parts:1",
+                base + ":task:732:parts:2", current, base + ":reading:test:72787"};
+        for (int i = 0; i < keys.length; i++) {
+            LearningDraft value = new LearningDraft();
+            value.setUser(i == 5 ? other : student);
+            value.setDraftKey(keys[i]);
+            value.setDraftType(i == 4 ? "DAILY_VOCAB" : "IELTS");
+            value.setPayload("{\"index\":" + i + "}");
+            value.setSavedAt((long) i);
+            em.persist(value);
+        }
+        em.flush();
+        List<LearningDraftDto> rows = saves.getAssignmentDrafts(732L);
+        assertEquals(2, rows.size());
+        assertEquals(current, rows.get(0).getDraftKey());
+        assertEquals("{\"index\":1}", rows.get(0).getPayload());
+        assertEquals(legacy, rows.get(1).getDraftKey());
+        assertTrue(saves.getAssignmentDrafts(73L).isEmpty());
+    }
+
     @Test public void savedResultReceiptsReconcileCloudDraftsUsingTheRealMetadataQuery() throws Exception {
         TestResultDto result=save(submission(0,50,50,"draft-receipt"));
         Map<String,Object> payload=new LinkedHashMap<String,Object>();payload.put("userId",student.getId());payload.put("testId",source.getId());payload.put("testMode","COMPREHENSIVE");

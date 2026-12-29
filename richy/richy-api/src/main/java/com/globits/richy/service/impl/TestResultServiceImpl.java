@@ -1209,6 +1209,21 @@ public class TestResultServiceImpl implements TestResultService {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public List<LearningDraftDto> getAssignmentDrafts(Long taskId) {
+		User user = currentAuthenticatedUser();
+		if (taskId == null || taskId <= 0) throw new IllegalArgumentException("Mã nhiệm vụ không hợp lệ.");
+		// Match an entire task segment, including old keys ending at :task:N and per-attempt keys.
+		// Filter before reading the large payloads. Submission receipts are only used by reminders.
+		String task = "%:task:" + taskId;
+		return manager.createQuery("select new com.globits.richy.dto.LearningDraftDto(d) from LearningDraft d "
+				+ "where d.user.id = :user and d.draftType = 'IELTS' "
+				+ "and (d.draftKey like :suffix or d.draftKey like :segment) order by d.savedAt desc", LearningDraftDto.class)
+				.setParameter("user", user.getId()).setParameter("suffix", task)
+				.setParameter("segment", task + ":%").getResultList();
+	}
+
+	@Override
 	@Transactional(rollbackFor = Exception.class)
 	public LearningDraftDto saveLearningDraft(LearningDraftDto dto) {
 		User user = currentAuthenticatedUser();

@@ -991,6 +991,7 @@
         }
         vm.assignedParts = normalizeAssignedParts($stateParams.assignmentParts);
         if (!vm.assignedParts.length) { vm.assignedParts = normalizeAssignedParts(requestedAssignedPart); }
+        if (vm.isComprehensiveRoute && vm.assignmentTaskId && !vm.assignedParts.length) { vm.assignedParts = [1]; }
         vm.assignedPart = vm.assignedParts[0] || null;
         var requestedAssignmentParts = angular.copy(vm.assignedParts);
         vm.nextAssignmentParts = [];
@@ -1959,19 +1960,26 @@
         function loadReadingLearningDrafts() {
             if (vm.isPreviewMode || !vm.currentUser || !vm.currentUser.id) { return null; }
             var generation = ++readingDraftLoadGeneration;
-            return service.getLearningDrafts().then(function (items) {
+            var assignmentKeys = vm.assignmentTaskId ? [
+                readingDraftStorageKey($stateParams.ieltsReadingTestId, 'SERIOUS'),
+                legacyModeDraftStorageKey, legacyReadingDraftStorageKey
+            ] : null;
+            return service.getLearningDrafts(vm.assignmentTaskId).then(function (items) {
                 if (vm.isPreviewMode || readingDraftDestroyed || generation !== readingDraftLoadGeneration) { return false; }
                 var invalidDraft = false;
                 angular.forEach(items || [], function (item) {
-                    if (!item || item.draftType !== 'IELTS' || !item.draftKey
-                            || item.draftKey.indexOf(readingDraftBaseKey) !== 0 || !item.payload) { return; }
+                    if (!item || item.draftType !== 'IELTS' || typeof item.draftKey !== 'string'
+                            || item.draftKey.indexOf(readingDraftBaseKey) !== 0) { return; }
+                    // Other sections and older servers returning the full list must not block this assignment.
+                    var localKey = readingLocalDraftKey(item.draftKey);
+                    if (assignmentKeys && assignmentKeys.indexOf(localKey) < 0) { return; }
+                    if (!item.payload) { if (assignmentKeys) { invalidDraft = true; } return; }
                     try {
                         var serverDraft = JSON.parse(item.payload);
                         if (!serverDraft || String(serverDraft.userId) !== String(vm.currentUser.id) || !serverDraft.testId) {
                             invalidDraft = true;
                             return;
                         }
-                        var localKey = readingLocalDraftKey(item.draftKey);
                         var cloudAttempt = /:attempt:([a-f0-9]{32})$/.exec(item.draftKey);
                         if (cloudAttempt && serverDraft.clientAttemptKey !== cloudAttempt[1]) { invalidDraft = true; return; }
                         var snapshotKey = readingCloudDraftKey(localKey, serverDraft);
@@ -1995,15 +2003,19 @@
             }, function () { return false; });
         }
 
-        readingLearningDraftsReady = loadReadingLearningDrafts();
+        // Assigned sessions load once in requestStartTest, before choosing the shuffle layout.
+        if (!vm.assignmentTaskId) {
+            readingLearningDraftsReady = loadReadingLearningDrafts();
+        }
 
         function waitForReadingLearningDrafts(onReady, onFailure) {
             var settled = false;
             var timeout = $timeout(function () {
                 if (settled || readingDraftDestroyed) { return; }
                 settled = true;
+                readingDraftLoadGeneration += 1;
                 onFailure();
-            }, 10000);
+            }, vm.assignmentTaskId ? 30000 : 10000);
             readingDraftWaitTimer = timeout;
             readingLearningDraftsReady = loadReadingLearningDrafts();
             function finish(success) {
@@ -2015,7 +2027,7 @@
             if (readingLearningDraftsReady) {
                 readingLearningDraftsReady.then(finish, function () { finish(false); });
             } else {
-                finish(true);
+                finish(!vm.assignmentTaskId);
             }
         }
 
@@ -2915,15 +2927,19 @@
         }
 
         vm.requestStartTest = function () {
-            if (vm.isStartingTest) { return; }
+            if (vm.isStartingTest || vm.isStartTest || vm.isRestoringAssignment) { return; }
             if (vm.isPreviewMode) {
                 vm.testSessionMode = 'SERIOUS';
                 vm.startTest();
                 return;
             }
             if (vm.assignmentTaskId) {
+                vm.isRestoringAssignment = true;
+                vm.startTestError = '';
                 waitForReadingLearningDrafts(function () {
+                    vm.isRestoringAssignment = false;
                     if (vm.isStartTest || vm.isStartingTest) { return; }
+                    vm.assignmentDraftsLoaded = true;
                     requestedSessionMode = 'SERIOUS';
                     vm.assignedParts = angular.copy(requestedAssignmentParts);
                     vm.assignedPart = vm.assignedParts[0];
@@ -2936,7 +2952,8 @@
                     vm.showAudio = vm.showAudioListening;
                     vm.startTest();
                 }, function () {
-                    vm.startTestError = 'Không thể tải tiến trình học. Vui lòng thử lại.';
+                    vm.isRestoringAssignment = false;
+                    vm.startTestError = 'Chưa tải được tiến trình. Hãy kiểm tra kết nối rồi bấm Thử lại.';
                     toastr.error(vm.startTestError, 'Khôi phục bài làm');
                 });
                 return;
@@ -3304,6 +3321,7 @@
 
             function failToStartTest(message, title) {
                 blockUI.stop();
+                vm.assignmentDraftsLoaded = false;
                 vm.isStartTest = false;
                 vm.isStartingTest = false;
                 vm.startTestError = message;
@@ -3512,8 +3530,12 @@
                                     $scope.$evalAsync(angular.noop);
                                     myCallback(vm.ieltsReadingActualTest);
                                 };
+                                // Restore from the same snapshot used to choose the assignment's layout.
+                                if (vm.assignmentTaskId && vm.assignmentDraftsLoaded) {
+                                    initializeLoadedTest();
+                                    return;
+                                }
                                 // Never autosave an empty test before its server draft is loaded.
-                                // Retry starts a fresh request; a timed-out response cannot open the test.
                                 waitForReadingLearningDrafts(initializeLoadedTest, function () {
                                     vm.showTestModeDialog = true;
                                     failToStartTest('Chưa tải được ghi chú và tiến độ từ server. Vui lòng kiểm tra mạng rồi bấm Start để thử lại.', 'Khôi phục bài làm');

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.globits.richy.dto.LearningDraftDto;
@@ -81,8 +82,8 @@ public class RestTestResultController {
 	}
 	@Secured({"ROLE_ADMIN","ROLE_USER","ROLE_VIEWER","ROLE_STUDENT"})
 	@RequestMapping(value = "/drafts", method = RequestMethod.GET)
-	public List<LearningDraftDto> getLearningDrafts() {
-		return service.getLearningDrafts();
+	public List<LearningDraftDto> getLearningDrafts(@RequestParam(value = "assignmentTaskId", required = false) Long taskId) {
+		return taskId == null ? service.getLearningDrafts() : service.getAssignmentDrafts(taskId);
 	}
 
 	@Secured({"ROLE_ADMIN","ROLE_USER","ROLE_VIEWER","ROLE_STUDENT"})

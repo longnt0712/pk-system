@@ -17,6 +17,7 @@ import com.globits.richy.repository.QuestionRepository;
 import com.globits.richy.repository.QuestionAnswerRepository;
 import com.globits.richy.repository.EnrolmentClassScheduleTaskRepository;
 import com.globits.richy.question.IeltsNumberedAnswers;
+import com.globits.richy.service.EnrolmentClassService;
 import com.globits.richy.service.impl.TestResultServiceImpl;
 import com.globits.security.domain.User;
 import com.globits.security.dto.UserDto;
@@ -153,6 +154,7 @@ public class IeltsNotePersistenceTest {
         QuestionAnswerRepository answers = mock(QuestionAnswerRepository.class);
         ReflectionTestUtils.setField(service, "questionRepository", questions);
         ReflectionTestUtils.setField(service, "scheduleTaskRepository", tasks);
+        ReflectionTestUtils.setField(service, "enrolmentClassService", mock(EnrolmentClassService.class));
         ReflectionTestUtils.setField(service, "questionAnswerRepository", answers);
         when(users.findById(7L)).thenReturn(user);
         TestResultDto dto = new TestResultDto(); dto.setTestType(4); dto.setSourceQuestionId(42L);

@@ -12,13 +12,27 @@
      ng-mouseup="showSelectionTools($event)"
      ng-click="handleReadingAnnotationClick($event)">
 
-<div class="row margin-top-10 wrap-test text-center idp-start-screen" ng-if="vm.isHasTestTakerName === true && vm.isStartTest !== true && vm.isStartingTest !== true">
+<div class="row margin-top-10 wrap-test text-center idp-start-screen" ng-if="vm.isHasTestTakerName === true && vm.isStartTest !== true && vm.isStartingTest !== true && !vm.isRestoringAssignment && !(vm.assignmentTaskId && vm.startTestError)">
     <h1 class="start-test-button" ng-show="vm.isHasTestTakerName === true" style="cursor: pointer" ng-click="vm.requestStartTest()">
         <span class="idp-start-icon"><i class="fa fa-play"></i></span>
         {{vm.isComprehensiveRoute ? 'Bắt đầu bài tập' : 'Start ' + (vm.isWritingRoute ? 'Writing' : (vm.isListeningRoute ? 'Listening' : 'Reading')) + ' ' + (vm.isPartAssignment ? vm.assignedPartsLabel() : 'test')}}
         <small ng-if="vm.isComprehensiveRoute">Các câu hỏi được hiển thị trong một danh sách duy nhất</small>
         <small ng-if="!vm.isComprehensiveRoute">{{vm.isPartAssignment ? 'Assigned task · ' + vm.assignedPartsLabel() : (vm.isWritingRoute ? 'Task 1: 20 minutes · Task 2: 40 minutes' : '60 minutes · ' + (vm.isListeningRoute ? '4' : '3') + ' parts · 40 questions')}}</small>
     </h1>
+</div>
+<div class="row margin-top-10 wrap-test text-center idp-start-screen" ng-if="vm.isRestoringAssignment" role="status">
+    <div class="start-test-button">
+        <span class="idp-start-icon"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span>
+        Đang tải tiến trình…
+        <small>Đang kiểm tra các câu trả lời đã lưu của bạn.</small>
+    </div>
+</div>
+<div class="row margin-top-10 wrap-test text-center idp-start-screen" ng-if="vm.assignmentTaskId && vm.startTestError && !vm.isStartingTest && !vm.isRestoringAssignment && !vm.isStartTest && !vm.showTestModeDialog">
+    <button type="button" class="start-test-button" ng-click="vm.requestStartTest()">
+        <span class="idp-start-icon"><i class="fa fa-refresh" aria-hidden="true"></i></span>
+        Thử lại
+        <small role="alert">{{vm.startTestError}}</small>
+    </button>
 </div>
 <div class="row margin-top-10 wrap-test text-center idp-start-screen" ng-if="vm.isStartingTest === true && vm.showTestModeDialog !== true">
     <h1 class="start-test-button" style="cursor: default">

@@ -19,6 +19,7 @@ public interface TestResultService {
 	public boolean deleteObject(Long id);
 	public int deleteObjects(List<Long> ids);
 	public List<LearningDraftDto> getLearningDrafts();
+	public List<LearningDraftDto> getAssignmentDrafts(Long taskId);
 	public LearningDraftDto saveLearningDraft(LearningDraftDto dto);
 	public boolean deleteLearningDraft(LearningDraftDto dto);
 }
