@@ -1,18 +1,24 @@
 package com.globits.richy.attendance;
 
 import java.text.Normalizer;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import javax.persistence.EntityManager;
 
 import com.globits.security.domain.User;
 
-/** The choir is a membership of a parish pupil, not a second catechism register. */
+/** Parish teams share their root class register. Choir also shares the pupil's catechism register. */
 public final class ChoirAttendance {
     private final Set<Long> classes = new HashSet<>();
     private final Set<Long> choir = new HashSet<>();
+    private final Map<Long, Long> parents = new HashMap<>();
+    private final Map<Long, Set<Long>> branches = new HashMap<>();
 
     public static ChoirAttendance load(EntityManager manager, Integer schoolId) {
         ChoirAttendance result = new ChoirAttendance();
@@ -27,15 +33,40 @@ public final class ChoirAttendance {
                     .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).replace('đ', 'd').trim();
             if (name.matches("(.*\\s)?ca\\s*doan(\\s.*)?")) result.choir.add(id);
         }
-        boolean changed;
-        do {
-            changed = false;
-            for (Object[] row : rows) {
-                if (result.choir.contains(row[2])) changed |= result.choir.add((Long) row[0]);
+        for (Object[] row : rows) {
+            Long parent = (Long) row[2];
+            if (result.classes.contains(parent)) result.parents.put((Long) row[0], parent);
+        }
+        for (Long id : result.classes) {
+            Set<Long> visited = new HashSet<>();
+            for (Long node = id; node != null && visited.add(node); node = result.parents.get(node)) {
+                result.branches.computeIfAbsent(node, k -> new LinkedHashSet<>()).add(id);
+                if (result.choir.contains(node)) result.choir.add(id);
             }
-        } while (changed);
+        }
         return result;
     }
+
+    public Set<Long> branch(Long id) {
+        return branches.getOrDefault(id, Collections.singleton(id));
+    }
+
+    public Long root(Long id) {
+        Long current = id;
+        for (int steps = 0; parents.containsKey(current); steps++) {
+            if (steps >= parents.size()) return id; // Ignore malformed cycles.
+            current = parents.get(current);
+        }
+        return current;
+    }
+
+    public boolean hasTeams() { return !parents.isEmpty(); }
+    public Set<Long> aliases() {
+        Set<Long> ids = new HashSet<>(parents.keySet());
+        ids.addAll(choir);
+        return ids;
+    }
+    public boolean inTree(Long id) { return id != null && (parents.containsKey(id) || branch(id).size() > 1); }
 
     public boolean enabled() { return !choir.isEmpty(); }
     public Set<Long> ids() { return choir; }
@@ -55,7 +86,13 @@ public final class ChoirAttendance {
     }
 
     public Long register(User user, Long selected) {
-        Long primary = primary(user);
-        return isChoir(selected) && classes.contains(primary) && !isChoir(primary) ? primary : selected;
+        return registerId(primary(user), selected);
+    }
+
+    public Long registerId(Long primary, Long selected) {
+        if (selected == null || (isChoir(selected) && classes.contains(primary) && !isChoir(primary))) {
+            return root(primary);
+        }
+        return root(selected);
     }
 }

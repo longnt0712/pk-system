@@ -114,6 +114,125 @@ public class PersonDateSecondaryClassTest {
         ReflectionTestUtils.setField(service, "attendanceConfigService", config);
     }
 
+    private void team() {
+        parish();
+        multi.getEnrollmentClassIds().remove(choirClass.getId());
+        otherClass.setParent(primaryClass);
+        manager.flush();
+    }
+
+    @Test public void teamFirstThenParentAndTeamCreatesOneRegisterEvenWithoutChoir() {
+        team();
+        choirClass.setName("Other class");
+        UserRepository users = mock(UserRepository.class);
+        when(users.getUsersByEnrollmentClass(otherClass.getId().intValue())).thenReturn(Arrays.asList(multi));
+        when(users.getUsersByEnrollmentClassIds(anyList())).thenReturn(Arrays.asList(multi));
+        ReflectionTestUtils.setField(service, "userRepository", users);
+        PersonDateBulkCreateDto request = new PersonDateBulkCreateDto();
+        request.setSchoolId(2);
+        request.setAttendanceDate("2026-10-24");
+        request.setClassIds(Arrays.asList(otherClass.getId()));
+        assertEquals(1, service.saveListByEnrollmentClasses(request).get(0).getCreatedStudents());
+        request.setClassIds(Arrays.asList(primaryClass.getId(), otherClass.getId()));
+        service.saveListByEnrollmentClasses(request).forEach(report -> {
+            assertEquals(0, report.getCreatedStudents());
+            assertEquals(1, report.getExistingStudents());
+        });
+        List<PersonDate> rows = manager.createQuery("from PersonDate", PersonDate.class).getResultList();
+        assertEquals(1, rows.size());
+        assertEquals(primaryClass.getId(), rows.get(0).getAttendanceClassId());
+        expect(filter(otherClass, 2), rows.get(0));
+        expect(filter(primaryClass, 2), rows.get(0));
+    }
+
+    @Test public void manualTeamEntryAndUsernameLookupReuseTodaysParentRow() {
+        team();
+        DateTimeUtils.setCurrentMillisFixed(DateTime.parse("2026-10-24T09:15:00+07:00").getMillis());
+        PersonDate main = attendance(multi, 2, primaryClass.getId());
+        manager.flush();
+        UserRepository users = mock(UserRepository.class);
+        when(users.getOne(multi.getId())).thenReturn(multi);
+        ReflectionTestUtils.setField(service, "userRepository", users);
+        PersonDateDto change = filter(otherClass, 2);
+        change.getUser().setId(multi.getId());
+        change.setStatusClass(1);
+        assertEquals(main.getId(), service.saveObject(change).getId());
+        change.getUser().setUsername(multi.getUsername());
+        change.setStatusClass(2);
+        assertEquals(main.getId(), service.saveObject(change).getId());
+        assertEquals(Integer.valueOf(2), main.getStatusClass());
+        expect(filter(null, 2), main);
+    }
+
+    @Test public void parentIncludesNestedTeamsButEachTeamOnlyListsItsMembers() {
+        team();
+        EnrolmentClass nested = enrollmentClass("Nested", 2); nested.setParent(otherClass);
+        EnrolmentClass sibling = enrollmentClass("Sibling", 2); sibling.setParent(primaryClass);
+        PersonDate first = attendance(multi, 2, primaryClass.getId());
+        PersonDate second = attendance(user("nested", true, nested), 2, primaryClass.getId());
+        PersonDate third = attendance(user("sibling", true, sibling), 2, primaryClass.getId());
+        expect(filter(primaryClass, 2), first, second, third);
+        expect(filter(otherClass, 2), first, second);
+        expect(filter(nested, 2), second);
+        expect(filter(sibling, 2), third);
+    }
+
+    @Test public void legacyTeamMarksAreCombinedBeforePagingAndCancellationDoesNotReviveThem() {
+        team();
+        PersonDate child = attendance(multi, 2, otherClass.getId());
+        child.setStatusClass(3); child.setTimeGoToClass(new LocalDateTime(2026, 10, 24, 9, 25));
+        PersonDate main = attendance(multi, 2, primaryClass.getId());
+        main.setStatusMass(1);
+        PersonDate next = attendance(multi, 2, otherClass.getId());
+        next.setCreateDate(main.getCreateDate().plusDays(1));
+        PersonDate separate = attendance(multi, 2, enrollmentClass("Separate", 2).getId());
+        PersonDate english = attendance(multi, 1, otherClass.getId());
+        expect(filter(null, 2), main, next, separate);
+        expect(filter(null, 1), english);
+        expect(filter(otherClass, 2), main, next);
+        PersonDateDto search = filter(primaryClass, 2);
+        search.setTextSearch("multi");
+        Page<PersonDateDto> page = service.getPageObject(search, 1, 1);
+        assertEquals(2, page.getTotalElements());
+        PersonDateDto first = page.getContent().get(0);
+        assertEquals(main.getId(), first.getId());
+        assertEquals(Integer.valueOf(1), first.getStatusMass());
+        assertEquals(Integer.valueOf(3), first.getStatusClass());
+        assertEquals(new PersonDateDto(child).getTimeGoToClass(), first.getTimeGoToClass());
+        assertEquals(Integer.valueOf(3), service.getObjectById(main.getId()).getStatusClass());
+        assertEquals(main.getId(), service.getObjectById(child.getId()).getId());
+        assertEquals(next.getId(), service.getPageObject(search, 2, 1).getContent().get(0).getId());
+        PersonDateDto change = filter(otherClass, 2); change.setId(child.getId()); change.setStatusClass(2);
+        assertEquals(main.getId(), service.saveObject(change).getId());
+        assertNull(child.getTimeGoToClass());
+        assertEquals(Integer.valueOf(2), service.getPageObject(search, 1, 1).getContent().get(0).getStatusClass());
+        change.setStatusClass(1); service.saveObject(change);
+        assertEquals(Integer.valueOf(1), main.getStatusClass());
+        assertEquals(main.getTimeGoToClass(), child.getTimeGoToClass());
+        assertEquals(Integer.valueOf(2), next.getStatusClass());
+        assertEquals(Integer.valueOf(2), separate.getStatusClass());
+    }
+
+    @Test public void qrRecognizesAnEarlierTeamScanAndSharesTheClassWithChoir() {
+        team();
+        multi.getEnrollmentClassIds().add(choirClass.getId());
+        PersonDate child = attendance(multi, 2, otherClass.getId());
+        child.setStatusClass(1); child.setTimeGoToClass(new LocalDateTime(2026, 10, 24, 9, 1));
+        PersonDate main = attendance(multi, 2, primaryClass.getId());
+        PersonDate choir = attendance(multi, 2, choirClass.getId()); choir.setStatusMass(5);
+        expect(filter(null, 2), main);
+        expect(filter(choirClass, 2), main);
+        expect(filter(otherClass, 2), main);
+        DateTimeUtils.setCurrentMillisFixed(DateTime.parse("2026-10-24T09:15:00+07:00").getMillis());
+        PersonDateDto request = filter(otherClass, 2);
+        request.getUser().setUsername(multi.getUsername()); request.setStatusClass(1);
+        PersonDateDto result = service.saveByQr(request, "2026-10-24");
+        assertTrue(result.getQrAlreadyRecorded());
+        assertEquals(main.getId(), result.getId());
+        assertEquals(new PersonDateDto(child).getTimeGoToClass(), result.getTimeGoToClass());
+        assertEquals(Integer.valueOf(5), result.getStatusMass());
+    }
+
     @Test public void choirAndMainFiltersReturnSameRegisterIncludingEarlierMassTime() {
         parish();
         PersonDate choir = attendance(multi, 2, choirClass.getId());
