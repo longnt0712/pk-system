@@ -49,9 +49,10 @@
 .vw-lesson{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 8px;border:1px solid transparent;border-radius:15px!important;background:transparent;margin:3px 0;color:#5b6b60;transition:background .15s}
 .vw-lesson-row{display:flex;align-items:center;gap:8px}
 .vw-lesson-row>.vw-lesson{flex:1 1 0;width:auto;min-width:0}
-.vw-lesson-row>.vw-lesson-export{flex:none;gap:6px;min-height:36px;padding:6px 10px;font-size:12px;color:#286544;background:#f4faf5;border-color:#d9e8dc}
-.vw-lesson-export i{font-size:15px}
-@media(max-width:767px){.vw-lesson-row>.vw-lesson-export{width:38px;min-height:38px;padding:0}.vw-lesson-export span{display:none}}
+.vw-lesson-row>.vw-lesson-export,.vw-lesson-row>.vw-lesson-preview{flex:none;gap:6px;min-height:36px;padding:6px 10px;font-size:12px;color:#286544;background:#f4faf5;border-color:#d9e8dc}
+.vw-lesson-row>.vw-lesson-preview{color:#575482;background:#f8f7ff;border-color:#e0def3}
+.vw-lesson-export i,.vw-lesson-preview i{font-size:15px}
+@media(max-width:767px){.vw-lesson-row>.vw-lesson-export,.vw-lesson-row>.vw-lesson-preview{width:38px;min-height:38px;padding:0}.vw-lesson-export span,.vw-lesson-preview span{display:none}}
 @media(max-width:480px){.vw-lesson-row .vw-lesson-icon,.vw-lesson-row .vw-lesson>i{display:none}}
 .vw-lesson-word-count{flex:none;color:#536b59;background:#edf3eb;border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;white-space:nowrap}
 .vw-lesson-visibility{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:38px;margin:0;color:#5b6b60;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap}
@@ -60,7 +61,14 @@
 .vw-lesson-sort{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-left:auto;color:#536b59;font-size:12px}
 .vw-lesson-sort label{margin:0;font-weight:600}
 .vw-lesson-sort select{min-height:36px;padding:5px 8px;border:1px solid #d9e4da;border-radius:9px;background:#fff;color:#42584a;font:inherit}
-@media(max-width:480px){.vw-lesson-row{gap:5px}.vw-lesson-row>.vw-lesson{gap:6px}.vw-lesson-visibility-detail{display:none}.vw-lesson-sort{margin-left:0}}
+@media(max-width:480px){
+    .vw-lesson-row{gap:5px}
+    .vw-lesson-row>.vw-lesson{flex-direction:column;align-items:flex-start;gap:4px;padding:8px 4px}
+    .vw-lesson-row .vw-lesson-copy{flex:auto;width:100%}
+    .vw-lesson-row .vw-lesson-copy strong{-webkit-line-clamp:3;line-height:1.35}
+    .vw-lesson-visibility-detail{display:none}
+    .vw-lesson-sort{margin-left:0}
+}
 .vw-lesson-row.is-selected .vw-lesson{background:#f1f6ee;border-color:#bdcdb5}
 .vw-lesson:hover{background:rgba(232,239,233,.55)}
 .vw-lesson.is-active{background:rgba(255,255,255,.92);border-color:#e1e8e0;box-shadow:0 3px 8px rgba(43,65,49,.04)}
@@ -318,4 +326,22 @@ body>.vw-overlay-select.ui-select-container.open{z-index:10080!important}
 .vw-footnote{color:#839574}
 @media(max-width:767px){.vw-lesson-scroll{max-height:55vh}.vw-lesson-copy strong{font-size:13px}.vw-topbar p{font-size:12px}.vw-content-head p{font-size:11px}.vw-word-title h3{font-size:15px}.vw-meaning>p{font-size:13px}.vw-actions .vw-btn{font-size:12px}.vw-selection label{font-size:11px}}
 @media(max-width:767px){.vw-meaning-grid.has-cefr{grid-template-columns:1fr}.vocab-dialog .vw-modal-head--compact{padding:13px 18px;gap:9px}.vw-modal-head--compact h2{font-size:17px}}
+.vocab-dialog.vw-preview-dialog .modal-dialog{width:min(1120px,calc(100% - 24px));margin:4vh auto}
+.vw-preview{display:flex;flex-direction:column;max-height:91vh;max-height:91dvh;background:#fff}
+.vw-preview .vw-modal-head,.vw-preview-actions{flex:none}
+.vw-preview-scroll{min-height:0;overflow:auto;overscroll-behavior:contain}
+.vw-preview table{table-layout:fixed;width:100%;min-width:800px;border-collapse:separate;border-spacing:0;color:#33493e;font-size:14px}
+.vw-preview th,.vw-preview td{padding:10px 12px;line-height:1.5;border-right:1px solid #e0e8e2;border-bottom:1px solid #e0e8e2;overflow-wrap:anywhere;vertical-align:top;white-space:pre-wrap}
+.vw-preview th{position:sticky;top:0;background:#eaf2ec;color:#385544;text-align:left;font-weight:650}
+.vw-preview th:first-child{width:20%}
+.vw-preview th:nth-child(2){width:17%}
+.vw-preview th:nth-child(3){width:28%}
+.vw-preview th:nth-child(4){width:12%}
+.vw-preview td:first-child{font-weight:600}
+.vw-preview tbody tr:nth-child(even){background:#f8faf9}
+.vw-preview tbody tr:hover{background:#f0f5fb}
+.vw-preview-actions{display:flex;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid #dfe9df;font-size:13px}
+.vw-preview-actions strong{margin-right:auto;white-space:nowrap}
+.vw-preview-actions span{color:#a23535}
+@media(max-width:600px){.vw-preview-actions{padding:10px 14px;flex-wrap:wrap}.vw-preview-actions span{order:3;width:100%}}
 @media(prefers-reduced-motion:reduce){.vocab-workspace *,.vocab-dialog *{transition:none!important;scroll-behavior:auto!important}}

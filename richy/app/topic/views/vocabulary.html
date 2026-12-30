@@ -84,6 +84,10 @@
                         <span class="vw-lesson-word-count" ng-if="lesson.wordCount != null">{{lesson.wordCount | number:0}} từ</span>
                         <i class="fa fa-angle-right" aria-hidden="true"></i>
                     </button>
+                    <button type="button" class="vw-btn vw-lesson-preview" ng-click="vm.previewLesson(lesson)"
+                            ng-disabled="vm.bulkSaving" aria-label="Preview" title="Xem trước bài {{lesson.name}}">
+                        <i class="fa fa-eye" aria-hidden="true"></i><span>Preview</span>
+                    </button>
                     <button type="button" class="vw-btn vw-lesson-export" ng-click="vm.exportCards(lesson)"
                             ng-disabled="vm.exporting || vm.bulkSaving" aria-label="Xuất Excel" title="Xuất Excel bài {{lesson.name}}">
                         <i class="fa" ng-class="vm.exportingLessonId === lesson.id ? 'fa-spinner fa-spin' : 'fa-file-excel'" aria-hidden="true"></i>
@@ -194,6 +198,40 @@
         <div class="vw-modal-footer">
             <button type="button" class="vw-btn" ng-click="$dismiss()" ng-disabled="vm.categoryDeleting">Hủy</button>
             <button type="button" class="vw-btn vw-destructive" ng-click="vm.deleteCategory()" ng-disabled="vm.categoryDeleting">{{vm.categoryDeleting ? 'Đang xóa...' : 'Xác nhận xóa nhóm'}}</button>
+        </div>
+    </div>
+</script>
+
+<script type="text/ng-template" id="vocabulary_preview_modal.html">
+    <div class="vw-preview" ng-if="vm.preview">
+        <div class="vw-modal-head vw-modal-head--compact">
+            <span class="vw-modal-symbol mint"><i class="fa fa-table" aria-hidden="true"></i></span>
+            <h2 id="vw-preview-title" title="{{vm.preview.lesson.name}}">{{vm.preview.lesson.name}}</h2>
+            <button type="button" class="vw-icon-btn" aria-label="Đóng bản xem trước" ng-click="$close()"><i class="fa fa-times" aria-hidden="true"></i></button>
+        </div>
+        <div class="vw-sidebar-state" role="status" ng-if="vm.preview.loading"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Đang tải từ vựng…</div>
+        <div class="vw-sidebar-state" role="alert" ng-if="vm.preview.error">
+            {{vm.preview.error}} <button type="button" class="vw-link" ng-click="vm.preview.load()">Thử lại</button>
+        </div>
+        <div class="vw-sidebar-state" ng-if="!vm.preview.loading && !vm.preview.error && !vm.preview.rows.length">Bài này chưa có từ vựng.</div>
+        <div class="vw-preview-scroll" tabindex="0" role="region" aria-label="Bảng từ vựng" ng-if="vm.preview.rows.length">
+            <table aria-labelledby="vw-preview-title">
+                <thead><tr>
+                    <th scope="col" ng-repeat="col in vm.preview.columns">{{::col.header}}</th>
+                    <th scope="col" aria-label="Cột trống 1"></th><th scope="col" aria-label="Cột trống 2"></th><th scope="col" aria-label="Cột trống 3"></th>
+                </tr></thead>
+                <tbody><tr ng-repeat="row in vm.preview.rows track by $index">
+                    <td>{{::row.word}}</td><td>{{::row.pronounce}}</td><td>{{::row.meaning}}</td><td>{{::row.level}}</td>
+                    <td></td><td></td><td></td>
+                </tr></tbody>
+            </table>
+        </div>
+        <div class="vw-preview-actions" ng-if="vm.preview.rows.length">
+            <strong>{{vm.preview.rows.length | number:0}} từ</strong>
+            <span role="alert" ng-if="vm.preview.copyError">Không sao chép được. Hãy cho phép trình duyệt sao chép rồi thử lại.</span>
+            <button type="button" class="vw-btn vw-primary" ng-click="vm.copyPreview()" ng-disabled="vm.preview.copying">
+                <i class="fa" ng-class="vm.preview.copying ? 'fa-spinner fa-spin' : 'fa-copy'" aria-hidden="true"></i> Copy table
+            </button>
         </div>
     </div>
 </script>

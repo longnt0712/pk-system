@@ -300,8 +300,15 @@ test('lesson rows show word counts, support both sort directions and toggle shar
             assert.equal(state.lessons[0].isShow, false);
             assert.ok(await heading.isVisible());
             state.failVisibility = true;
-            await visibility.uncheck();
-            await page.waitForFunction(() => document.querySelector('.vw-lesson-visibility input').checked);
+            // A fast rejection can restore the checkbox before Playwright's uncheck assertion.
+            await Promise.all([
+                page.waitForResponse(response => response.url().endsWith('/topic/101/visibility') && response.status() === 409),
+                visibility.click()
+            ]);
+            await page.waitForFunction(() => {
+                const input = document.querySelector('.vw-lesson-visibility input');
+                return input.checked && !input.disabled;
+            });
             state.failVisibility = false;
             await visibility.uncheck();
             await page.waitForFunction(() => !document.querySelector('.vw-lesson-visibility input').disabled);
@@ -804,6 +811,80 @@ test('export follows the selected lesson and exports every result while preservi
         assert.equal(await page.evaluate(() => window.downloads[0].name), 'A world to discover.xlsx');
         const pages = state.requests.filter(request => request.url.includes('/vocabulary/export/'));
         assert.equal(pages.length, 2); assert.ok(pages.every(request => request.data.topicId === 102));
+        assert.deepEqual(state.errors, []);
+    } finally { await browser.close(); }
+});
+
+test('lesson preview copies all seven columns as HTML and tab-separated text across pages', async () => {
+    const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
+    try {
+        const {page, state} = await fixture(browser, {width: 1366, productionStyles: true});
+        state.cards = Array.from({length: 501}, (_, i) => ({id: i+1, question: 'word ' + i, pronounce: '/wɜːd/',
+            motherTongue: 'nghĩa ' + i, level: 'A2', status: 1, questionTopics: [{topic: {id: 102}}]}));
+        state.cards[0].question = '<b>F&F</b>';
+        state.cards[0].level = null;
+        await selectCategory(page);
+        const row = page.locator('.vw-lesson-row').filter({hasText: 'A world to discover'});
+        await row.waitFor();
+        const url = page.url();
+        await page.evaluate(() => {
+            window.ClipboardItem = class { constructor(data) { this.data = data; } };
+            Object.defineProperty(navigator, 'clipboard', {value: {write: async ([item]) => {
+                const html = await item.data['text/html'].text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                window.copied = {text: await item.data['text/plain'].text(), cells: Array.from(doc.querySelectorAll('tr'),
+                    tr => Array.from(tr.cells, cell => cell.textContent))};
+            }}});
+        });
+        state.truncateExportPage = 2;
+        await row.getByRole('button', {name: 'Preview'}).click();
+        const dialog = page.locator('.vw-preview');
+        await dialog.getByRole('alert').waitFor();
+        assert.equal(await dialog.locator('table').count(), 0);
+        state.truncateExportPage = null;
+        await dialog.getByRole('button', {name: 'Thử lại'}).click();
+        await dialog.locator('tbody tr').last().waitFor();
+        assert.equal(await dialog.locator('tbody tr').count(), 501);
+        assert.equal(await dialog.locator('tbody td').first().textContent(), '<b>F&F</b>');
+        await dialog.getByRole('button', {name: 'Copy table'}).click();
+        await page.waitForFunction(() => window.copied);
+        const {cells, text} = await page.evaluate(() => window.copied);
+        assert.equal(cells.length, 502);
+        assert.deepEqual(cells[0], ['Word', 'Pronounce', 'First language', 'CEFR level', '', '', '']);
+        assert.deepEqual(cells[1], ['<b>F&F</b>', '/wɜːd/', 'nghĩa 0', '', '', '', '']);
+        assert.deepEqual(cells.at(-1), ['word 500', '/wɜːd/', 'nghĩa 500', 'A2', '', '', '']);
+        assert.deepEqual(text.split('\r\n').map(line => line.split('\t')), cells);
+        await dialog.getByRole('button', {name: 'Đóng bản xem trước'}).click();
+        await dialog.waitFor({state: 'hidden'});
+        assert.equal(page.url(), url);
+        assert.deepEqual(state.errors, []);
+    } finally { await browser.close(); }
+});
+
+test('mobile preview scrolls within the dialog and supports copy without ClipboardItem', async () => {
+    const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
+    try {
+        const {page, state} = await fixture(browser, {width: 360, initialCategory: 1, productionStyles: true});
+        await page.setViewportSize({width: 360, height: 530});
+        await page.evaluate(() => {
+            window.ClipboardItem = undefined;
+            document.execCommand = command => {
+                if (command !== 'copy') return false;
+                const data = new DataTransfer();
+                document.dispatchEvent(new ClipboardEvent('copy', {clipboardData: data, cancelable: true}));
+                window.legacyHtml = data.getData('text/html');
+                return true;
+            };
+        });
+        await page.locator('.vw-lesson-row').filter({hasText: 'Little things'}).getByRole('button', {name: 'Preview'}).click();
+        const scroll = page.locator('.vw-preview-scroll');
+        await scroll.waitFor();
+        assert.ok(await scroll.evaluate(el => el.scrollWidth > el.clientWidth && el.scrollHeight > el.clientHeight));
+        const copy = page.getByRole('button', {name: 'Copy table'});
+        const box = await copy.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= 360 && box.y + box.height <= 530);
+        await copy.click();
+        assert.match(await page.evaluate(() => window.legacyHtml), /<table/);
         assert.deepEqual(state.errors, []);
     } finally { await browser.close(); }
 });
