@@ -226,6 +226,12 @@ public class ComprehensiveTopicSearchTest {
         assertEquals(142, page.getContent().get(0).getTimeReviewd());
         search.setStatus(9); assertEquals(2, daily.list(search, 1, 12, false).getTotalElements());
         assertEquals(1, daily.list(search, 2, 1, false).getContent().size());
+        search.setTestSort("NAME_ASC");
+        assertEquals(unpublished.getId(), daily.list(search, 1, 1, false).getContent().get(0).getId());
+        assertEquals(shared.getId(), daily.list(search, 2, 1, false).getContent().get(0).getId());
+        search.setTestSort("NAME_DESC");
+        assertEquals(shared.getId(), daily.list(search, 1, 1, false).getContent().get(0).getId());
+        search.setTestSort(null);
         org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(owner, "",
                 Collections.singletonList(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_VIEWER"))));
         try { daily.list(search, 1, 12, false); fail("Students cannot request drafts"); } catch (org.springframework.security.access.AccessDeniedException expected) {}
@@ -721,5 +727,10 @@ public class ComprehensiveTopicSearchTest {
         assertEquals(untouched.getId(), service.getPageObjectForTests(dto, 2, 1).getContent().get(0).getId());
         dto.setTestSort("MODIFIED_ASC");
         assertEquals(untouched.getId(), service.getPageObjectForTests(dto, 1, 1).getContent().get(0).getId());
+        dto.setTestSort("CREATED_DESC");
+        assertEquals(untouched.getId(), service.getPageObjectForTests(dto, 1, 1).getContent().get(0).getId());
+        assertEquals(edited.getId(), service.getPageObjectForTests(dto, 2, 1).getContent().get(0).getId());
+        dto.setTestSort("CREATED_ASC");
+        assertEquals(edited.getId(), service.getPageObjectForTests(dto, 1, 1).getContent().get(0).getId());
     }
 }

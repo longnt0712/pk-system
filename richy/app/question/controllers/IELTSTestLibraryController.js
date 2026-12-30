@@ -53,7 +53,7 @@
             status: 7,
             questionType: {id: 11},
             readingLibrary: vm.folderTestMode === 'READING',
-            testSort: '',
+            testSort: 'NAME_ASC',
             listeningTest: vm.isComprehensiveMode || vm.isWritingMode || vm.isDailyListeningMode ? null : vm.isListeningMode,
             testFormat: vm.isDailyListeningMode ? 'DAILY_LISTENING' : (vm.isWritingMode ? 'WRITING' : (vm.isComprehensiveMode ? 'COMPREHENSIVE' : null))
         };

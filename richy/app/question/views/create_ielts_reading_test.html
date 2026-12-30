@@ -87,7 +87,7 @@
                 <div class="row">
 
                     <div class="col-md-12" ng-if="settings.isAdmin == true">
-                        <test-folder-explorer files="vm.ieltsReadingTests" folder-id="vm.catalogTestFolderId" test-mode="vm.folderTestMode" manage="true" moving="vm.catalogMovePending" move-disabled="vm.savingReadingTest || vm.importingReadingTest || vm.catalogLoading || vm.catalogMoveDialogOpen || vm.isCatalogTitleSaving() || vm.isCatalogStatusSaving()" on-change="vm.applyCatalogFolderFilter(folderId)" on-moved="vm.catalogTestMoved(test, deferFill)">
+                        <test-folder-explorer files="vm.ieltsReadingTests" folder-id="vm.catalogTestFolderId" catalog-search="vm.searchDto" test-mode="vm.folderTestMode" manage="true" moving="vm.catalogMovePending" move-disabled="vm.savingReadingTest || vm.importingReadingTest || vm.catalogLoading || vm.catalogMoveDialogOpen || vm.isCatalogTitleSaving() || vm.isCatalogStatusSaving()" on-change="vm.applyCatalogFolderFilter(folderId)" on-moved="vm.catalogTestMoved(test, deferFill)">
                             <article class="test-explorer-file" test-folder-drag="item" ng-repeat="item in vm.ieltsReadingTests track by item.id" title="Kéo bài vào folder để chuyển và lưu">
                                 <div class="test-explorer-file-content">
                                 <test-folder-select test="item" disabled="vm.catalogTitleUpdating[item.id] || vm.catalogStatusUpdating[item.id]"></test-folder-select>

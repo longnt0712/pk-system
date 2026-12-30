@@ -15,6 +15,9 @@
 .test-explorer-toolbar button {border: 1px solid transparent; background: transparent; border-radius: 5px; color: #334155; padding: 7px 10px;}
 .test-explorer-toolbar button:hover {background: #e2e8f0;}
 .test-explorer-toolbar button:disabled {opacity: .4; cursor: default;}
+.test-explorer-sort {display: flex; align-items: center; gap: 8px; margin: 0; color: #475569; font-size: 14px; font-weight: 500;}
+.test-explorer-sort select {padding: 7px 10px; min-height: 36px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; font: inherit;}
+.global-dark-mode .test-explorer-sort, .global-dark-mode .test-explorer-sort select {color-scheme: dark; background: #252525; color: #ededed; border-color: #555;}
 .test-explorer-path {display: flex; flex: 1; min-width: 0; align-items: center; flex-wrap: wrap; gap: 2px;}
 .test-explorer-path > span {display: inline-flex; align-items: center; min-width: 0; max-width: 100%;}
 .test-explorer-path button {text-align: left; overflow-wrap: anywhere;}
@@ -163,7 +166,9 @@ test-folder-select {position: absolute; top: 10px; left: 12px; z-index: 1;}
     .test-explorer-items, .test-explorer-files {grid-template-columns: repeat(2, minmax(0, 1fr));}
 }
 @media (max-width: 600px) {
-    .test-explorer-toolbar {gap: 3px; padding: 7px; align-items: flex-start;}
+    .test-explorer-toolbar {gap: 3px; padding: 7px; align-items: flex-start; flex-wrap: wrap;}
+    .test-explorer-sort {order: 1; width: 100%; flex-wrap: wrap; padding-top: 5px;}
+    .test-explorer-sort select {flex: 1; min-width: 0; font-size: 16px;}
     .test-explorer-toolbar button {padding: 6px;}
     .test-explorer-view span {display: none;}
     .test-explorer-items {grid-template-columns: 1fr; padding: 10px; gap: 10px;}

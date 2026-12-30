@@ -96,9 +96,18 @@ for(const mode of modes)for(const creator of [false,true])test(mode+' '+(creator
    assert.equal(new URL(page.url()).searchParams.get('folder'),folder===null?null:String(folder));
   }
   await at(null);
+  const sort=page.locator('select[ng-model$=".testSort"]');
+  assert.equal(await sort.inputValue(),'NAME_ASC');
+  assert.equal(await page.evaluate(()=>requests[0].testSort),'NAME_ASC');
+  await page.evaluate(()=>{qaVm.searchDto.pageIndex=3;});
+  for(const value of ['NAME_DESC','CREATED_ASC','CREATED_DESC']){
+   await sort.selectOption(value);
+   assert.deepEqual(await page.evaluate(()=>[requests.at(-1).testSort,requests.at(-1).pageIndex]),[value,1]);
+  }
   if(creator&&mode==='DAILY_LISTENING')await page.evaluate(()=>{qaVm.draft.question='Unsaved title';qaVm.transcript='Unsaved transcript';qaVm.draft.testFolderId=3;});
   await page.getByRole('button',{name:'Parent folder',exact:false}).first().click();await at(1);
   await page.getByRole('button',{name:'Child folder',exact:false}).first().click();await at(2);
+  assert.equal(await page.evaluate(()=>requests.at(-1).testSort),'CREATED_DESC');
   await page.goBack();await at(1);await page.goBack();await at(null);
   await page.goForward();await at(1);await page.goForward();await at(2);
   assert.equal(await page.evaluate(()=>qaVm===originalVm),true);
@@ -114,6 +123,7 @@ for(const mode of modes)for(const creator of [false,true])test(mode+' '+(creator
   await page.goBack();await at(2);
   await page.reload();await mount();await at(2);
   assert.equal(await page.evaluate(()=>requests[0].testFolderId),2,'reload starts directly in the URL folder');
+  assert.equal(await sort.inputValue(),'NAME_ASC');
   assert.match(await page.locator('.test-explorer-path').innerText(),/Parent folder.*Child folder/s);
   assert.ok(await page.getByText('Child lesson',{exact:true}).count());
   assert.deepEqual(errors,[]);

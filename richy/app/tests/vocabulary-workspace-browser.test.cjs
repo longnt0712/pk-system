@@ -845,14 +845,15 @@ test('lesson preview copies all seven columns as HTML and tab-separated text acr
         await dialog.getByRole('button', {name: 'Thử lại'}).click();
         await dialog.locator('tbody tr').last().waitFor();
         assert.equal(await dialog.locator('tbody tr').count(), 501);
-        assert.equal(await dialog.locator('tbody td').first().textContent(), '<b>F&F</b>');
+        assert.equal(await dialog.locator('tbody td').first().textContent(), '1. <b>F&F</b>');
+        assert.equal(await dialog.locator('tbody tr').last().locator('td').first().textContent(), '501. word 500');
         await dialog.getByRole('button', {name: 'Copy table'}).click();
         await page.waitForFunction(() => window.copied);
         const {cells, text} = await page.evaluate(() => window.copied);
         assert.equal(cells.length, 502);
         assert.deepEqual(cells[0], ['Word', 'Pronounce', 'First language', 'CEFR level', '', '', '']);
-        assert.deepEqual(cells[1], ['<b>F&F</b>', '/wɜːd/', 'nghĩa 0', '', '', '', '']);
-        assert.deepEqual(cells.at(-1), ['word 500', '/wɜːd/', 'nghĩa 500', 'A2', '', '', '']);
+        assert.deepEqual(cells[1], ['1. <b>F&F</b>', '/wɜːd/', 'nghĩa 0', '', '', '', '']);
+        assert.deepEqual(cells.at(-1), ['501. word 500', '/wɜːd/', 'nghĩa 500', 'A2', '', '', '']);
         assert.deepEqual(text.split('\r\n').map(line => line.split('\t')), cells);
         await dialog.getByRole('button', {name: 'Đóng bản xem trước'}).click();
         await dialog.waitFor({state: 'hidden'});

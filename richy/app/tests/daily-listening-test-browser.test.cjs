@@ -217,7 +217,9 @@ test('marked and unmarked legacy listening migrate into the shared library with 
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
   await page.screenshot({path:path.join(repo,'.tmp/daily-listening-import-'+width+'.png'),fullPage:true});
   await page.evaluate(()=>window.failSaveId=null);
-  await dialog.getByRole('button',{name:/^Đưa sang Daily Listening \(1\)/}).click();await dialog.waitFor({state:'hidden'});
+  await dialog.getByRole('button',{name:/^Đưa sang Daily Listening \(1\)/}).click();
+  await dialog.getByRole('button',{name:'Chọn sau',exact:true}).click();
+  await dialog.waitFor({state:'hidden'});
   await page.getByRole('heading',{name:'Track cũ 1',exact:true}).waitFor();await page.getByRole('heading',{name:'Track cũ 2',exact:true}).waitFor();
   const moved=await page.evaluate(()=>window.records.find(item=>item.id===52));
   assert.equal(moved.status,7);assert.equal(moved.testFormat,'DAILY_LISTENING');assert.equal(moved.questionType.id,11);assert.equal(moved.user.id,26);assert.equal(moved.motherTongue,old.motherTongue);

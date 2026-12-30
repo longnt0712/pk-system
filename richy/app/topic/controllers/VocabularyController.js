@@ -597,7 +597,10 @@
                 preview.error = '';
                 var rows = [];
                 function current() { return vm.preview === preview; }
-                return readVocabularyRows(lesson, function (row) { rows.push(row); }, current).then(function () {
+                return readVocabularyRows(lesson, function (row) {
+                    row.word = (rows.length + 1) + '. ' + (row.word || '');
+                    rows.push(row);
+                }, current).then(function () {
                     if (current()) { preview.rows = rows; }
                 }).catch(function (error) {
                     preview.error = errorMessage(error, 'Không tải được danh sách từ. Vui lòng thử lại.');
