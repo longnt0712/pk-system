@@ -217,17 +217,21 @@
         <div class="vw-preview-scroll" tabindex="0" role="region" aria-label="Bảng từ vựng" ng-if="vm.preview.rows.length">
             <table aria-labelledby="vw-preview-title">
                 <thead><tr>
-                    <th scope="col" ng-repeat="col in vm.preview.columns">{{::col.header}}</th>
+                    <th scope="col" ng-repeat="col in vm.preview.columns" ng-class="{'vw-preview-cefr': col.key === 'level'}">{{::col.header}}</th>
                     <th scope="col" aria-label="Cột trống 1"></th><th scope="col" aria-label="Cột trống 2"></th><th scope="col" aria-label="Cột trống 3"></th>
                 </tr></thead>
                 <tbody><tr ng-repeat="row in vm.preview.rows track by $index">
-                    <td>{{::row.word}}</td><td>{{::row.pronounce}}</td><td>{{::row.meaning}}</td><td>{{::row.level}}</td>
+                    <td ng-repeat="col in vm.preview.columns">{{::row[col.key]}}</td>
                     <td></td><td></td><td></td>
                 </tr></tbody>
             </table>
         </div>
         <div class="vw-preview-actions" ng-if="vm.preview.rows.length">
             <strong>{{vm.preview.rows.length | number:0}} từ</strong>
+            <label class="vw-preview-toggle">
+                <input type="checkbox" ng-model="vm.preview.showCefr" ng-change="vm.preview.updateColumns()" ng-disabled="vm.preview.copying">
+                Hiện cột CEFR
+            </label>
             <span role="alert" ng-if="vm.preview.copyError">Không sao chép được. Hãy cho phép trình duyệt sao chép rồi thử lại.</span>
             <button type="button" class="vw-btn vw-primary" ng-click="vm.copyPreview()" ng-disabled="vm.preview.copying">
                 <i class="fa" ng-class="vm.preview.copying ? 'fa-spinner fa-spin' : 'fa-copy'" aria-hidden="true"></i> Copy table

@@ -586,7 +586,13 @@
         };
         vm.previewLesson = function (lesson) {
             if (vm.preview) { return; }
-            var preview = vm.preview = {lesson: lesson, columns: exportColumns, rows: []};
+            var preview = vm.preview = {lesson: lesson, showCefr: false, rows: []};
+            preview.updateColumns = function () {
+                preview.columns = exportColumns.filter(function (column) {
+                    return column.key !== 'level' || preview.showCefr;
+                });
+            };
+            preview.updateColumns();
             var dialog = modal.open({templateUrl: 'vocabulary_preview_modal.html', scope: $scope,
                 windowClass: 'vocab-dialog vw-preview-dialog', ariaLabelledBy: 'vw-preview-title'});
             function clear() { if (vm.preview === preview) { vm.preview = null; } }

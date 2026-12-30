@@ -336,12 +336,13 @@ body>.vw-overlay-select.ui-select-container.open{z-index:10080!important}
 .vw-preview th:first-child{width:20%}
 .vw-preview th:nth-child(2){width:17%}
 .vw-preview th:nth-child(3){width:28%}
-.vw-preview th:nth-child(4){width:12%}
+.vw-preview th.vw-preview-cefr{width:12%}
 .vw-preview td:first-child{font-weight:600}
 .vw-preview tbody tr:nth-child(even){background:#f8faf9}
 .vw-preview tbody tr:hover{background:#f0f5fb}
 .vw-preview-actions{display:flex;gap:12px;align-items:center;padding:14px 20px;border-top:1px solid #dfe9df;font-size:13px}
 .vw-preview-actions strong{margin-right:auto;white-space:nowrap}
+.vw-preview-toggle{display:inline-flex;align-items:center;gap:7px;margin:0;padding:8px 0;cursor:pointer;white-space:nowrap;color:#385544;font-weight:500}
 .vw-preview-actions span{color:#a23535}
 @media(max-width:600px){.vw-preview-actions{padding:10px 14px;flex-wrap:wrap}.vw-preview-actions span{order:3;width:100%}}
 @media(prefers-reduced-motion:reduce){.vocab-workspace *,.vocab-dialog *{transition:none!important;scroll-behavior:auto!important}}
