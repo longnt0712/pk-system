@@ -32,7 +32,7 @@
                     <a class="btn btn-default" href="daily_listening_tests"><i class="fa fa-book" aria-hidden="true"></i> Mở thư viện Daily Listening</a>
                 </div>
             </div>
-            <test-folder-explorer files="vm.items" folder-id="vm.catalogTestFolderId" test-mode="vm.folderTestMode" manage="true" moving="vm.catalogMovePending" move-disabled="vm.isCatalogTitleSaving() || vm.saving || vm.editing || vm.loading || vm.importDialogOpen || vm.catalogMoveDialogOpen || vm.isCatalogStatusSaving()" on-change="vm.applyCatalogFolderFilter(folderId)" on-moved="vm.catalogTestMoved(test, deferFill)">
+            <test-folder-explorer files="vm.items" folder-id="vm.catalogTestFolderId" catalog-search="vm.searchDto" test-mode="vm.folderTestMode" manage="true" moving="vm.catalogMovePending" move-disabled="vm.isCatalogTitleSaving() || vm.saving || vm.editing || vm.loading || vm.importDialogOpen || vm.catalogMoveDialogOpen || vm.isCatalogStatusSaving()" on-change="vm.applyCatalogFolderFilter(folderId)" on-moved="vm.catalogTestMoved(test, deferFill)">
                 <article class="test-explorer-file daily-listening-catalog-item" test-folder-drag="item" ng-repeat="item in vm.items track by item.id" ng-class="{'is-selected': vm.draft.id == item.id}" title="Kéo bài vào folder để chuyển và lưu">
                     <div class="test-explorer-file-content">
                         <test-folder-select test="item" disabled="vm.catalogTitleUpdating[item.id] || vm.catalogStatusUpdating[item.id]"></test-folder-select>

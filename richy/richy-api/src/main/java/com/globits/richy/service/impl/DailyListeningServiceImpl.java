@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Collections;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
+import javax.persistence.TypedQuery;
 import org.joda.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -63,13 +64,14 @@ public class DailyListeningServiceImpl {
             }
         }
         if (!text.isEmpty()) { where += " and (s.question like :text or s.title like :text or s.motherTongue like :text)"; }
-        Query rows = manager.createQuery("select new com.globits.richy.dto.QuestionDto(s) from Question s where " + where + " order by s.createDate desc, s.id desc", QuestionDto.class);
-        Query count = manager.createQuery("select count(s.id) from Question s where " + where);
-        if (!folderIds.isEmpty()) { rows.setParameter("folders", folderIds); count.setParameter("folders", folderIds); }
-        if (!text.isEmpty()) { rows.setParameter("text", "%" + text + "%"); count.setParameter("text", "%" + text + "%"); }
-        rows.setFirstResult(page.getOffset()); rows.setMaxResults(size);
-        @SuppressWarnings("unchecked") List<QuestionDto> content = rows.getResultList();
-        return new PageImpl<QuestionDto>(content, page, (Long) count.getSingleResult());
+        TestCatalogSort sort = new TestCatalogSort(legacy || search == null ? null : search.getTestSort());
+        String source = " from Question s where " + where;
+        TypedQuery<QuestionDto> rows = manager.createQuery("select new com.globits.richy.dto.QuestionDto(s)" + source
+                + sort.orderBy(" order by s.createDate desc, s.id desc"), QuestionDto.class);
+        Query matches = manager.createQuery(sort.projection() + source);
+        if (!folderIds.isEmpty()) { rows.setParameter("folders", folderIds); matches.setParameter("folders", folderIds); }
+        if (!text.isEmpty()) { rows.setParameter("text", "%" + text + "%"); matches.setParameter("text", "%" + text + "%"); }
+        return sort.page(rows, matches, page, QuestionDto::getId);
     }
 
     public QuestionDto save(QuestionDto dto) {

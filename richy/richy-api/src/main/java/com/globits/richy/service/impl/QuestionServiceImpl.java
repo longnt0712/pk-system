@@ -1,6 +1,5 @@
 package com.globits.richy.service.impl;
 
-import java.math.BigInteger;
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,7 +10,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.persistence.EntityManager;
@@ -74,7 +72,6 @@ import com.globits.security.repository.UserRepository;
 @Service
 public class QuestionServiceImpl implements QuestionService {
 	private static final Set<String> CEFR_LEVELS = new HashSet<String>();
-	private static final Pattern TEST_TITLE_PART = Pattern.compile("([0-9]+)|[^0-9]+");
 	static {
 		Collections.addAll(CEFR_LEVELS, "A1", "A2", "B1", "B2", "C1", "C2");
 	}
@@ -501,15 +498,13 @@ public class QuestionServiceImpl implements QuestionService {
 		String textSearch = searchDto.getTextSearch();
 
 		boolean readingLibrary = searchDto.isReadingLibrary() && Boolean.FALSE.equals(searchDto.getListeningTest());
-		String testSort = searchDto.getTestSort();
-		boolean nameDescending = "NAME_DESC".equals(testSort);
-		boolean sortByName = nameDescending || "NAME_ASC".equals(testSort);
+		TestCatalogSort sort = new TestCatalogSort(searchDto.getTestSort());
 		String testSource = " from Question s where (1=1) ";
 		String sql = readingLibrary
 				? "select new com.globits.richy.dto.QuestionForTestsDto(s.id, s.title, s.status, folder.id, folder.name, owner.username)"
 					+ " from Question s left join s.testFolder folder left join folder.owner owner where (1=1) "
 				: "select new com.globits.richy.dto.QuestionForTestsDto(s)" + testSource;
-		String matchSql = (sortByName ? "select s.id, s.title" : "select count(s.id)") + testSource;
+		String matchSql = sort.projection() + testSource;
 		String whereClause = "";
 		
 		if(searchDto.getUserId() != null) {
@@ -619,13 +614,7 @@ public class QuestionServiceImpl implements QuestionService {
 		sql += whereClause;
 		matchSql += whereClause;
 		
-		if (sortByName) {
-			sql += " and s.id in :pageTestIds ";
-		} else if ("MODIFIED_ASC".equals(testSort) || "MODIFIED_DESC".equals(testSort)) {
-			sql += " order by coalesce(s.modifyDate, s.createDate) " + ("MODIFIED_ASC".equals(testSort) ? "ASC" : "DESC") + ", s.id DESC ";
-		} else {
-			sql += " order by s.ordinalNumber, s.createDate DESC, s.id DESC ";
-		}
+		sql += sort.orderBy(" order by s.ordinalNumber, s.createDate DESC, s.id DESC ");
 		
 		TypedQuery<QuestionForTestsDto> q = manager.createQuery(sql, QuestionForTestsDto.class);
 		Query matchedTests = manager.createQuery(matchSql);
@@ -703,53 +692,9 @@ public class QuestionServiceImpl implements QuestionService {
 			matchedTests.setParameter("testFormat", searchDto.getTestFormat().trim());
 		}
 		
-		Page<QuestionForTestsDto> page;
-		if (sortByName) {
-			@SuppressWarnings("unchecked")
-			List<Object[]> titles = matchedTests.getResultList();
-			page = pageTestsByName(q, titles, pageable, nameDescending);
-		} else {
-			q.setFirstResult(pageable.getOffset());
-			q.setMaxResults(pageSize);
-			page = new PageImpl<>(q.getResultList(), pageable, (Long) matchedTests.getSingleResult());
-		}
+		Page<QuestionForTestsDto> page = sort.page(q, matchedTests, pageable, QuestionForTestsDto::getId);
 		if (readingLibrary) { loadReadingLibraryTopics(page.getContent()); }
 		return page;
-	}
-
-	private Page<QuestionForTestsDto> pageTestsByName(TypedQuery<QuestionForTestsDto> query, List<Object[]> titles,
-			Pageable pageable, boolean descending) {
-		int total = titles.size();
-		long offset = (long) pageable.getPageNumber() * pageable.getPageSize();
-		if (offset >= total) { return new PageImpl<>(Collections.emptyList(), pageable, total); }
-
-		// Sort only IDs and titles before selecting the cards for this page.
-		titles.sort((left, right) -> {
-			int byName = compareTestTitles((String) left[1], (String) right[1]);
-			return byName == 0 ? Long.compare((Long) left[0], (Long) right[0]) : (descending ? -byName : byName);
-		});
-		Map<Long, Integer> pageOrder = new HashMap<>();
-		for (int i = (int) offset, end = (int) Math.min(total, offset + pageable.getPageSize()); i < end; i++) {
-			pageOrder.put((Long) titles.get(i)[0], i);
-		}
-		List<QuestionForTestsDto> cards = query.setParameter("pageTestIds", pageOrder.keySet()).getResultList();
-		cards.sort(Comparator.comparingInt(card -> pageOrder.get(card.getId())));
-		return new PageImpl<>(cards, pageable, total);
-	}
-
-	private static int compareTestTitles(String left, String right) {
-		Matcher a = TEST_TITLE_PART.matcher(left == null ? "" : left.trim());
-		Matcher b = TEST_TITLE_PART.matcher(right == null ? "" : right.trim());
-		while (a.find()) {
-			if (!b.find()) { return 1; }
-			boolean aNumber = a.group(1) != null, bNumber = b.group(1) != null;
-			int comparison;
-			if (aNumber != bNumber) { comparison = aNumber ? -1 : 1; }
-			else if (aNumber) { comparison = new BigInteger(a.group()).compareTo(new BigInteger(b.group())); }
-			else { comparison = a.group().compareToIgnoreCase(b.group()); }
-			if (comparison != 0) { return comparison; }
-		}
-		return b.find() ? -1 : 0;
 	}
 
 	private void loadReadingLibraryTopics(List<QuestionForTestsDto> cards) {

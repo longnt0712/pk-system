@@ -674,6 +674,7 @@
         };  //create a new test
 
         var testCatalogRequestId = 0;
+        vm.searchDto.testSort = 'NAME_ASC';
         vm.getPageCreateIELTSReadingTest = function () {
             var requestId = ++testCatalogRequestId;
             vm.searchDto.questionType = {id: 11};

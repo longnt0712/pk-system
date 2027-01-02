@@ -62,12 +62,13 @@
                            aria-label="Tìm bài test theo tên">
                     <button type="button" ng-click="vm.search()"><i class="fa fa-arrow-right" aria-hidden="true"></i><span>Tìm kiếm</span></button>
                 </div>
-                <label class="reading-library-sort" ng-if="vm.folderTestMode === 'READING'">
+                <label class="reading-library-sort">
                     <span>Sắp xếp</span>
-                    <select ng-model="vm.searchDto.testSort" ng-change="vm.search()">
-                        <option value="">Mặc định</option>
+                    <select aria-label="Sắp xếp bài test" ng-model="vm.searchDto.testSort" ng-change="vm.search()">
                         <option value="NAME_ASC">Tên bài A–Z</option>
                         <option value="NAME_DESC">Tên bài Z–A</option>
+                        <option value="CREATED_DESC">Ngày thêm mới nhất</option>
+                        <option value="CREATED_ASC">Ngày thêm cũ nhất</option>
                         <option value="MODIFIED_DESC">Chỉnh sửa mới nhất</option>
                         <option value="MODIFIED_ASC">Chỉnh sửa cũ nhất</option>
                     </select>

@@ -32,7 +32,7 @@ async function fixture(browser,width,teacher,testMode='COMPREHENSIVE') {
   await page.addScriptTag({path:path.join(app,'assets/scripts/external/ui-bootstrap-tpls.min.js')});
   await page.evaluate(({testMode})=>{
    window.App={initAjax(){}};
-   angular.module('Hrm.Question',['ui.bootstrap']).value('settings',{}).value('$cookies',{get(){return '{"id":7}';}})
+   angular.module('Hrm.Question',['ui.bootstrap']).value('settings',{}).value('$state',{}).value('$cookies',{get(){return '{"id":7}';}})
     .value('TestWordExport',{open(){throw new Error('Unexpected export in folder test');}})
     .value('$location',{path(){return testMode==='COMPREHENSIVE'?'/comprehensive_tests':testMode==='DAILY_LISTENING'?'/daily_listening_tests':'/ielts_'+testMode.toLowerCase()+'_tests';},search(){return {};}}).value('blockUI',{start(){},stop(){}})
     .run(['$rootScope',function(root){root.settings={layout:{}};}])
@@ -384,7 +384,7 @@ test('folder picker works on a fresh class page without loading QuestionService 
   await page.addScriptTag({path:path.join(app,'assets/scripts/external/angular.min.js')});
   await page.evaluate(()=>{
    angular.module('Hrm.Question',[]);angular.module('Hrm.EnrolmentClass',[]);
-   angular.module('QaApp',['Hrm.Question','Hrm.EnrolmentClass']).value('settings',{api:{baseUrl:'http://fresh-class.test/',apiV1Url:'api/'}})
+   angular.module('QaApp',['Hrm.Question','Hrm.EnrolmentClass']).value('$uibModal',{}).value('settings',{api:{baseUrl:'http://fresh-class.test/',apiV1Url:'api/'}})
     .controller('Qa',['ComprehensiveFolders',function(folders){this.folderId=null;}]);
   });
   await page.addScriptTag({path:path.join(app,'question/business/ComprehensiveFolders.js')});
@@ -529,7 +529,7 @@ test('every teacher test has a move dialog with an owned folder tree, root selec
   await page.screenshot({path:path.join(repo,'.tmp/test-folder-move-modal-'+view+'.png')});
   const requestsBefore=await page.evaluate(()=>window.testRequests.length);
   await page.evaluate(()=>window.holdMove=true);await confirm.click();
-  await dialog.getByRole('button',{name:'Đang di chuyển...',exact:true}).waitFor();
+  await dialog.getByRole('button',{name:'Đang lưu...',exact:true}).waitFor();
   assert.equal(await dialog.getByRole('button',{name:'Hủy',exact:true}).isDisabled(),true);
   assert.equal(await file('Bài cũ chưa vào folder').count(),1);
   await page.evaluate(()=>{window.holdMove=false;window.releaseMove();});await dialog.waitFor({state:'hidden'});

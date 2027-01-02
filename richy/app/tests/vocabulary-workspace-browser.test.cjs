@@ -820,6 +820,101 @@ test('export follows the selected lesson and exports every result while preservi
     } finally { await browser.close(); }
 });
 
+test('lesson preview hides CEFR by default and copies only visible columns across pages', async () => {
+    const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
+    try {
+        const {page, state} = await fixture(browser, {width: 1366, productionStyles: true});
+        state.cards = Array.from({length: 501}, (_, i) => ({id: i+1, question: 'word ' + i, pronounce: '/wɜːd/',
+            motherTongue: 'nghĩa ' + i, level: 'A2', status: 1, questionTopics: [{topic: {id: 102}}]}));
+        state.cards[0].question = '<b>F&F</b>';
+        state.cards[0].level = null;
+        await selectCategory(page);
+        const row = page.locator('.vw-lesson-row').filter({hasText: 'A world to discover'});
+        await row.waitFor();
+        const url = page.url();
+        await page.evaluate(() => {
+            window.ClipboardItem = class { constructor(data) { this.data = data; } };
+            Object.defineProperty(navigator, 'clipboard', {value: {write: async ([item]) => {
+                const html = await item.data['text/html'].text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                window.copied = {text: await item.data['text/plain'].text(), cells: Array.from(doc.querySelectorAll('tr'),
+                    tr => Array.from(tr.cells, cell => cell.textContent))};
+            }}});
+        });
+        state.truncateExportPage = 2;
+        await row.getByRole('button', {name: 'Preview'}).click();
+        const dialog = page.locator('.vw-preview');
+        await dialog.getByRole('alert').waitFor();
+        assert.equal(await dialog.locator('table').count(), 0);
+        state.truncateExportPage = null;
+        await dialog.getByRole('button', {name: 'Thử lại'}).click();
+        await dialog.locator('tbody tr').last().waitFor();
+        assert.equal(await dialog.locator('tbody tr').count(), 501);
+        assert.equal(await dialog.locator('tbody td').first().textContent(), '1. <b>F&F</b>');
+        assert.equal(await dialog.locator('tbody tr').last().locator('td').first().textContent(), '501. word 500');
+        const cefr = dialog.getByRole('checkbox', {name: 'Hiện cột CEFR'});
+        assert.equal(await cefr.isChecked(), false);
+        assert.equal(await dialog.locator('thead th').count(), 6);
+        assert.equal(await dialog.locator('tbody tr').last().locator('td').count(), 6);
+        await dialog.getByRole('button', {name: 'Copy table'}).click();
+        await page.waitForFunction(() => window.copied);
+        const hidden = await page.evaluate(() => window.copied);
+        assert.deepEqual(hidden.cells[0], ['Word', 'Pronounce', 'First language', '', '', '']);
+        assert.deepEqual(hidden.cells.at(-1), ['501. word 500', '/wɜːd/', 'nghĩa 500', '', '', '']);
+        assert.deepEqual(hidden.text.split('\r\n').map(line => line.split('\t')), hidden.cells);
+        await page.evaluate(() => { window.copied = null; });
+        await cefr.check();
+        assert.equal(await dialog.locator('thead th').count(), 7);
+        assert.equal(await dialog.locator('tbody tr').last().locator('td').nth(3).textContent(), 'A2');
+        await dialog.getByRole('button', {name: 'Copy table'}).click();
+        await page.waitForFunction(() => window.copied);
+        const {cells, text} = await page.evaluate(() => window.copied);
+        assert.equal(cells.length, 502);
+        assert.deepEqual(cells[0], ['Word', 'Pronounce', 'First language', 'CEFR level', '', '', '']);
+        assert.deepEqual(cells[1], ['1. <b>F&F</b>', '/wɜːd/', 'nghĩa 0', '', '', '', '']);
+        assert.deepEqual(cells.at(-1), ['501. word 500', '/wɜːd/', 'nghĩa 500', 'A2', '', '', '']);
+        assert.deepEqual(text.split('\r\n').map(line => line.split('\t')), cells);
+        await cefr.uncheck();
+        assert.equal(await dialog.locator('tbody tr').last().locator('td').count(), 6);
+        await dialog.getByRole('button', {name: 'Đóng bản xem trước'}).click();
+        await dialog.waitFor({state: 'hidden'});
+        assert.equal(page.url(), url);
+        assert.deepEqual(state.errors, []);
+    } finally { await browser.close(); }
+});
+
+test('mobile preview scrolls within the dialog and supports copy without ClipboardItem', async () => {
+    const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
+    try {
+        const {page, state} = await fixture(browser, {width: 360, initialCategory: 1, productionStyles: true});
+        await page.setViewportSize({width: 360, height: 530});
+        await page.evaluate(() => {
+            window.ClipboardItem = undefined;
+            document.execCommand = command => {
+                if (command !== 'copy') return false;
+                const data = new DataTransfer();
+                document.dispatchEvent(new ClipboardEvent('copy', {clipboardData: data, cancelable: true}));
+                window.legacyHtml = data.getData('text/html');
+                return true;
+            };
+        });
+        await page.locator('.vw-lesson-row').filter({hasText: 'Little things'}).getByRole('button', {name: 'Preview'}).click();
+        const scroll = page.locator('.vw-preview-scroll');
+        await scroll.waitFor();
+        assert.ok(await scroll.evaluate(el => el.scrollWidth > el.clientWidth && el.scrollHeight > el.clientHeight));
+        const copy = page.getByRole('button', {name: 'Copy table'});
+        const box = await copy.boundingBox();
+        assert.ok(box.x >= 0 && box.x + box.width <= 360 && box.y + box.height <= 530);
+        await copy.click();
+        assert.match(await page.evaluate(() => window.legacyHtml), /<table/);
+        assert.doesNotMatch(await page.evaluate(() => window.legacyHtml), /CEFR level/);
+        await page.getByRole('checkbox', {name: 'Hiện cột CEFR'}).check();
+        await copy.click();
+        assert.match(await page.evaluate(() => window.legacyHtml), /CEFR level/);
+        assert.deepEqual(state.errors, []);
+    } finally { await browser.close(); }
+});
+
 async function mockExcelDownload(page) {
     await page.evaluate(() => {
         window.downloads = [];

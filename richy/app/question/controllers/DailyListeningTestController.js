@@ -11,7 +11,7 @@
             settings.isAdmin = true;
             vm.items = [];
             vm.totalItems = 0;
-            vm.searchDto = {status: 9, textSearch: '', pageIndex: 1, pageSize: 10};
+            vm.searchDto = {status: 9, testSort: 'NAME_ASC', textSearch: '', pageIndex: 1, pageSize: 10};
             vm.catalogTitleUpdating = {};
             vm.isCatalogTitleSaving = function () { return Object.keys(vm.catalogTitleUpdating).some(function (id) { return vm.catalogTitleUpdating[id]; }); };
             vm.catalogTestRenamed = function (test, previousTitle) {

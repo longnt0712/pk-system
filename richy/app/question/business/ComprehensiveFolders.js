@@ -305,7 +305,7 @@
     angular.module('Hrm.Question').directive('testFolderExplorer', ['ComprehensiveFolders', '$window', '$timeout', '$uibModal', '$q', function (folders, $window, $timeout, modal, $q) {
         return {
             restrict: 'E', transclude: true,
-            scope: {folderId: '=', files: '=?', allTeachers: '=?', manage: '=?', testMode: '=?', onChange: '&', onMoved: '&?', moving: '=?', moveDisabled: '=?'},
+            scope: {folderId: '=', files: '=?', catalogSearch: '=?', allTeachers: '=?', manage: '=?', testMode: '=?', onChange: '&', onMoved: '&?', moving: '=?', moveDisabled: '=?'},
             controller: ['$scope', function (scope) {
                 var explorer = this;
                 var selected = {};
