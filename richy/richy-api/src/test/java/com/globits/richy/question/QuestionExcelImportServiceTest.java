@@ -78,7 +78,7 @@ public class QuestionExcelImportServiceTest {
             Question card = (Question) call.getArguments()[0];
             card.setId(100L + existing.size());
             existing.add(new QuestionImportExistingDto(card.getId(), card.getQuestion(),
-                    card.getPronounce(), card.getMotherTongue(), card.getLevel()));
+                    card.getPronounce(), card.getMotherTongue(), card.getLevel(), card.getPronounceUk(), card.getPronounceUs()));
             return card;
         });
 
@@ -95,6 +95,10 @@ public class QuestionExcelImportServiceTest {
         request = json.readValue(json.writeValueAsBytes(request), QuestionImportConfirmDto.class);
         QuestionImportResultDto result = service.confirm(request);
         assertEquals(2, result.getCreatedCount());
+        assertEquals("/ɡet aʊt/", existing.get(4).getPronounceUk());
+        assertNull(existing.get(4).getPronounceUs());
+        assertEquals("/pəˈreɪd/", existing.get(5).getPronounceUs());
+        assertNull(existing.get(5).getPronounceUk());
         assertEquals(1, result.getSkippedCount());
         assertEquals(0, result.getUpdatedCount());
         ArgumentCaptor<QuestionTopic> linked = ArgumentCaptor.forClass(QuestionTopic.class);
@@ -113,15 +117,60 @@ public class QuestionExcelImportServiceTest {
         verify(links, times(2)).save(any(QuestionTopic.class));
     }
 
+    @Test public void acceptsEitherAccentOrBothAndKeepsLegacySeparate() throws Exception {
+        QuestionExcelImportServiceImpl service = new QuestionExcelImportServiceImpl();
+        for (String accent : Arrays.asList("IPA UK", "IPA US")) {
+            List<QuestionImportRowDto> rows = ReflectionTestUtils.invokeMethod(service, "readExcel",
+                    excel(new String[][]{{"Word", "First language", accent}, {"cat", "mèo", "/kæt/"}}));
+            QuestionImportRowDto row = rows.get(0);
+            assertNull(ReflectionTestUtils.invokeMethod(service, "validateRow", row));
+            assertNull(row.getPronounce());
+            assertEquals(accent.endsWith("UK") ? "/kæt/" : null, row.getPronounceUk());
+            assertEquals(accent.endsWith("US") ? "/kæt/" : null, row.getPronounceUs());
+        }
+        List<QuestionImportRowDto> rows = ReflectionTestUtils.invokeMethod(service, "readExcel",
+                excel(new String[][]{{"Word", "IPA US", "IPA UK", "First language", "CEFR level", "Pronounce"},
+                    {"car", "/kɑr/", "/kɑː/", "ô tô", "A1", "legacy"}, {"bird", "", "/bɜːd/", "chim"}}));
+        QuestionImportRowDto row = rows.get(0);
+        assertEquals("/kɑː/", row.getPronounceUk());
+        assertEquals("/kɑr/", row.getPronounceUs());
+        assertEquals("legacy", row.getPronounce());
+        assertNull(rows.get(1).getPronounceUs());
+        Question card = new Question();
+        card.setPronounceUk("/keep/");
+        assertTrue((Boolean)ReflectionTestUtils.invokeMethod(service, "fillEmptyFields", card, row));
+        assertEquals("/keep/", card.getPronounceUk());
+        assertEquals("/kɑr/", card.getPronounceUs());
+        row.setPronounceUs(new String(new char[201]).replace('\0', 'x'));
+        assertNotNull(ReflectionTestUtils.invokeMethod(service, "validateRow", row));
+    }
+
+    @Test public void sampleWorkbookReadsWithBothAndSingleAccents() throws Exception {
+        java.nio.file.Path path = java.nio.file.Paths.get("../app/question/templates/flashcard_import_template.xlsx");
+        MockMultipartFile file = new MockMultipartFile("file", "words.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", java.nio.file.Files.readAllBytes(path));
+        List<QuestionImportRowDto> rows = ReflectionTestUtils.invokeMethod(
+                new QuestionExcelImportServiceImpl(), "readExcel", file);
+        assertEquals(3, rows.size());
+        assertEquals("/kɑː/", rows.get(0).getPronounceUk());
+        assertEquals("/kɑr/", rows.get(0).getPronounceUs());
+        assertEquals("ô tô", rows.get(0).getFirstLanguage());
+        assertEquals("A1", rows.get(0).getLevel());
+        assertNull(rows.get(1).getPronounceUs());
+        assertNull(rows.get(2).getPronounceUk());
+    }
+
     private MockMultipartFile sampleExcel() throws Exception {
+        return excel(new String[][] {
+            {"Word", "Pronounce", "First language", "CEFR level", "IPA UK", "IPA US"},
+            {"Get out", "/ɡet aʊt/", "lan truyền; bị tiết lộ", "B1", "/ɡet aʊt/", ""},
+            {"parade", "/pəˈreɪd/", "diễu hành", "B2", "", "/pəˈreɪd/"},
+            {"security", "", "an toàn", "B2"}
+        });
+    }
+    private MockMultipartFile excel(String[][] data) throws Exception {
         try (HSSFWorkbook workbook = new HSSFWorkbook(); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet();
-            String[][] data = {
-                    {"Word", "Pronounce", "First language", "CEFR level"},
-                    {"Get out", "/ɡet aʊt/", "lan truyền; bị tiết lộ", "B1"},
-                    {"parade", "/pəˈreɪd/", "diễu hành", "B2"},
-                    {"security", "", "an toàn", "B2"}
-            };
             for (int i = 0; i < data.length; i++) {
                 Row row = sheet.createRow(i);
                 for (int j = 0; j < data[i].length; j++) {

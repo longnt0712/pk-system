@@ -229,14 +229,14 @@
                                 <div class="face front" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         <span ng-show="vm.blindMode == false">{{vm.currentCard.question}}</span> <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
                                 <div class="face back" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         {{vm.currentCard.motherTongue}} <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
@@ -294,14 +294,14 @@
                                 <div class="face front" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         <span ng-show="vm.blindMode == false">{{vm.currentCard.question}}</span> <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
                                 <div class="face back" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         {{vm.currentCard.question}} <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
@@ -313,14 +313,14 @@
                                 <div class="face front" style="display: flex">
                                     <h2 style="margin: auto auto;" ng-show="vm.blindMode == false">
                                         <span>{{vm.currentCard.motherTongue}}</span> <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
                                 <div class="face back" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         {{vm.currentCard.motherTongue}} <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
@@ -396,14 +396,14 @@
                                 <div class="face front" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         <span ng-show="vm.blindMode == false">{{vm.currentCard.question}}</span> <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
                                 <div class="face back" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         {{vm.currentCard.question}} <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
@@ -442,14 +442,14 @@
                                 <div class="face front" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         <span ng-show="vm.blindMode == false">{{vm.currentCard1.question}}</span> <br>
-                                        <small style="color: white">{{vm.currentCard1.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard1)}}</small>
                                     </h2>
 
                                 </div>
                                 <div class="face back" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         {{vm.currentCard1.question}} <br>
-                                        <small style="color: white">{{vm.currentCard1.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard1)}}</small>
                                     </h2>
 
                                 </div>
@@ -492,14 +492,14 @@
                                         <h2 style="margin: auto auto;">
                                             <span ng-show="vm.blindMode == false">{{vm.currentCard.question}}</span>
                                             <br>
-                                            <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                            <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                         </h2>
 
                                     </div>
                                     <div class="face back" style="display: flex">
                                         <h2 style="margin: auto auto;">
                                             {{vm.currentCard.question}} <br>
-                                            <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                            <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                         </h2>
 
                                     </div>
@@ -539,14 +539,14 @@
                                         <h2 style="margin: auto auto;">
                                             <span ng-show="vm.blindMode == false">{{vm.currentCard1.question}}</span>
                                             <br>
-                                            <small style="color: white">{{vm.currentCard1.pronounce}}</small>
+                                            <small style="color: white">{{flashcardIpa(vm.currentCard1)}}</small>
                                         </h2>
 
                                     </div>
                                     <div class="face back" style="display: flex">
                                         <h2 style="margin: auto auto;">
                                             {{vm.currentCard1.question}} <br>
-                                            <small style="color: white">{{vm.currentCard1.pronounce}}</small>
+                                            <small style="color: white">{{flashcardIpa(vm.currentCard1)}}</small>
                                         </h2>
 
                                     </div>
@@ -634,12 +634,12 @@
                                 <div class="face back image-card-face">
                                     <div ng-show="!item.duplicate" class="image-card-wrap">
                                         <img ng-src="{{item.question}}" class="image-card-img"/>
-                                        <small class="image-card-text-overlay">{{item.pronounce}}</small>
+                                        <small class="image-card-text-overlay">{{flashcardIpa(item)}}</small>
                                     </div>
 
                                     <div ng-show="item.duplicate" class="image-card-wrap">
                                         <img ng-src="{{item.motherTongue}}" class="image-card-img"/>
-                                        <small class="image-card-text-overlay">{{item.pronounce}}</small>
+                                        <small class="image-card-text-overlay">{{flashcardIpa(item)}}</small>
                                     </div>
                                 </div>
                             </div>
@@ -753,13 +753,13 @@
                                     <div class="face front beam-question-face beam-question-front" style="display:flex">
                                         <h2 style="margin:auto auto;">
                                             <span ng-show="vm.blindMode == false">{{vm.currentCard.question}}</span><br>
-                                            <small style="color:white">{{vm.currentCard.pronounce}}</small>
+                                            <small style="color:white">{{flashcardIpa(vm.currentCard)}}</small>
                                         </h2>
                                     </div>
                                     <div class="face back beam-question-face beam-question-back" style="display:flex">
                                         <h2 style="margin:auto auto;">
                                             {{vm.currentCard.question}}<br>
-                                            <small style="color:white">{{vm.currentCard.pronounce}}</small>
+                                            <small style="color:white">{{flashcardIpa(vm.currentCard)}}</small>
                                         </h2>
                                     </div>
                                 </div>
@@ -782,13 +782,13 @@
                                     <div class="face front beam-question-face beam-question-front" style="display:flex">
                                         <h2 style="margin:auto auto;">
                                             <span ng-show="vm.blindMode == false">{{vm.currentCard1.question}}</span><br>
-                                            <small style="color:white">{{vm.currentCard1.pronounce}}</small>
+                                            <small style="color:white">{{flashcardIpa(vm.currentCard1)}}</small>
                                         </h2>
                                     </div>
                                     <div class="face back beam-question-face beam-question-back" style="display:flex">
                                         <h2 style="margin:auto auto;">
                                             {{vm.currentCard1.question}}<br>
-                                            <small style="color:white">{{vm.currentCard1.pronounce}}</small>
+                                            <small style="color:white">{{flashcardIpa(vm.currentCard1)}}</small>
                                         </h2>
                                     </div>
                                 </div>
@@ -820,14 +820,14 @@
                                 <div class="face front" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         {{vm.currentCard.motherTongue}} <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
                                 <div class="face back" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         {{vm.currentCard.motherTongue}} <br>
-                                        <small style="color: white">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
@@ -1358,7 +1358,7 @@
                                         <div ng-if="vm.currentCard.pronounce" class="mcq-question-text" ng-style="{
                                                 'font-size': vm.mcqQuestionFontSize + 'px'
                                              }">
-                                            {{vm.currentCard.pronounce}}
+                                            {{flashcardIpa(vm.currentCard)}}
                                         </div>
 
                                         <div ng-if="vm.currentCard.mcqResult" style="margin-top: 10px; font-size: 22px;">
@@ -1602,7 +1602,7 @@
                                         <div ng-if="vm.currentCard.pronounce" class="mcq-question-text" ng-style="{
                                                 'font-size': vm.mcqQuestionFontSize + 'px'
                                              }">
-                                            {{vm.currentCard.pronounce}}
+                                            {{flashcardIpa(vm.currentCard)}}
                                         </div>
 
                                         <div ng-if="vm.currentCard.mcqResult" style="margin-top: 10px; font-size: 22px;">
@@ -1766,7 +1766,7 @@
                                 <div class="face front" style="display: flex">
                                     <h2 style="margin: auto auto;">
                                         {{vm.currentCard.motherTongue}} <br>
-                                        <small style="color: white; z-index: 10">{{vm.currentCard.pronounce}}</small>
+                                        <small style="color: white; z-index: 10">{{flashcardIpa(vm.currentCard)}}</small>
                                     </h2>
 
                                 </div>
@@ -1823,7 +1823,9 @@
                                 <input ng-model="item.question" type="text" class="form-control input-underline-only" placeholder="word..">
                             </div>
                             <div class="col-md-1 hover-item">
-                                <input placeholder="pronounce..." class="form-control input-underline-only" ng-model="item.pronounce"/>
+                                <label style="display:block;font-weight:600">IPA UK<input aria-label="IPA UK" class="form-control input-underline-only" ng-model="item.pronounceUk" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑː/" spellcheck="false"></label>
+                                <label style="display:block;font-weight:600">IPA US<input aria-label="IPA US" class="form-control input-underline-only" ng-model="item.pronounceUs" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑr/" spellcheck="false"></label>
+                                <label class="text-muted" ng-if="item.pronounce">IPA cũ<input class="form-control" ng-model="item.pronounce" maxlength="200"></label>
                             </div>
                             <div class="col-md-6 hover-item">
                                 <input ng-model="item.motherTongue" type="text" class="form-control input-underline-only" placeholder="First language...">
@@ -1977,7 +1979,7 @@
                             <label class="bold">
                                 <button ng-click="vm.isShowPronunciation()">Show pronunciation</button>
                             </label>
-                            <textarea data-ng-disabled="true" ng-if="vm.showPronunciation == true" rows="2" class="form-control" ng-model="vm.question.pronounce"></textarea>
+                            <div ng-if="vm.showPronunciation" class="well">{{flashcardIpa(vm.question)}}</div>
                             <textarea data-ng-disabled="true" ng-if="vm.showPronunciation == false" rows="2" class="form-control"></textarea>
                         </div>
                     </div>
@@ -2045,8 +2047,9 @@
                             <textarea rows="2" class="form-control" ng-model="vm.currentCard.question"></textarea>
                         </div>
                         <div class="col-md-6">
-                            <label class="bold">Pronounce</label>
-                            <textarea rows="2" class="form-control" ng-model="vm.currentCard.pronounce"></textarea>
+                            <label style="display:block;font-weight:600">IPA Anh–Anh (UK)<input aria-label="IPA Anh–Anh (UK)" class="form-control input-underline-only" ng-model="vm.currentCard.pronounceUk" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑː/" spellcheck="false"></label>
+                            <label style="display:block;font-weight:600">IPA Anh–Mỹ (US)<input aria-label="IPA Anh–Mỹ (US)" class="form-control input-underline-only" ng-model="vm.currentCard.pronounceUs" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑr/" spellcheck="false"></label>
+                            <label class="text-muted" ng-if="vm.currentCard.pronounce">IPA cũ<input class="form-control" ng-model="vm.currentCard.pronounce" maxlength="200"></label>
                         </div>
                     </div>
 

@@ -11,6 +11,9 @@ public class QuestionImportRowDto implements Serializable {
     private Integer rowNumber;
     private String word;
     private String pronounce;
+
+    private String pronounceUk;
+    private String pronounceUs;
     private String level;
 
     /*
@@ -87,6 +90,11 @@ public class QuestionImportRowDto implements Serializable {
     public void setWord(String word) {
         this.word = word;
     }
+
+    public String getPronounceUk() { return pronounceUk; }
+    public void setPronounceUk(String value) { this.pronounceUk = value; }
+    public String getPronounceUs() { return pronounceUs; }
+    public void setPronounceUs(String value) { this.pronounceUs = value; }
 
     public String getPronounce() {
         return pronounce;

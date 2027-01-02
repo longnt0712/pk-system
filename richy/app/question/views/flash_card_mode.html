@@ -55,7 +55,7 @@
                 <div class="row bold text-center">
                     <div class="col-md-4"></div>
                     <div ng-click="vm.showDetails()" class="col-md-4 margin-bottom-10" style="background:  #e4fff5 ;border: solid 1px ; height: 100%; padding-bottom: 10%" >
-                        <h2 class="bold" data-ng-click="vm.editFlashCard(vm.currentCard.id)">{{vm.currentCard.question}} {{vm.currentCard.pronounce}}</h2>
+                        <h2 class="bold" data-ng-click="vm.editFlashCard(vm.currentCard.id)">{{vm.currentCard.question}} {{flashcardIpa(vm.currentCard)}}</h2>
 
                         <p style="text-align: center; size: 50px; position: absolute; bottom: 0; margin-bottom: 10px;margin-left: 42%">
                             <i ng-show="vm.currentCard.status == 1"class="fa fa-times-circle"> - </i><i ng-show="vm.currentCard.status == 2"class="fa fa-check-circle"> - </i>  {{vm.currentCard.timeReviewd}}/{{vm.currentCard.correctAnswer}}/{{vm.currentCard.wrongAnswer}}
@@ -113,8 +113,8 @@
                                         <textarea rows="2" class="form-control" ng-model="vm.newCard.question" autofocus />
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="bold">Pronounce</label>
-                                        <textarea rows="2" class="form-control" ng-model="vm.newCard.pronounce" autofocus />
+                                        <label style="display:block;font-weight:600">IPA Anh–Anh (UK)<input aria-label="IPA Anh–Anh (UK)" class="form-control input-underline-only" ng-model="vm.newCard.pronounceUk" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑː/" spellcheck="false"></label>
+                                        <label style="display:block;font-weight:600">IPA Anh–Mỹ (US)<input aria-label="IPA Anh–Mỹ (US)" class="form-control input-underline-only" ng-model="vm.newCard.pronounceUs" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑr/" spellcheck="false"></label>
                                     </div>
                                 </div>
                             </div>
@@ -268,7 +268,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="bold"><button ng-click="vm.isShowPronunciation()">Show pronunciation</button></label>
-                            <textarea data-ng-disabled="true" ng-if="vm.showPronunciation == true" rows="2" class="form-control" ng-model="vm.question.pronounce" autofocus />
+                            <div ng-if="vm.showPronunciation" class="well">{{flashcardIpa(vm.question)}}</div>
                             <textarea data-ng-disabled="true" ng-if="vm.showPronunciation == false" rows="2" class="form-control"  autofocus />
                         </div>
                     </div>
@@ -312,8 +312,9 @@
                             <textarea rows="2" class="form-control" ng-model="vm.currentCard.question" autofocus />
                         </div>
                         <div class="col-md-6">
-                            <label class="bold">Pronounce</label>
-                            <textarea rows="2" class="form-control" ng-model="vm.currentCard.pronounce" autofocus />
+                            <label style="display:block;font-weight:600">IPA Anh–Anh (UK)<input aria-label="IPA Anh–Anh (UK)" class="form-control input-underline-only" ng-model="vm.currentCard.pronounceUk" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑː/" spellcheck="false"></label>
+                            <label style="display:block;font-weight:600">IPA Anh–Mỹ (US)<input aria-label="IPA Anh–Mỹ (US)" class="form-control input-underline-only" ng-model="vm.currentCard.pronounceUs" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑr/" spellcheck="false"></label>
+                            <label class="text-muted" ng-if="vm.currentCard.pronounce">IPA cũ<input class="form-control" ng-model="vm.currentCard.pronounce" maxlength="200"></label>
                         </div>
                     </div>
 

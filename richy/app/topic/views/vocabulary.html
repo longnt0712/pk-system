@@ -84,6 +84,10 @@
                         <span class="vw-lesson-word-count" ng-if="lesson.wordCount != null">{{lesson.wordCount | number:0}} từ</span>
                         <i class="fa fa-angle-right" aria-hidden="true"></i>
                     </button>
+                    <button type="button" class="vw-btn vw-lesson-preview" ng-click="vm.previewLesson(lesson)"
+                            ng-disabled="vm.bulkSaving" aria-label="Preview" title="Xem trước bài {{lesson.name}}">
+                        <i class="fa fa-eye" aria-hidden="true"></i><span>Preview</span>
+                    </button>
                     <button type="button" class="vw-btn vw-lesson-export" ng-click="vm.exportCards(lesson)"
                             ng-disabled="vm.exporting || vm.bulkSaving" aria-label="Xuất Excel" title="Xuất Excel bài {{lesson.name}}">
                         <i class="fa" ng-class="vm.exportingLessonId === lesson.id ? 'fa-spinner fa-spin' : 'fa-file-excel'" aria-hidden="true"></i>
@@ -132,7 +136,10 @@
                     <article class="vw-word-card" ng-repeat="card in vm.cards track by card.id" ng-class="{'is-selected':vm.selected[card.id]}">
                         <input class="vw-row-check" type="checkbox" ng-if="vm.view !== 'browse' && vm.canDelete" ng-model="vm.selected[card.id]" ng-change="vm.toggleSelection(card.id)" aria-label="Chọn từ {{card.question}}" ng-disabled="vm.bulkSaving || vm.selectionLoading">
                         <span class="vw-word-monogram" ng-class="['lavender','mint','peach','blue'][$index % 4]">{{card.question.charAt(0).toUpperCase()}}</span>
-                        <div class="vw-word-copy"><div class="vw-word-title"><h3>{{card.question}}</h3><button class="vw-sound" ng-click="vm.say(card)" aria-label="Nghe phát âm {{card.question}}"><i class="fa fa-volume-up" aria-hidden="true"></i></button><span class="vw-level" ng-if="card.level">{{card.level}}</span><span class="vw-listening-tag" ng-if="card.status === 5"><i class="fa fa-headphones" aria-hidden="true"></i> Listening</span></div><p>{{card.pronounce || 'Chưa có phiên âm'}}</p></div>
+                        <div class="vw-word-copy"><div class="vw-word-title"><h3>{{card.question}}</h3><button class="vw-sound" ng-click="vm.say(card)" aria-label="Nghe phát âm {{card.question}}"><i class="fa fa-volume-up" aria-hidden="true"></i></button><span class="vw-level" ng-if="card.level">{{card.level}}</span><span class="vw-listening-tag" ng-if="card.status === 5"><i class="fa fa-headphones" aria-hidden="true"></i> Listening</span></div><div class="vw-accents" ng-if="card.pronounceUk || card.pronounceUs">
+                            <span class="vw-accent-uk" ng-if="card.pronounceUk"><b>UK</b> {{card.pronounceUk}}</span>
+                            <span class="vw-accent-us" ng-if="card.pronounceUs"><b>US</b> {{card.pronounceUs}}</span>
+                        </div><p ng-if="!card.pronounceUk && !card.pronounceUs">{{card.pronounce || 'Chưa có phiên âm'}}</p></div>
                         <div class="vw-meaning"><span>NGHĨA TIẾNG VIỆT</span><p>{{card.motherTongue || 'Chưa có nghĩa tiếng Việt'}}</p></div>
                         <div class="vw-row-actions"><button class="vw-icon-btn" ng-click="vm.openCard(card)" aria-label="Sửa từ {{card.question}}" title="Sửa từ"><i class="fa fa-pencil" aria-hidden="true"></i></button><button class="vw-icon-btn vw-danger" ng-if="vm.view !== 'browse' && vm.canDelete && card.status === 5 && vm.status === 5" ng-click="vm.confirmDelete(card)" aria-label="Xóa từ {{card.question}}"><i class="fa fa-trash" aria-hidden="true"></i></button></div>
                     </article>
@@ -198,6 +205,50 @@
     </div>
 </script>
 
+<script type="text/ng-template" id="vocabulary_preview_modal.html">
+    <div class="vw-preview" ng-if="vm.preview">
+        <div class="vw-modal-head vw-modal-head--compact">
+            <span class="vw-modal-symbol mint"><i class="fa fa-table" aria-hidden="true"></i></span>
+            <h2 id="vw-preview-title" title="{{vm.preview.lesson.name}}">{{vm.preview.lesson.name}}</h2>
+            <button type="button" class="vw-icon-btn" aria-label="Đóng bản xem trước" ng-click="$close()"><i class="fa fa-times" aria-hidden="true"></i></button>
+        </div>
+        <div class="vw-sidebar-state" role="status" ng-if="vm.preview.loading"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Đang tải từ vựng…</div>
+        <div class="vw-sidebar-state" role="alert" ng-if="vm.preview.error">
+            {{vm.preview.error}} <button type="button" class="vw-link" ng-click="vm.preview.load()">Thử lại</button>
+        </div>
+        <div class="vw-sidebar-state" ng-if="!vm.preview.loading && !vm.preview.error && !vm.preview.rows.length">Bài này chưa có từ vựng.</div>
+        <div class="vw-preview-scroll" tabindex="0" role="region" aria-label="Bảng từ vựng" ng-if="vm.preview.rows.length">
+            <table aria-labelledby="vw-preview-title" ng-style="{'min-width': (vm.preview.columns.length * 132) + 'px'}">
+                <thead><tr>
+                    <th scope="col" ng-repeat="col in vm.preview.columns track by col.key" ng-attr-aria-label="{{::col.label}}">{{::col.header}}</th>
+                </tr></thead>
+                <tbody><tr ng-repeat="row in vm.preview.rows track by $index">
+                    <td ng-repeat="col in vm.preview.columns track by col.key">{{::row[col.key] || ''}}</td>
+                </tr></tbody>
+            </table>
+        </div>
+        <div class="vw-preview-actions" ng-if="vm.preview.rows.length">
+            <strong>{{vm.preview.rows.length | number:0}} từ</strong>
+            <label class="vw-preview-accent" ng-if="vm.preview.hasUk && vm.preview.hasUs">
+                Phiên âm
+                <select ng-model="vm.preview.accent" ng-change="vm.preview.updateColumns()" ng-disabled="vm.preview.copying">
+                    <option value="both">Cả hai</option>
+                    <option value="uk">Anh–Anh (UK)</option>
+                    <option value="us">Anh–Mỹ (US)</option>
+                </select>
+            </label>
+            <label class="vw-preview-toggle">
+                <input type="checkbox" ng-model="vm.preview.showCefr" ng-change="vm.preview.updateColumns()" ng-disabled="vm.preview.copying">
+                Hiện cột CEFR
+            </label>
+            <span role="alert" ng-if="vm.preview.copyError">Không sao chép được. Hãy cho phép trình duyệt sao chép rồi thử lại.</span>
+            <button type="button" class="vw-btn vw-primary" ng-click="vm.copyPreview()" ng-disabled="vm.preview.copying">
+                <i class="fa" ng-class="vm.preview.copying ? 'fa-spinner fa-spin' : 'fa-copy'" aria-hidden="true"></i> Copy table
+            </button>
+        </div>
+    </div>
+</script>
+
 <script type="text/ng-template" id="vocabulary_lesson_modal.html">
     <form class="vw-modal vw-lesson-modal" ng-submit="vm.saveLesson()" novalidate>
         <div class="vw-modal-head">
@@ -227,7 +278,13 @@
 <script type="text/ng-template" id="vocabulary_card_modal.html">
     <form class="vw-modal" ng-submit="vm.saveCard()" novalidate><div class="vw-modal-head vw-modal-head--compact"><span class="vw-modal-symbol lavender"><i class="fa fa-clone" aria-hidden="true"></i></span><button type="button" class="vw-icon-btn" aria-label="Đóng thêm từ" ng-click="vm.cancelCard()" ng-disabled="vm.cardSaving"><i class="fa fa-times" aria-hidden="true"></i></button><h2>{{vm.cardDraft.id ? 'Chỉnh sửa từ vựng' : 'Thêm một từ mới'}}</h2></div>
         <div class="vw-modal-body"><p class="vw-card-context" ng-if="!vm.cardDraft.id && vm.activeLesson">Bài từ vựng: <strong>{{vm.activeLesson.name}}</strong></p><div class="vw-notice warning" role="alert" ng-if="!vm.cardDraft.id && vm.usage.wordLimitReached">{{vm.usage.wordLimitMessage}}</div>
-            <div class="vw-form-grid"><label class="vw-field">Từ / cụm từ<input aria-label="Từ / cụm từ" ng-model="vm.cardDraft.question" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="Ví dụ: serendipity" autofocus><small>{{(vm.cardDraft.question || '').trim().length}}/200</small></label><label class="vw-field">Phiên âm<input aria-label="Phiên âm" ng-model="vm.cardDraft.pronounce" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/ˌser.ənˈdɪp.ə.ti/"><small>{{(vm.cardDraft.pronounce || '').length}}/200</small></label></div>
+            <label class="vw-field">Từ / cụm từ<input aria-label="Từ / cụm từ" ng-model="vm.cardDraft.question" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="Ví dụ: serendipity" autofocus><small>{{(vm.cardDraft.question || '').trim().length}}/200</small></label>
+            <div class="vw-form-grid vw-ipa-fields">
+                <label class="vw-field">IPA Anh–Anh (UK)<input aria-label="IPA Anh–Anh (UK)" ng-model="vm.cardDraft.pronounceUk" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑː/" spellcheck="false"><small>{{(vm.cardDraft.pronounceUk || '').length}}/200</small></label>
+                <label class="vw-field">IPA Anh–Mỹ (US)<input aria-label="IPA Anh–Mỹ (US)" ng-model="vm.cardDraft.pronounceUs" ng-model-options="{allowInvalid:true}" ng-maxlength="200" placeholder="/kɑr/" spellcheck="false"><small>{{(vm.cardDraft.pronounceUs || '').length}}/200</small></label>
+            </div>
+            <p class="vw-help">Có thể nhập một hoặc cả hai giọng.</p>
+            <label class="vw-field" ng-if="vm.hasLegacyIpa">Phiên âm cũ · chưa phân giọng<input aria-label="Phiên âm cũ" ng-model="vm.cardDraft.pronounce" maxlength="200"></label>
             <div class="vw-meaning-grid" ng-class="{'has-cefr':vm.isAdmin}"><label class="vw-field">Nghĩa tiếng Việt<input type="text" aria-label="Nghĩa tiếng Việt" ng-model="vm.cardDraft.motherTongue" ng-model-options="{allowInvalid:true}" ng-maxlength="500" placeholder="Một điều tốt đẹp tình cờ tìm thấy..."><small>{{(vm.cardDraft.motherTongue || '').length}}/500</small></label><label class="vw-field" ng-if="vm.isAdmin">Trình độ CEFR<select aria-label="Trình độ CEFR" ng-model="vm.cardDraft.level" ng-options="level as (level || 'Chưa xác định') for level in vm.levels"></select></label></div>
             <div ng-if="!vm.cardDraft.id && !vm.activeLesson"><label class="vw-field" for="vw-card-lesson">Bài từ vựng <span class="vw-optional">Không bắt buộc</span></label><ui-select class="vw-overlay-select" append-to-body="true" vocabulary-select-portal input-id="vw-card-lesson" ng-model="vm.cardLesson" theme="bootstrap"><ui-select-match allow-clear="true" placeholder="Chọn bài để lưu từ...">{{$select.selected.name}}</ui-select-match><ui-select-choices repeat="lesson in vm.cardLessonChoices | filter: {name:$select.search} track by lesson.id" refresh="vm.findLessonChoices($select.search)" refresh-delay="250"><span ng-bind="lesson.name"></span></ui-select-choices></ui-select><p class="vw-help">Chưa chọn bài? Từ sẽ nằm trong mục “Chưa vào bài”.</p></div>
             <section class="vw-card-topics" ng-if="vm.cardDraft.id" aria-labelledby="vw-card-topics-heading">

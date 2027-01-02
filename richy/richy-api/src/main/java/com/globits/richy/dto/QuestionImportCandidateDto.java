@@ -9,6 +9,9 @@ public class QuestionImportCandidateDto implements Serializable {
     private Long id;
     private String word;
     private String pronounce;
+
+    private String pronounceUk;
+    private String pronounceUs;
     private String motherTongue;
     private String level;
     private Boolean alreadyInTopic;
@@ -28,6 +31,11 @@ public class QuestionImportCandidateDto implements Serializable {
     public void setWord(String word) {
         this.word = word;
     }
+
+    public String getPronounceUk() { return pronounceUk; }
+    public void setPronounceUk(String value) { this.pronounceUk = value; }
+    public String getPronounceUs() { return pronounceUs; }
+    public void setPronounceUs(String value) { this.pronounceUs = value; }
 
     public String getPronounce() {
         return pronounce;

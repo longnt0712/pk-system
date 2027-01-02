@@ -35,7 +35,7 @@
                     <div class="vd-word-grid">
                         <section class="vd-word" ng-repeat="card in group.cards track by card.id" ng-class="{'is-selected':group.selected[card.id],'is-primary':group.primaryId === card.id}">
                             <div class="vd-word-heading"><label class="vd-card-check"><input type="checkbox" ng-model="group.selected[card.id]" ng-change="vm.changeSelection(group)" ng-disabled="vm.busy() || group.summary.reviewed" aria-label="Chọn bản số {{card.id}}"><strong>{{card.question}}</strong><span class="vd-card-id">#{{card.id}}</span></label><label class="vd-primary-choice"><input type="radio" name="vocabulary-primary-{{group.uid}}" ng-model="group.primaryId" ng-value="card.id" ng-change="vm.selectPrimary(group,card)" ng-disabled="vm.busy() || group.summary.reviewed"> Bản chính</label></div>
-                            <div class="vd-word-meta"><span>{{card.pronounce || 'Chưa có phiên âm'}}</span><span class="vw-level" ng-if="card.level">{{card.level}}</span></div>
+                            <div class="vd-word-meta"><span>{{flashcardIpa(card) || 'Chưa có phiên âm'}}</span><span class="vw-level" ng-if="card.level">{{card.level}}</span></div>
                             <p class="vd-word-meaning">{{card.motherTongue || 'Chưa có nghĩa'}}</p>
                             <div class="vd-word-topics"><span class="vd-topics-label"><i class="fa fa-book" aria-hidden="true"></i> Các bài chứa từ</span><ul ng-if="card.questionTopics.length"><li ng-repeat="link in card.questionTopics track by $index" ng-if="link.topic.id">{{link.topic.name || ('Bài #' + link.topic.id)}}</li></ul><span class="vd-no-topic" ng-if="!card.questionTopics.length">Chưa thuộc bài nào</span></div>
                         </section>

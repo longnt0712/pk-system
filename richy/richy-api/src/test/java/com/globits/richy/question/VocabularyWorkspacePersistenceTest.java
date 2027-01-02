@@ -113,6 +113,7 @@ public class VocabularyWorkspacePersistenceTest {
         for (int i = 0; i < 327; i++) {
             Question card = word(owner, "word " + i, "nghĩa " + i, 1, lesson);
             card.setPronounce("/wɜːd/"); card.setLevel("B1");
+            card.setPronounceUk("/wɜːd/"); card.setPronounceUs("/wɝːd/");
         }
         word(manager.find(Topic.class, foreignLessonId).getUser(), "private", "riêng", 1, lesson);
         manager.flush(); manager.clear();
@@ -121,6 +122,8 @@ public class VocabularyWorkspacePersistenceTest {
         org.hibernate.stat.Statistics stats = factory.getStatistics();
         stats.clear();
         org.springframework.data.domain.Page<VocabularyExportRowDto> page = cards.getVocabularyExportPage(filter, 1, 500);
+        assertEquals("/wɜːd/", page.getContent().get(0).pronounceUk);
+        assertEquals("/wɝːd/", page.getContent().get(0).pronounceUs);
         assertEquals(327, page.getTotalElements());
         assertEquals(327, page.getContent().size());
         assertEquals(327, page.getContent().stream().map(row -> row.id).distinct().count());

@@ -65,6 +65,11 @@ public class Question extends BaseObject{
 	@Column(name="pronounce")
 	private String pronounce;
 
+	@Column(name="pronounce_uk", length=200, columnDefinition="nvarchar(200)")
+	private String pronounceUk;
+	@Column(name="pronounce_us", length=200, columnDefinition="nvarchar(200)")
+	private String pronounceUs;
+
 	@Column(name="video_url", length = 2048)
 	private String videoUrl;
 
@@ -255,6 +260,11 @@ public class Question extends BaseObject{
 		this.status = status;
 	}
 	
+	public String getPronounceUk() { return pronounceUk; }
+	public void setPronounceUk(String value) { this.pronounceUk = value; }
+	public String getPronounceUs() { return pronounceUs; }
+	public void setPronounceUs(String value) { this.pronounceUs = value; }
+
 	public String getPronounce() {
 		return pronounce;
 	}

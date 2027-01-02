@@ -1353,7 +1353,7 @@ public class QuestionServiceImpl implements QuestionService {
 		}
 
 		String hql = "select new com.globits.richy.dto.QuestionLevelDto("
-				+ "q.id, q.question, q.pronounce, q.motherTongue, q.level) "
+				+ "q.id, q.question, q.pronounce, q.motherTongue, q.level, q.pronounceUk, q.pronounceUs) "
 				+ "from Question q "
 				+ "where q.questionType.id = 6 and q.parent is null ";
 		if (!topicIds.isEmpty()) {
@@ -1415,7 +1415,7 @@ public class QuestionServiceImpl implements QuestionService {
 		domain.setModifyDate(LocalDateTime.now());
 		domain = questionRepository.save(domain);
 		return new QuestionLevelDto(domain.getId(), domain.getQuestion(),
-				domain.getPronounce(), domain.getMotherTongue(), domain.getLevel());
+				domain.getPronounce(), domain.getMotherTongue(), domain.getLevel(), domain.getPronounceUk(), domain.getPronounceUs());
 	}
 
 	@Override
@@ -1510,7 +1510,7 @@ public class QuestionServiceImpl implements QuestionService {
 	@Transactional(readOnly = true)
 	public Page<VocabularyExportRowDto> getVocabularyExportPage(QuestionDto search, int page, int size) {
 		return vocabularyPage(search, page, size,
-				"select new com.globits.richy.dto.VocabularyExportRowDto(q.id, q.question, q.pronounce, q.motherTongue, q.level)",
+				"select new com.globits.richy.dto.VocabularyExportRowDto(q.id, q.question, q.pronounce, q.motherTongue, q.level, q.pronounceUk, q.pronounceUs)",
 				VocabularyExportRowDto.class);
 	}
 
@@ -1540,6 +1540,16 @@ public class QuestionServiceImpl implements QuestionService {
 		TypedQuery<Long> ids = manager.createQuery("select q.id" + where, Long.class);
 		parameters.forEach(ids::setParameter);
 		return ids.getResultList();
+	}
+
+	// Older clients omit these fields. Only an explicit blank should clear an accent.
+	private static void applyFlashcardIpa(Question card, QuestionDto dto) {
+		if (dto.hasPronounceUk()) card.setPronounceUk(trimIpa(dto.getPronounceUk()));
+		if (dto.hasPronounceUs()) card.setPronounceUs(trimIpa(dto.getPronounceUs()));
+	}
+
+	private static String trimIpa(String value) {
+		return value == null || value.trim().isEmpty() ? null : value.trim();
 	}
 
 	private User vocabularyUser(boolean bulk) {
@@ -1728,7 +1738,8 @@ public class QuestionServiceImpl implements QuestionService {
 		}
 		String word = dto.getQuestion() == null ? "" : dto.getQuestion().trim();
 		QuestionDto result = new QuestionDto();
-		String validation = VocabularyPolicy.validateText(word, dto.getPronounce(), dto.getMotherTongue(), null, false);
+		String validation = VocabularyPolicy.validateIpa(dto.getPronounceUk(), dto.getPronounceUs());
+		if (validation == null) validation = VocabularyPolicy.validateText(word, dto.getPronounce(), dto.getMotherTongue(), null, false);
 		if (validation != null) { result.setMessage(validation); return result; }
 		String message = "Successfully";
 		LocalDateTime now = LocalDateTime.now();
@@ -1774,6 +1785,7 @@ public class QuestionServiceImpl implements QuestionService {
 		// Do not copy associations, description, CEFR level, status or learning history.
 		stored.setQuestion(word);
 		stored.setPronounce(dto.getPronounce());
+		applyFlashcardIpa(stored, dto);
 		stored.setMotherTongue(dto.getMotherTongue());
 		stored.setModifyDate(now);
 		stored.setModifiedBy(currentUser.getUsername());
@@ -1805,7 +1817,8 @@ public class QuestionServiceImpl implements QuestionService {
 		boolean flashCardRequest = dto.getQuestionType() != null && Long.valueOf(6L).equals(dto.getQuestionType().getId())
 				&& dto.getParent() == null && (dto.getTestFormat() == null || dto.getTestFormat().trim().isEmpty());
 		if (flashCardRequest) {
-			String textValidation = VocabularyPolicy.validateText(dto.getQuestion(), dto.getPronounce(), dto.getMotherTongue(), dto.getDescription(), true);
+			String textValidation = VocabularyPolicy.validateIpa(dto.getPronounceUk(), dto.getPronounceUs());
+			if (textValidation == null) textValidation = VocabularyPolicy.validateText(dto.getQuestion(), dto.getPronounce(), dto.getMotherTongue(), dto.getDescription(), true);
 			if (textValidation != null) { ret.setMessage(textValidation); return ret; }
 		}
 		String videoValidation = com.globits.richy.question.ComprehensiveVideoValidation.validate(dto);
@@ -1906,6 +1919,7 @@ public class QuestionServiceImpl implements QuestionService {
 		
 		if(test.isShortEnoughString(dto.getPronounce())) {
 			domain.setPronounce(dto.getPronounce());
+			if (flashCardRequest) applyFlashcardIpa(domain, dto);
 			domain.setVideoUrl(dto.getVideoUrl());
 			domain.setVideoTimeSeconds(dto.getVideoTimeSeconds());
 			domain.setVideoAnswerSeconds(dto.getVideoAnswerSeconds());

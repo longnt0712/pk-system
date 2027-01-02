@@ -11,7 +11,7 @@
             <tr ng-repeat="item in vm.questions">
                 <td class="print-column-type"><small class="">{{$index + 1}}. </small>{{item.question}}</td>
                 <td class="print-column-type">{{item.motherTongue}}</td>
-                <td class="print-column-type">{{item.pronounce}}</td>
+                <td class="print-column-type">{{flashcardIpa(item)}}</td>
                 <td class="print-column-type"></td>
                 <td class="print-column-type"></td>
                 <td class="print-column-type"></td>
@@ -42,7 +42,7 @@
             <tr ng-repeat="item in vm.questions">
                 <td class="print-column-type"></td>
                 <td class="print-column-type">{{item.motherTongue}}</td>
-                <td class="print-column-type">{{item.pronounce}}</td>
+                <td class="print-column-type">{{flashcardIpa(item)}}</td>
                 <td class="print-column-type"></td>
                 <td class="print-column-type"></td>
                 <td class="print-column-type"></td>

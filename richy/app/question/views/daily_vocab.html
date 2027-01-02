@@ -602,7 +602,7 @@
                         </h2>
 
                         <div class="daily-pronounce">
-                            {{vm.currentCard.pronounce}}
+                            {{flashcardIpa(vm.currentCard)}}
                         </div>
 
                         <button
@@ -951,7 +951,7 @@
                     <div class="daily-word-preview-row">
                         <div>
                             <strong>{{word.question}}</strong>
-                            <small ng-if="word.pronounce">{{word.pronounce}}</small>
+                            <small ng-if="flashcardIpa(word)">{{flashcardIpa(word)}}</small>
                         </div>
                         <span>{{word.motherTongue}}</span>
                     </div>

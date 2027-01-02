@@ -121,6 +121,22 @@ public class VocabularyAccessTest {
         assertEquals("Keep description", entity.getDescription()); assertEquals("C1", entity.getLevel());
         assertEquals(5, entity.getStatus()); assertEquals(42, entity.getTimeReviewd());
     }
+    @Test public void updateOneAccentPreservesTheOtherAndAcceptsExplicitClear() {
+        Question entity = existing();
+        entity.setPronounceUs("/ˈæpəl/");
+        QuestionDto dto = input();
+        dto.setId(31L);
+        dto.setPronounceUk(" /ˈæpəl/ ");
+        QuestionDto result = cards.saveForCurrentUser(dto);
+        assertEquals("/ˈæpəl/", result.getPronounceUk());
+        assertEquals("/ˈæpəl/", result.getPronounceUs());
+        dto.setPronounceUs("");
+        assertNull(cards.saveForCurrentUser(dto).getPronounceUs());
+        assertEquals("/ˈæpəl/", entity.getPronounceUk());
+        dto.setPronounceUs(repeat(201));
+        assertNull(cards.saveForCurrentUser(dto).getId());
+        assertNull(entity.getPronounceUs());
+    }
     @Test public void userGetsLargerQuotaAndCreationLocksOwnerBeforeCounting() {
         login("ROLE_USER"); when(questions.countFlashCardsByUserId(7L)).thenReturn(9999L);
         assertNotNull(cards.saveForCurrentUser(input()).getId());

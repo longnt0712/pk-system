@@ -95,6 +95,8 @@
         vm.cardError = function (card) {
             if (!card || !card.question || !card.question.trim()) { return 'Vui lòng nhập từ cần lưu.'; }
             if (card.question.trim().length > 200) { return 'Từ / cụm từ vượt quá 200 ký tự.'; }
+            if ((card.pronounceUk || '').length > 200) { return 'IPA Anh–Anh vượt quá 200 ký tự.'; }
+            if ((card.pronounceUs || '').length > 200) { return 'IPA Anh–Mỹ vượt quá 200 ký tự.'; }
             if ((card.pronounce || '').length > 200) { return 'Phiên âm vượt quá 200 ký tự.'; }
             if ((card.motherTongue || '').length > 500) { return 'Nghĩa tiếng Việt vượt quá 500 ký tự.'; }
             if (vm.isAdmin && vm.describeLength(card.description) > 2000) { return 'Mô tả vượt quá 2.000 ký tự nội dung.'; }
@@ -424,8 +426,9 @@
                 .finally(function () { vm.lessonSaving = false; });
         };
         vm.openCard = function (card) {
-            vm.cardDraft = card ? angular.copy(card) : {question: '', pronounce: '', motherTongue: '',
+            vm.cardDraft = card ? angular.copy(card) : {question: '', pronounceUk: '', pronounceUs: '', motherTongue: '',
                 userId: vm.user.id, questionType: {id: 6}, status: vm.isAdmin && vm.status === 5 ? 5 : 1};
+            vm.hasLegacyIpa = !!vm.cardDraft.pronounce;
             vm.cardDraft.level = vm.cardDraft.level || '';
             var seenTopics = new Set();
             vm.cardTopics = (vm.cardDraft.questionTopics || []).map(function (link) { return link && link.topic; })
@@ -528,18 +531,22 @@
         };
         vm.importTopicCreated = function (topic) { vm.selectLesson(topic, null, true); vm.loadUsage(); };
         vm.imported = function () { vm.loadCards(true); vm.loadUsage(); vm.loadLessons(); };
-        vm.exportCards = function (lesson) {
-            if (vm.exporting) { return; }
-            if (!$window.ExcelJS || !$window.saveAs) { toastr.error('Chưa tải được thư viện Excel. Vui lòng tải lại trang rồi thử lại.'); return; }
+        var exportColumns = [
+            {header: 'Word', key: 'word', width: 30},
+            {header: 'IPA UK', key: 'pronounceUk', width: 30},
+            {header: 'IPA US', key: 'pronounceUs', width: 30},
+            {header: 'First language', key: 'meaning', width: 48},
+            {header: 'CEFR level', key: 'level', width: 14},
+            {header: 'Pronounce', key: 'pronounce', width: 28}
+        ];
+
+        function readVocabularyRows(lesson, addRow, isCurrent) {
             var filter = lesson ? {questionType: {id: 6}, topicId: lesson.id, status: 0} : angular.copy(vm.searchPayload());
-            var name = lesson ? lesson.name : vm.title(), pageSize = 500;
-            var seen = Object.create(null), count = 0, total, book, sheet;
-            var incomplete = {data: {message: 'Dữ liệu bị thiếu hoặc đã thay đổi khi xuất. Vui lòng tải lại bài rồi thử lại.'}};
-            vm.exporting = true;
-            vm.exportingLessonId = filter.topicId;
+            var pageSize = 500, seen = Object.create(null), count = 0, total;
+            var incomplete = {data: {message: 'Dữ liệu bị thiếu hoặc đã thay đổi. Vui lòng tải lại bài rồi thử lại.'}};
             function read(page) {
                 return cards.getVocabularyExportPage(filter, page, pageSize).then(function (data) {
-                    if (!alive) { return; }
+                    if (!alive || (isCurrent && !isCurrent())) { return; }
                     if (page === 1) { total = data && data.totalElements; }
                     if (!data || !Number.isSafeInteger(total) || total < 0 || data.totalElements !== total ||
                             !Array.isArray(data.content) || data.content.length !== Math.min(pageSize, total - count)) {
@@ -549,19 +556,31 @@
                         var card = data.content[i];
                         if (!card || card.id == null || seen[card.id]) { return $q.reject(incomplete); }
                         seen[card.id] = true;
-                        sheet.addRow({word: card.question, pronounce: card.pronounce, meaning: card.motherTongue, level: card.level});
+                        addRow({word: card.question, pronounceUk: card.pronounceUk || '', pronounceUs: card.pronounceUs || '',
+                            pronounce: card.pronounce, meaning: card.motherTongue, level: card.level});
                         count++;
                     }
                     if (count < total) { return read(page + 1); }
+                    return count;
                 });
             }
+            return read(1);
+        }
+
+        vm.exportCards = function (lesson) {
+            if (vm.exporting) { return; }
+            if (!$window.ExcelJS || !$window.saveAs) { toastr.error('Chưa tải được thư viện Excel. Vui lòng tải lại trang rồi thử lại.'); return; }
+            var name = lesson ? lesson.name : vm.title(), book, count;
+            vm.exporting = true;
+            vm.exportingLessonId = lesson ? lesson.id : vm.activeLesson && vm.activeLesson.id;
             return $q.when().then(function () {
-                book = new $window.ExcelJS.Workbook(); sheet = book.addWorksheet('Flashcards');
-                sheet.columns = [{header: 'Word', key: 'word', width: 30}, {header: 'Pronounce', key: 'pronounce', width: 24},
-                    {header: 'First language', key: 'meaning', width: 48}, {header: 'CEFR level', key: 'level', width: 14}];
+                book = new $window.ExcelJS.Workbook();
+                var sheet = book.addWorksheet('Flashcards');
+                sheet.columns = angular.copy(exportColumns);
                 sheet.getRow(1).font = {bold: true}; sheet.views = [{state: 'frozen', ySplit: 1}];
-                return read(1);
-            }).then(function () {
+                return readVocabularyRows(lesson, function (row) { sheet.addRow(row); });
+            }).then(function (rowCount) {
+                count = rowCount;
                 if (alive) { return book.xlsx.writeBuffer(); }
             }).then(function (buffer) {
                 if (!alive) { return; }
@@ -574,6 +593,108 @@
                 var fallback = timeout ? 'Tải từ vựng quá thời gian chờ. Vui lòng thử lại.' : 'Không xuất được Excel. Vui lòng thử lại.';
                 toastr.error(errorMessage(error, fallback));
             }).finally(function () { vm.exporting = false; vm.exportingLessonId = null; });
+        };
+        var columnByKey = {};
+        exportColumns.forEach(function (column) { columnByKey[column.key] = column; });
+        vm.previewLesson = function (lesson) {
+            if (vm.preview) { return; }
+            var preview = vm.preview = {lesson: lesson, accent: 'both', showCefr: false, rows: []};
+            preview.updateColumns = function () {
+                var columns = [columnByKey.word];
+                // Older cards may have an unlabelled pronunciation. Never infer its accent.
+                if (preview.hasLegacy || (!preview.hasUk && !preview.hasUs)) { columns.push(columnByKey.pronounce); }
+                if (preview.hasUk && preview.accent !== 'us') { columns.push(columnByKey.pronounceUk); }
+                if (preview.hasUs && preview.accent !== 'uk') { columns.push(columnByKey.pronounceUs); }
+                columns.push(columnByKey.meaning);
+                if (preview.showCefr) { columns.push(columnByKey.level); }
+                for (var i = 1; i <= 3; i++) {
+                    columns.push({key: 'blank' + i, header: '', label: 'Cột trống ' + i});
+                }
+                preview.columns = columns;
+            };
+            var dialog = modal.open({templateUrl: 'vocabulary_preview_modal.html', scope: $scope,
+                windowClass: 'vocab-dialog vw-preview-dialog', ariaLabelledBy: 'vw-preview-title'});
+            function clear() { if (vm.preview === preview) { vm.preview = null; } }
+            dialog.result.then(clear, clear);
+            preview.load = function () {
+                if (preview.loading) { return; }
+                preview.loading = true;
+                preview.error = '';
+                var rows = [];
+                function current() { return vm.preview === preview; }
+                return readVocabularyRows(lesson, function (row) {
+                    row.word = (rows.length + 1) + '. ' + (row.word || '');
+                    if (row.pronounceUk || row.pronounceUs) { row.pronounce = ''; }
+                    rows.push(row);
+                }, current).then(function () {
+                    if (!current()) { return; }
+                    preview.hasUk = rows.some(function (row) { return row.pronounceUk; });
+                    preview.hasUs = rows.some(function (row) { return row.pronounceUs; });
+                    preview.hasLegacy = rows.some(function (row) { return row.pronounce; });
+                    preview.updateColumns();
+                    preview.rows = rows;
+                }).catch(function (error) {
+                    preview.error = errorMessage(error, 'Không tải được danh sách từ. Vui lòng thử lại.');
+                }).finally(function () { preview.loading = false; });
+            };
+            preview.load();
+        };
+
+        function copyTable(html, text) {
+            var clipboard = $window.navigator.clipboard, doc = $window.document;
+            function legacyCopy() {
+                var copied = false;
+                function onCopy(event) {
+                    if (!event.clipboardData) { return; }
+                    event.clipboardData.setData('text/plain', text);
+                    event.clipboardData.setData('text/html', html);
+                    event.preventDefault();
+                    copied = true;
+                }
+                doc.addEventListener('copy', onCopy);
+                try { doc.execCommand('copy'); } catch (ignore) { return $q.reject(); }
+                finally { doc.removeEventListener('copy', onCopy); }
+                return copied ? $q.when() : $q.reject();
+            }
+            if (!clipboard || !clipboard.write || !$window.ClipboardItem) { return legacyCopy(); }
+            try {
+                var item = new $window.ClipboardItem({
+                    'text/html': new $window.Blob([html], {type: 'text/html'}),
+                    'text/plain': new $window.Blob([text], {type: 'text/plain'})
+                });
+                return $q.when(clipboard.write([item])).catch(legacyCopy);
+            } catch (ignore) { return legacyCopy(); }
+        }
+
+        vm.copyPreview = function () {
+            var preview = vm.preview;
+            if (!preview || preview.copying || !preview.rows.length) { return; }
+            // Build a clean table without Angular attributes. Both formats include the three blank cells.
+            var doc = $window.document, table = doc.createElement('table'), lines = [];
+            table.setAttribute('border', '1');
+            table.setAttribute('cellpadding', '5');
+            table.style.borderCollapse = 'collapse';
+            table.style.width = '100%';
+            table.style.tableLayout = 'fixed';
+            function append(record) {
+                var row = table.insertRow(-1), line = [];
+                preview.columns.forEach(function (column) {
+                    var value = record ? record[column.key] : column.header;
+                    var cell = doc.createElement(record ? 'td' : 'th');
+                    if (!record) { cell.style.width = (100 / preview.columns.length) + '%'; }
+                    cell.textContent = value == null ? '' : value;
+                    row.appendChild(cell);
+                    line.push(cell.textContent.replace(/[\r\n\t]+/g, ' '));
+                });
+                lines.push(line.join('\t'));
+            }
+            append(null);
+            preview.rows.forEach(append);
+            preview.copying = true;
+            preview.copyError = false;
+            return copyTable(table.outerHTML, lines.join('\r\n')).then(function () {
+                if (vm.preview === preview) { toastr.success('Đã sao chép bảng ' + preview.rows.length + ' từ.'); }
+            }, function () { preview.copyError = true; }).finally(function () { preview.copying = false; });
         };
         vm.loadCategories = function () {
             if (vm.categoriesLoading) { return; }

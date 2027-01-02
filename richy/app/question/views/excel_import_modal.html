@@ -17,9 +17,9 @@
                 <div class="alert alert-info">
                     <strong>Excel format</strong>
                     <div style="margin-top: 6px">
-                        Row 1: <strong>word | pronounce | first language | CEFR level</strong>
+                        Dòng 1 · <strong>Word · IPA UK · IPA US · First language · CEFR level</strong>
                     </div>
-                    <div>Data starts from row 2.</div>
+                    <div>Nhập từ dòng 2. Có thể bỏ trống hoặc bỏ hẳn một trong hai cột IPA. Cột Pronounce của file cũ được giữ riêng.</div>
                     <div>CEFR level accepts A1, A2, B1, B2, C1 or C2 and may be left blank.</div>
                     <div>Chọn topic có sẵn hoặc tạo topic mới bên dưới; file Excel không cần Topic ID.</div>
                 </div>
@@ -182,7 +182,7 @@
 
                 <div class="checkbox">
                     <label>
-                        <input type="checkbox" ng-model="importVm.updateEmptyFields" ng-disabled="importVm.loadingConfirm"> Fill pronounce, first language and CEFR level only when existing values are empty
+                        <input type="checkbox" ng-model="importVm.updateEmptyFields" ng-disabled="importVm.loadingConfirm"> Chỉ bổ sung từng phiên âm, nghĩa và trình độ CEFR còn trống trên thẻ đã có
                     </label>
                 </div>
 
@@ -208,9 +208,8 @@
                                 Word
                             </th>
 
-                            <th style="min-width: 140px;">
-                                Pronounce
-                            </th>
+                            <th style="min-width: 150px;">IPA Anh–Anh <small>(UK)</small></th>
+                            <th style="min-width: 150px;">IPA Anh–Mỹ <small>(US)</small></th>
 
                             <th style="min-width: 180px;">
                                 First language
@@ -250,11 +249,10 @@
 
                             <td class="bold" style="vertical-align: middle;">
                                 {{row.word}}
+                                <small class="text-muted" style="display:block" ng-if="row.pronounce">IPA cũ · {{row.pronounce}}</small>
                             </td>
-
-                            <td style="vertical-align: middle;">
-                                {{row.pronounce}}
-                            </td>
+                            <td style="vertical-align: middle; overflow-wrap:anywhere">{{row.pronounceUk || '—'}}</td>
+                            <td style="vertical-align: middle; overflow-wrap:anywhere">{{row.pronounceUs || '—'}}</td>
 
                             <td style="vertical-align: middle;">
                                 {{row.firstLanguage}}
@@ -327,7 +325,7 @@
                             question-import-load-more-items="importVm.preview.displayRows"
                             question-import-load-more-count="importVm.previewLimit"
                             question-import-load-more-enabled="!importVm.loadingPreview && !importVm.loadingConfirm">
-                            <td colspan="9" class="text-center" style="padding:12px">
+                            <td colspan="10" class="text-center" style="padding:12px">
                                 <span role="status">Đã hiện {{importVm.previewLimit}}/{{importVm.preview.displayRows.length}} dòng.</span>
                                 <button type="button" class="btn btn-default btn-sm" ng-disabled="importVm.loadingConfirm" ng-click="importVm.loadMorePreviewRows()">Hiện thêm 40 dòng</button>
                             </td>
@@ -337,7 +335,7 @@
                         <tr ng-if="!importVm.preview.rows
                             || importVm.preview.rows.length === 0">
 
-                            <td colspan="9" class="text-center text-muted">
+                            <td colspan="10" class="text-center text-muted">
 
                                 No data found in the Excel file.
                             </td>

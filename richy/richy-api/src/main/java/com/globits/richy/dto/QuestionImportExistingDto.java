@@ -9,8 +9,18 @@ public class QuestionImportExistingDto implements Serializable {
     private Long id;
     private String question;
     private String pronounce;
+
+    private String pronounceUk;
+    private String pronounceUs;
     private String motherTongue;
     private String level;
+
+    public QuestionImportExistingDto(Long id, String question, String pronounce, String motherTongue, String level,
+            String pronounceUk, String pronounceUs) {
+        this(id, question, pronounce, motherTongue, level);
+        this.pronounceUk = pronounceUk;
+        this.pronounceUs = pronounceUs;
+    }
 
     public QuestionImportExistingDto() {
     }
@@ -44,6 +54,11 @@ public class QuestionImportExistingDto implements Serializable {
     public void setQuestion(String question) {
         this.question = question;
     }
+
+    public String getPronounceUk() { return pronounceUk; }
+    public void setPronounceUk(String value) { this.pronounceUk = value; }
+    public String getPronounceUs() { return pronounceUs; }
+    public void setPronounceUs(String value) { this.pronounceUs = value; }
 
     public String getPronounce() {
         return pronounce;

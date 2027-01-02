@@ -36,7 +36,7 @@ public class BattleVocabularyPreload {
     public List<QuestionForGamesDto> loadBatch(Long ownerId, List<Long> ids) {
         if (ids.isEmpty()) { return Collections.emptyList(); }
         List<QuestionForGamesDto> cards = manager.createQuery(
-                "select new com.globits.richy.dto.QuestionForGamesDto(q.id, q.question, q.pronounce, q.motherTongue, q.level)"
+                "select new com.globits.richy.dto.QuestionForGamesDto(q.id, q.question, q.pronounce, q.motherTongue, q.level, q.pronounceUk, q.pronounceUs)"
                 + " from Question q where q.id in :ids and q.user.id = :owner and q.questionType.id = 6", QuestionForGamesDto.class)
                 .setParameter("ids", ids).setParameter("owner", ownerId)
                 .setHint("javax.persistence.query.timeout", QUERY_TIMEOUT_MS).getResultList();

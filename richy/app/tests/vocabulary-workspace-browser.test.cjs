@@ -120,7 +120,7 @@ async function fixture(browser, {role = 'ADMIN', width = 1600, full = false, ini
             if (url.pathname.endsWith('/selection')) return json(rows.map(card => card.id));
             let content = rows.slice((numbers[0]-1)*numbers[1], numbers[0]*numbers[1]);
             if (exporting) {
-                content = content.map(({id, question, pronounce, motherTongue, level}) => ({id, question, pronounce, motherTongue, level}));
+                content = content.map(({id, question, pronounce, pronounceUk, pronounceUs, motherTongue, level}) => ({id, question, pronounce, pronounceUk, pronounceUs, motherTongue, level}));
                 if (state.truncateExportPage === numbers[0]) content.pop();
             }
             return json({content, totalElements: rows.length});
@@ -300,7 +300,8 @@ test('lesson rows show word counts, support both sort directions and toggle shar
             assert.equal(state.lessons[0].isShow, false);
             assert.ok(await heading.isVisible());
             state.failVisibility = true;
-            await visibility.uncheck();
+            // The failed request may restore the check before Playwright's uncheck postcondition.
+            await visibility.click();
             await page.waitForFunction(() => document.querySelector('.vw-lesson-visibility input').checked);
             state.failVisibility = false;
             await visibility.uncheck();
@@ -548,6 +549,8 @@ test('full quotas explain the restriction, editing still works, and failed saves
         assert.equal(await page.getByRole('button', {name: 'Export', exact: true}).count(), 1);
         await page.getByRole('button', {name: 'Sửa từ serendipity', exact: true}).click();
         await page.getByLabel('Nghĩa tiếng Việt', {exact: true}).fill('x'.repeat(501));
+        await page.getByLabel('IPA Anh–Anh (UK)').fill('/ˌser.ənˈdɪp.ə.ti/');
+        await page.getByLabel('IPA Anh–Mỹ (US)').fill('/ˌser.ənˈdɪp.ə.t̬i/');
         assert.equal((await page.getByLabel('Nghĩa tiếng Việt', {exact: true}).inputValue()).length, 501);
         assert.equal(await page.getByRole('button', {name: 'Lưu từ vựng', exact: true}).isDisabled(), true);
         await page.getByLabel('Nghĩa tiếng Việt', {exact: true}).fill('Nội dung cần giữ lại'); state.failSave = true;
@@ -731,7 +734,8 @@ test('large Excel previews keep the selected count and footer in view while impo
             const {page, state} = await fixture(browser, {width, initialLesson: 101, productionStyles: true});
             await page.setViewportSize({width, height});
             state.importRows = Array.from({length: 369}, (_, index) => ({
-                rowNumber: index + 2, word: 'Word ' + index, firstLanguage: 'Nghĩa của từ', level: 'B2', status: 'NEW'
+                rowNumber: index + 2, word: 'Word ' + index, firstLanguage: 'Nghĩa của từ', level: 'B2', status: 'NEW',
+                pronounceUk: index === 0 ? '/kɑː/' : null, pronounceUs: index === 1 ? '/kɑr/' : null
             }));
             let releaseImport;
             state.importGate = new Promise(resolve => {releaseImport = resolve;});
@@ -742,6 +746,8 @@ test('large Excel previews keep the selected count and footer in view while impo
             const confirm = modal.locator('.modal-footer button[ng-click="importVm.confirmImport()"]');
             await confirm.waitFor();
             assert.match(await confirm.textContent(), /Confirm import \(369\)/);
+            assert.equal(await modal.getByText('/kɑː/', {exact:true}).count(), 1);
+            assert.equal(await modal.getByText('/kɑr/', {exact:true}).count(), 1);
             async function assertLayout() {
                 const layout = await modal.evaluate(element => {
                     const body = element.querySelector('.modal-body').getBoundingClientRect();
@@ -768,7 +774,13 @@ test('large Excel previews keep the selected count and footer in view while impo
                 return table.scrollTop;
             });
             assert.ok(scrollTop > 0);
+            const submitted = page.waitForRequest(r => r.url().includes('/import_excel/confirm'));
             await confirm.click();
+            const rows = (await submitted).postDataJSON().rows;
+            assert.equal(rows[0].pronounceUk, '/kɑː/');
+            assert.ok(!rows[0].pronounceUs);
+            assert.equal(rows[1].pronounceUs, '/kɑr/');
+            assert.ok(!rows[1].pronounceUk);
             await modal.getByText('Đang nhập các dòng đã chọn...').waitFor();
             await assertLayout();
             assert.equal(await confirm.isDisabled(), true);
@@ -823,6 +835,80 @@ async function mockExcelDownload(page) {
     });
 }
 
+test('lesson preview defaults to both accents, equalizes every column and copies only visible values', async () => {
+    const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
+    try {
+        for (const width of [360, 1366]) {
+            const {page, state} = await fixture(browser, {width, initialCategory: 1, productionStyles: true});
+            const button = page.locator('.vw-lesson-row').filter({hasText: 'Little things, every day'}).getByRole('button', {name: 'Preview'});
+            const modal = page.locator('.vw-preview');
+            const accents = modal.locator('select');
+            const headers = modal.locator('th');
+            const titles = () => headers.allTextContents();
+            const equalWidths = async () => {
+                const sizes = await headers.evaluateAll(cells => cells.map(c => c.getBoundingClientRect().width));
+                assert.ok(Math.min(...sizes) > 100 && Math.max(...sizes) - Math.min(...sizes) <= 1, sizes.join(','));
+                assert.ok(await modal.evaluate(el => el.scrollWidth <= el.clientWidth));
+            };
+            await button.click();
+            await headers.first().waitFor();
+            assert.deepEqual(await titles(), ['Word', 'Pronounce', 'First language', '', '', '']);
+            assert.equal(await accents.count(), 0);
+            await equalWidths();
+            await modal.getByRole('button', {name: 'Đóng bản xem trước'}).click();
+            await modal.waitFor({state: 'hidden'});
+            state.cards.forEach(card => { card.pronounceUk = '/kɑː/'; card.pronounceUs = '/kɑr/'; });
+            state.cards[1].pronounceUs = null;
+            await page.evaluate(() => {
+                window.ClipboardItem = class { constructor(data) { this.data = data; } };
+                Object.defineProperty(navigator, 'clipboard', {value: {write: async ([item]) => {
+                    window.copiedHtml = await item.data['text/html'].text();
+                    window.copiedText = await item.data['text/plain'].text();
+                }}});
+            });
+            await button.click();
+            assert.equal(await accents.inputValue(), 'both');
+            assert.deepEqual(await titles(), ['Word', 'IPA UK', 'IPA US', 'First language', '', '', '']);
+            await equalWidths();
+            await accents.selectOption('uk');
+            assert.deepEqual(await titles(), ['Word', 'IPA UK', 'First language', '', '', '']);
+            assert.equal(await modal.locator('tbody tr').first().locator('td').nth(1).textContent(), '/kɑː/');
+            await equalWidths();
+            await accents.selectOption('us');
+            await modal.getByRole('checkbox').click();
+            assert.deepEqual(await titles(), ['Word', 'IPA US', 'First language', 'CEFR level', '', '', '']);
+            assert.equal(await modal.locator('tbody tr').nth(1).locator('td').nth(1).textContent(), '');
+            await equalWidths();
+            await modal.getByRole('button', {name: 'Copy table'}).click();
+            await page.waitForFunction(() => window.copiedText);
+            const copy = await page.evaluate(() => [window.copiedText, window.copiedHtml]);
+            assert.deepEqual(copy[0].split('\r\n')[0].split('\t'), await titles());
+            for (const data of copy) {
+                assert.ok(data.includes('/kɑr/') && !data.includes('/kɑː/'));
+            }
+            assert.equal(state.requests.filter(r => r.url.includes('/vocabulary/export/')).length, 2);
+            await modal.getByRole('button', {name: 'Đóng bản xem trước'}).click();
+            await modal.waitFor({state: 'hidden'});
+            await button.click();
+            assert.equal(await accents.inputValue(), 'both');
+            await modal.getByRole('button', {name: 'Đóng bản xem trước'}).click();
+            await modal.waitFor({state: 'hidden'});
+            state.cards.forEach(card => { card.pronounceUs = null; });
+            state.cards[0].pronounceUk = null;
+            await button.click();
+            await headers.first().waitFor();
+            assert.equal(await accents.count(), 0);
+            assert.deepEqual(await titles(), ['Word', 'Pronounce', 'IPA UK', 'First language', '', '', '']);
+            const first = modal.locator('tbody tr').first().locator('td');
+            assert.equal(await first.nth(1).textContent(), state.cards[0].pronounce);
+            assert.equal(await first.nth(2).textContent(), '');
+            await equalWidths();
+            assert.deepEqual(state.errors, []);
+            await page.close();
+        }
+    } finally { await browser.close(); }
+});
+
 test('row export downloads the entire named lesson and stays in the folder on desktop and mobile', async () => {
     const browser = await playwright.chromium.launch({executablePath: chrome, headless: true});
     try {
@@ -854,7 +940,7 @@ test('export retries a truncated response without saving a partial workbook and 
     try {
         const {page, state} = await fixture(browser, {role: 'ADMIN'});
         await selectCategory(page);
-        state.cards = Array.from({length: 327}, (_, i) => ({id: i + 1, question: 'word ' + i, pronounce: '/wɜːd/',
+        state.cards = Array.from({length: 327}, (_, i) => ({id: i + 1, question: 'word ' + i, pronounce: '/wɜːd/', pronounceUk: '/wɜːd/', pronounceUs: '/wɝːd/',
             motherTongue: 'nghĩa ' + i, level: 'A2', status: 1, questionTopics: [{topic: {id: 102}}]}));
         await page.getByRole('button', {name: /A world to discover/}).click();
         await page.waitForFunction(() => !window.vm.cardsLoading && window.vm.total === 327);
@@ -870,7 +956,7 @@ test('export retries a truncated response without saving a partial workbook and 
         await page.waitForFunction(() => window.downloads.length === 1);
         const rows = await page.evaluate(async () => JSON.parse(await window.downloads[0].blob.text()));
         assert.equal(rows.length, 327);
-        assert.deepEqual(rows[326], {word: 'word 326', pronounce: '/wɜːd/', meaning: 'nghĩa 326', level: 'A2'});
+        assert.deepEqual(rows[326], {word: 'word 326', pronounce: '/wɜːd/', pronounceUk: '/wɜːd/', pronounceUs: '/wɝːd/', meaning: 'nghĩa 326', level: 'A2'});
         assert.deepEqual(state.errors, []);
     } finally { await browser.close(); }
 });

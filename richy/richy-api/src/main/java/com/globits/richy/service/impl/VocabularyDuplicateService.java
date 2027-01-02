@@ -133,7 +133,7 @@ public class VocabularyDuplicateService {
 
     private String fingerprint(Question word) {
         StringBuilder data = new StringBuilder();
-        for (Object value : Arrays.asList(word.getId(), word.getQuestion(), word.getMotherTongue(), word.getPronounce(), word.getLevel(),
+        for (Object value : Arrays.asList(word.getId(), word.getQuestion(), word.getMotherTongue(), word.getPronounce(), word.getPronounceUk(), word.getPronounceUs(), word.getLevel(),
                 word.getDescription(), word.getExamples(), word.getAuthor(), word.getTitle(), word.getStatus(), word.getType(),
                 word.getTimeReviewd(), word.getCorrectAnswer(), word.getWrongAnswer(), word.getCountWords(), word.getModifyDate(),
                 word.getDuplicateReviewedKey(), word.getDuplicateReviewedAt())) {

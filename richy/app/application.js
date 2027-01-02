@@ -109,6 +109,12 @@
             $rootScope.$settings = settings;
 
             $rootScope.appVersion = window.APP_VERSION || new Date().getTime();
+            $rootScope.flashcardIpa = function (card) {
+                if (!card) { return ''; }
+                var uk = card.pronounceUk, us = card.pronounceUs;
+                return uk || us ? (uk ? 'UK ' + uk : '') + (uk && us ? ' · ' : '') + (us ? 'US ' + us : '')
+                    : card.pronounce || '';
+            };
             $rootScope.islogOut = false;
 
             /*

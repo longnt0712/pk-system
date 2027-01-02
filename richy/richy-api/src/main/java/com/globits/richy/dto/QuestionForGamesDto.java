@@ -25,6 +25,9 @@ public class QuestionForGamesDto implements Serializable  {
 	
 	private boolean result;
 	private String pronounce;
+
+	private String pronounceUk;
+	private String pronounceUs;
 	
 	private String motherTongue;
 	private String level;
@@ -78,6 +81,11 @@ public class QuestionForGamesDto implements Serializable  {
 	public void setResult(boolean result) {
 		this.result = result;
 	}
+	public String getPronounceUk() { return pronounceUk; }
+	public void setPronounceUk(String value) { this.pronounceUk = value; }
+	public String getPronounceUs() { return pronounceUs; }
+	public void setPronounceUs(String value) { this.pronounceUs = value; }
+
 	public String getPronounce() {
 		return pronounce;
 	}
@@ -100,6 +108,12 @@ public class QuestionForGamesDto implements Serializable  {
 	public QuestionForGamesDto() {
 		super();
 	}
+    public QuestionForGamesDto(Long id, String question, String pronounce, String motherTongue, String level,
+            String pronounceUk, String pronounceUs) {
+        this(id, question, pronounce, motherTongue, level);
+        this.pronounceUk = pronounceUk;
+        this.pronounceUs = pronounceUs;
+    }
     public QuestionForGamesDto(Long id, String question, String pronounce, String motherTongue, String level) {
         this.id = id;
         this.question = question;
@@ -117,6 +131,8 @@ public class QuestionForGamesDto implements Serializable  {
 		this.question = domain.getQuestion();
 		this.ordinalNumber = domain.getOrdinalNumber();
 		this.pronounce = domain.getPronounce();
+		this.pronounceUk = domain.getPronounceUk();
+		this.pronounceUs = domain.getPronounceUs();
 		this.motherTongue = domain.getMotherTongue();	
 		this.level = domain.getLevel();
 		

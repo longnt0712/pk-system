@@ -314,7 +314,7 @@
 
             var link = document.createElement('a');
 
-            link.href = '/question/templates/flashcard_import_template.xlsx';
+            link.href = '/question/templates/flashcard_import_template.xlsx?v=ipa2';
             link.download = 'flashcard_import_template.xlsx';
             link.target = '_blank';
 
@@ -456,6 +456,8 @@
                         rowNumber: row.rowNumber,
                         word: row.word,
                         pronounce: row.pronounce,
+                        pronounceUk: row.pronounceUk,
+                        pronounceUs: row.pronounceUs,
                         motherTongue: row.firstLanguage,
                         level: row.level,
                         status: row.status,
@@ -579,9 +581,10 @@
                             candidate.question ||
                             '';
 
-                        var candidatePronounce =
-                            candidate.pronounce ||
-                            'No pronunciation';
+                        var candidatePronounce = [
+                            candidate.pronounceUk && 'UK ' + candidate.pronounceUk,
+                            candidate.pronounceUs && 'US ' + candidate.pronounceUs
+                        ].filter(Boolean).join(' · ') || candidate.pronounce || 'Chưa có IPA';
 
                         var candidateMeaning =
                             candidate.motherTongue ||

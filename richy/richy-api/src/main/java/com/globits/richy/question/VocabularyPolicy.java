@@ -46,6 +46,11 @@ public final class VocabularyPolicy {
         return "Bạn đã có " + count + "/" + limit + " bài từ vựng và đã đạt hạn mức của tài khoản. "
             + "Bạn vẫn có thể sửa và học các bài đã có. Liên hệ quản trị viên để được hỗ trợ giải phóng hoặc nâng hạn mức trước khi tạo bài mới.";
     }
+    public static String validateIpa(String uk, String us) {
+        if (uk != null && uk.trim().length() > PRONOUNCE_LENGTH) { return "IPA Anh–Anh vượt quá 200 ký tự."; }
+        if (us != null && us.trim().length() > PRONOUNCE_LENGTH) { return "IPA Anh–Mỹ vượt quá 200 ký tự."; }
+        return null;
+    }
     public static String validateText(String word, String pronounce, String meaning, String description, boolean checkDescription) {
         if (word == null || word.trim().isEmpty()) { return "Vui lòng nhập từ cần lưu."; }
         if (word.trim().length() > WORD_LENGTH) { return "Word vượt quá 200 ký tự."; }

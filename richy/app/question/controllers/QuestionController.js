@@ -227,6 +227,8 @@
         vm.flashCardTextError = function (card) {
             if (!card || !card.question || !card.question.trim()) { return 'Vui lòng nhập từ cần lưu.'; }
             if (card.question.trim().length > vm.flashCardTextLimits.question) { return 'Word vượt quá 200 ký tự.'; }
+            if ((card.pronounceUk || '').length > 200) { return 'IPA Anh–Anh vượt quá 200 ký tự.'; }
+            if ((card.pronounceUs || '').length > 200) { return 'IPA Anh–Mỹ vượt quá 200 ký tự.'; }
             if ((card.pronounce || '').length > vm.flashCardTextLimits.pronounce) { return 'Phiên âm vượt quá 200 ký tự.'; }
             if ((card.motherTongue || '').length > vm.flashCardTextLimits.motherTongue) { return 'Nghĩa tiếng Việt vượt quá 500 ký tự.'; }
             if (vm.canManageFullFlashCards && vm.descriptionLength(card.description) > vm.flashCardTextLimits.description) {
@@ -596,14 +598,15 @@
 
                 worksheet.columns = [
                     {header: 'Word', key: 'word', width: 32},
-                    {header: 'Pronounce', key: 'pronounce', width: 28},
+                    {header: 'IPA UK', key: 'pronounceUk', width: 30}, {header: 'IPA US', key: 'pronounceUs', width: 30},
                     {header: 'First language', key: 'firstLanguage', width: 42},
-                    {header: 'CEFR level', key: 'level', width: 16}
+                    {header: 'CEFR level', key: 'level', width: 16}, {header: 'Pronounce', key: 'pronounce', width: 28}
                 ];
 
                 angular.forEach(words, function (item) {
                     worksheet.addRow({
                         word: item.question || '',
+                        pronounceUk: item.pronounceUk || '', pronounceUs: item.pronounceUs || '',
                         pronounce: item.pronounce || '',
                         firstLanguage: item.motherTongue || '',
                         level: item.level || ''
@@ -613,7 +616,7 @@
                 worksheet.views = [{state: 'frozen', ySplit: 1}];
                 worksheet.autoFilter = {
                     from: 'A1',
-                    to: 'D' + Math.max(1, words.length + 1)
+                    to: 'F' + Math.max(1, words.length + 1)
                 };
 
                 var headerRow = worksheet.getRow(1);
@@ -627,7 +630,7 @@
                 headerRow.height = 24;
 
                 for(var rowIndex = 2; rowIndex <= Math.max(2, words.length + 1); rowIndex++) {
-                    worksheet.getCell('D' + rowIndex).dataValidation = {
+                    worksheet.getCell('E' + rowIndex).dataValidation = {
                         type: 'list',
                         allowBlank: true,
                         formulae: ['"A1,A2,B1,B2,C1,C2"'],
@@ -1245,6 +1248,7 @@
 
             var newItem = {
                 question: item.question,
+                pronounceUk: item.pronounceUk || '', pronounceUs: item.pronounceUs || '',
                 pronounce: item.pronounce,
                 motherTongue: item.motherTongue,
                 description: item.description,

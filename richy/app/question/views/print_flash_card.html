@@ -128,7 +128,7 @@
                             <th contentEditable="true"scope="col">English</th>
                             <th contentEditable="true"scope="col">Vietnamese</th>
                             <!--<th contentEditable="true"scope="col">(n), (v), (a), (adv)....</th>-->
-                            <th contentEditable="true"scope="col">Pronunciation</th>
+                            <th contentEditable="true"scope="col">IPA UK</th><th contentEditable="true"scope="col">IPA US</th>
                             <th contentEditable="true"scope="col">Example</th>
                         </tr>
                         </thead>
@@ -137,7 +137,9 @@
                             <td class="print-column-type"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>
                             <td class="print-column-type">{{item.motherTongue}}</td>
                             <!--<td class="print-column-type"></td>-->
-                            <td class="print-column-type">{{item.pronounce}}</td>
+                            <td colspan="2" ng-if="!item.pronounceUk && !item.pronounceUs" class="print-column-type">{{item.pronounce}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUk}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUs}}</td>
                             <td class="print-column" compile="item.description"></td>
                         </tr>
                         </tbody>
@@ -154,7 +156,7 @@
                             <th contentEditable="true"scope="col">English</th>
                             <th contentEditable="true"scope="col">Vietnamese</th>
                             <!--<th contentEditable="true"scope="col">(n), (v), (a), (adv)....</th>-->
-                            <th contentEditable="true"scope="col">Pronunciation</th>
+                            <th contentEditable="true"scope="col">IPA UK</th><th contentEditable="true"scope="col">IPA US</th>
                             <th contentEditable="true"scope="col">Example</th>
                         </tr>
                         </thead>
@@ -163,7 +165,9 @@
                             <td class="print-column-type"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>
                             <td class="print-column-type">{{item.motherTongue}}</td>
                             <!--<td class="print-column-type"></td>-->
-                            <td class="print-column-type">{{item.pronounce}}</td>
+                            <td colspan="2" ng-if="!item.pronounceUk && !item.pronounceUs" class="print-column-type">{{item.pronounce}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUk}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUs}}</td>
                             <td class="print-column" compile="item.description"></td>
                         </tr>
                         </tbody>
@@ -194,13 +198,13 @@
                     <table class="table table-striped table-bordered">
                         <thead>
                         <tr>
-                            <th style="font-size: 20px" contentEditable="true"  colspan="3">{{vm.title}}</th>
+                            <th style="font-size: 20px" contentEditable="true"  colspan="4">{{vm.title}}</th>
                         </tr>
                         <tr>
                             <!--<th contentEditable="true"scope="col">Grammar</th>-->
                             <th contentEditable="true"></th>
                             <th contentEditable="true">Questions</th>
-                            <th contentEditable="true">Pronunciation</th>
+                            <th contentEditable="true">IPA UK</th><th contentEditable="true">IPA US</th>
                             <!--<th contentEditable="true"scope="col">Meaning</th>-->
                         </tr>
                         </thead>
@@ -209,7 +213,9 @@
                             <td class="print-column-ordinal-number text-center"><span class="bold">{{$index + 1}}</span></td>
                             <!--<td class="print-column"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>-->
                             <td class="print-column" compile="item.description"></td>
-                            <td class="print-column-type bold">{{item.pronounce}}</td>
+                            <td colspan="2" ng-if="!item.pronounceUk && !item.pronounceUs" class="print-column-type">{{item.pronounce}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUk}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUs}}</td>
                             <!--<td class="print-column"></td>-->
                         </tr>
                         </tbody>
@@ -223,7 +229,7 @@
                             <td class="print-column-type"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>
                             <td class="print-column-type">{{item.motherTongue}}</td>
                             <!--<td class="print-column-type"></td>-->
-                            <td class="print-column-type">{{item.pronounce}}</td>
+                            <td class="print-column-type">{{flashcardIpa(item)}}</td>
                             <td class="print-column" compile="item.description"></td>
                         </tr>
                         </tbody>
@@ -234,7 +240,7 @@
                             <td class="print-column-type"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>
                             <td class="print-column-type">{{item.motherTongue}}</td>
                             <!--<td class="print-column-type"></td>-->
-                            <td class="print-column-type">{{item.pronounce}}</td>
+                            <td class="print-column-type">{{flashcardIpa(item)}}</td>
                             <td class="print-column-type"></td>
                             <td class="print-column-type"></td>
                             <td class="print-column-type"></td>
@@ -249,7 +255,7 @@
                             <td class="print-column-type"><span class="bold">{{$index + 1}}. &ensp; </span></td>
                             <td class="print-column-type">{{item.motherTongue}}</td>
                             <!--<td class="print-column-type"></td>-->
-                            <td class="print-column-type">{{item.pronounce}}</td>
+                            <td class="print-column-type">{{flashcardIpa(item)}}</td>
                             <td class="print-column-type"></td>
                             <td class="print-column-type"></td>
                             <td class="print-column-type"></td>
@@ -278,7 +284,7 @@
                             <td class="print-column-ordinal-number text-center"><span class="bold">{{$index + 1}}</span></td>
                             <!--<td class="print-column"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>-->
                             <td class="print-column" compile="item.description"></td>
-                            <td class="print-column-type bold">{{item.pronounce}}</td>
+                            <td class="print-column-type bold">{{flashcardIpa(item)}}</td>
                             <!--<td class="print-column"></td>-->
                         </tr>
                         </tbody>
@@ -291,7 +297,7 @@
                             <td class="print-column-ordinal-number text-center"><span class="bold">{{$index + 1}}</span></td>
                             <!--<td class="print-column"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>-->
                             <td class="print-column" compile="item.description"></td>
-                            <td class="print-column-type bold">{{item.pronounce}}</td>
+                            <td class="print-column-type bold">{{flashcardIpa(item)}}</td>
                             <td class="print-column-type bold">{{item.motherTongue}}</td>
                         </tr>
                         </tbody>
@@ -480,7 +486,7 @@
                         <tbody>
                         <tr ng-repeat="item in vm.questions">
                             <td class="print-column"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>
-                            <td class="print-column-type">{{item.pronounce}}</td>
+                            <td class="print-column-type">{{flashcardIpa(item)}}</td>
                             <!--<td class="print-column"></td>-->
                         </tr>
                         </tbody>
@@ -505,7 +511,7 @@
                         <tr ng-repeat="item in vm.questions" ng-if="item.description.length > 0">
                             <td class="print-column-ordinal-number text-center"><span class="bold">{{$index + 1}}</span></td>
                             <td class="print-column" compile="item.description"></td>
-                            <!--<td class="print-column-type">{{item.motherTongue}} <span class="bold" ng-if="item.pronounce.length > 0"> __ {{item.pronounce}}</span></td>-->
+                            <!--<td class="print-column-type">{{item.motherTongue}} <span class="bold" ng-if="item.pronounce.length > 0"> __ {{flashcardIpa(item)}}</span></td>-->
                             <td class="print-column-type">{{item.motherTongue}}</td>
                             <td class="print-column"></td>
                             <!--<td class="print-column"></td>-->
@@ -518,13 +524,13 @@
                     <table class="table table-striped table-bordered">
                         <thead>
                         <tr>
-                            <th style="font-size: 20px" contentEditable="true"  colspan="4">{{vm.title}}</th>
+                            <th style="font-size: 20px" contentEditable="true"  colspan="5">{{vm.title}}</th>
                         </tr>
                         <tr>
                             <!--<th contentEditable="true"scope="col">Grammar</th>-->
                             <th contentEditable="true"></th>
                             <th contentEditable="true">Questions</th>
-                            <th contentEditable="true">Pronunciation</th>
+                            <th contentEditable="true">IPA UK</th><th contentEditable="true">IPA US</th>
                             <th contentEditable="true">Answers</th>
                             <!--<th contentEditable="true"scope="col">Meaning</th>-->
                         </tr>
@@ -534,7 +540,9 @@
                             <td class="print-column-ordinal-number text-center"><span class="bold">{{$index + 1}}</span></td>
                             <!--<td class="print-column"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>-->
                             <td class="print-column" compile="item.description"></td>
-                            <td class="print-column-type bold">{{item.pronounce}}</td>
+                            <td colspan="2" ng-if="!item.pronounceUk && !item.pronounceUs" class="print-column-type">{{item.pronounce}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUk}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUs}}</td>
                             <td class="print-column"></td>
                             <!--<td class="print-column"></td>-->
                         </tr>
@@ -546,13 +554,13 @@
                     <table class="table table-striped table-bordered">
                         <thead>
                         <tr>
-                            <th style="font-size: 20px" contentEditable="true"  colspan="5">{{vm.title}}</th>
+                            <th style="font-size: 20px" contentEditable="true"  colspan="6">{{vm.title}}</th>
                         </tr>
                         <tr>
                             <!--<th contentEditable="true"scope="col">Grammar</th>-->
                             <th contentEditable="true"></th>
                             <th contentEditable="true">Questions</th>
-                            <th contentEditable="true">Pronunciation</th>
+                            <th contentEditable="true">IPA UK</th><th contentEditable="true">IPA US</th>
                             <th contentEditable="true">First language</th>
                             <th contentEditable="true">Answers</th>
                             <!--<th contentEditable="true"scope="col">Meaning</th>-->
@@ -563,7 +571,9 @@
                             <!--<td class="print-column"><span class="bold">{{$index + 1}}. &ensp; </span>{{item.question}}</td>-->
                             <td class="print-column-ordinal-number text-center"><span class="bold">{{$index + 1}}</span></td>
                             <td class="print-column" compile="item.description"></td>
-                            <td class="print-column-type bold">{{item.pronounce}}</td>
+                            <td colspan="2" ng-if="!item.pronounceUk && !item.pronounceUs" class="print-column-type">{{item.pronounce}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUk}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUs}}</td>
                             <td class="print-column-type">{{item.motherTongue}}</td>
                             <td class="print-column"></td>
                             <!--<td class="print-column"></td>-->
@@ -617,19 +627,21 @@
 
                         <tbody>
                         <tr class="bold">
-                            <td class="print-column" >Pronunciation</td>
+                            <td class="print-column" >IPA UK</td><td class="print-column" >IPA US</td>
                             <td class="print-column" >English</td>
                             <td class="print-column" >English</td>
                             <td class="print-column" >First language</td>
                         </tr>
                         <tr ng-repeat="item in vm.questions" >
-                            <td class="print-column" >{{item.pronounce}}</td>
+                            <td colspan="2" ng-if="!item.pronounceUk && !item.pronounceUs" class="print-column-type">{{item.pronounce}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUk}}</td>
+                            <td ng-if="item.pronounceUk || item.pronounceUs" class="print-column-type">{{item.pronounceUs}}</td>
                             <td class="print-column" ></td>
                             <td class="print-column" ></td>
                             <td class="print-column" ></td>
                         </tr>
                         <!--<tr ng-repeat="item in vm.questions" ng-if="$index % 2 !== 0">-->
-                            <!--<td class="print-column" >{{item.pronounce}}</td>-->
+                            <!--<td class="print-column" >{{flashcardIpa(item)}}</td>-->
                             <!--<td class="print-column" ></td>-->
                         <!--</tr>-->
 
@@ -641,7 +653,7 @@
                 <div class="row " id="section-to-print" style="margin: 10px" ng-if="vm.printFormsNumber === 10" ng-repeat="item in vm.questions">
                     ~~
                     <br>
-                    {{item.question}} - {{item.pronounce}}
+                    {{item.question}} - {{flashcardIpa(item)}}
                     <br>
                     {{item.motherTongue}} }{
                 </div>

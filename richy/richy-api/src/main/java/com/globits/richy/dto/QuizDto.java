@@ -31,6 +31,9 @@ public class QuizDto implements Serializable  {
 	private String description;
 	private int type = 1;//1: flash_card
 	private String pronounce;
+
+	private String pronounceUk;
+	private String pronounceUs;
 	private int status = 1;//1: chưa thuộc; 2: đã thuộc
 	private String examples;
 	
@@ -224,6 +227,11 @@ public class QuizDto implements Serializable  {
 		this.description = description;
 	}
 	
+	public String getPronounceUk() { return pronounceUk; }
+	public void setPronounceUk(String value) { this.pronounceUk = value; }
+	public String getPronounceUs() { return pronounceUs; }
+	public void setPronounceUs(String value) { this.pronounceUs = value; }
+
 	public String getPronounce() {
 		return pronounce;
 	}
@@ -325,6 +333,8 @@ public class QuizDto implements Serializable  {
 		this.type = domain.getType();
 		this.description = domain.getDescription();
 		this.pronounce = domain.getPronounce();
+		this.pronounceUk = domain.getPronounceUk();
+		this.pronounceUs = domain.getPronounceUs();
 		this.status = domain.getStatus();
 		this.examples = domain.getExamples();
 		this.timeReviewd = domain.getTimeReviewd();

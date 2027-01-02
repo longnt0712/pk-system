@@ -34,6 +34,11 @@ public class QuestionDto implements Serializable  {
 	private String description;
 	private int type = 1;//1: flash_card
 	private String pronounce;
+
+	private String pronounceUk;
+	private boolean suppliedUk;
+	private String pronounceUs;
+	private boolean suppliedUs;
 	private String videoUrl;
 	private Integer videoTimeSeconds;
 	private Integer videoAnswerSeconds;
@@ -323,6 +328,13 @@ public class QuestionDto implements Serializable  {
 		this.description = description;
 	}
 	
+	public String getPronounceUk() { return pronounceUk; }
+	public void setPronounceUk(String value) { this.pronounceUk = value; suppliedUk = true; }
+	public boolean hasPronounceUk() { return suppliedUk; }
+	public String getPronounceUs() { return pronounceUs; }
+	public void setPronounceUs(String value) { this.pronounceUs = value; suppliedUs = true; }
+	public boolean hasPronounceUs() { return suppliedUs; }
+
 	public String getPronounce() {
 		return pronounce;
 	}
@@ -424,6 +436,8 @@ public class QuestionDto implements Serializable  {
 		this.type = domain.getType();
 		this.description = domain.getDescription();
 		this.pronounce = domain.getPronounce();
+		setPronounceUk(domain.getPronounceUk());
+		setPronounceUs(domain.getPronounceUs());
 		this.videoUrl = domain.getVideoUrl();
 		this.videoTimeSeconds = domain.getVideoTimeSeconds();
 		this.videoAnswerSeconds = domain.getVideoAnswerSeconds();
@@ -567,6 +581,8 @@ public class QuestionDto implements Serializable  {
 				sDto.setQuestion(q.getQuestion());
 				sDto.setTitle(q.getTitle());
 				sDto.setPronounce(q.getPronounce());
+				sDto.setPronounceUk(q.getPronounceUk());
+				sDto.setPronounceUs(q.getPronounceUs());
 				sDto.setVideoUrl(q.getVideoUrl());
 				sDto.setVideoTimeSeconds(q.getVideoTimeSeconds());
 				sDto.setOrdinalNumber(q.getOrdinalNumber());

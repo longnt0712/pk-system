@@ -162,6 +162,8 @@ public class QuestionExcelImportServiceImpl
                     candidate.setId(existing.getId());
                     candidate.setWord(existing.getQuestion());
                     candidate.setPronounce(existing.getPronounce());
+                    candidate.setPronounceUk(existing.getPronounceUk());
+                    candidate.setPronounceUs(existing.getPronounceUs());
                     candidate.setMotherTongue(
                             existing.getMotherTongue()
                     );
@@ -202,7 +204,7 @@ public class QuestionExcelImportServiceImpl
                 setRowStatus(
                         row,
                         QuestionImportStatus.ALREADY_IN_TOPIC,
-                        "Flashcard đã thuộc topic; sẽ bổ sung Pronounce, First language hoặc CEFR level còn trống",
+                        "Flashcard đã thuộc topic; sẽ bổ sung từng IPA, nghĩa hoặc CEFR còn trống",
                         true
                 );
             } else {
@@ -588,6 +590,8 @@ public class QuestionExcelImportServiceImpl
 
             question.setQuestion(cleanText(row.getWord()));
             question.setPronounce(cleanText(row.getPronounce()));
+            question.setPronounceUk(cleanText(row.getPronounceUk()));
+            question.setPronounceUs(cleanText(row.getPronounceUs()));
             question.setMotherTongue(
                     cleanText(getImportedMotherTongue(row))
             );
@@ -688,12 +692,6 @@ public class QuestionExcelImportServiceImpl
                 );
             }
 
-            if (pronounceIndex == null) {
-                throw new IllegalArgumentException(
-                        "Không tìm thấy cột pronounce"
-                );
-            }
-
             if (firstLanguageIndex == null) {
                 throw new IllegalArgumentException(
                         "Không tìm thấy cột first language"
@@ -739,6 +737,8 @@ public class QuestionExcelImportServiceImpl
                         evaluator
                 );
 
+                String uk = getCellValue(excelRow, headerIndexes.get("pronounceUk"), formatter, evaluator);
+                String us = getCellValue(excelRow, headerIndexes.get("pronounceUs"), formatter, evaluator);
                 String firstLanguage = getCellValue(
                         excelRow,
                         firstLanguageIndex,
@@ -754,7 +754,7 @@ public class QuestionExcelImportServiceImpl
                 );
 
                 if (isBlank(word)
-                        && isBlank(pronounce)
+                        && isBlank(pronounce) && isBlank(uk) && isBlank(us)
                         && isBlank(firstLanguage)
                         && isBlank(level)) {
                     continue;
@@ -770,6 +770,8 @@ public class QuestionExcelImportServiceImpl
                 row.setRowNumber(rowIndex + 1);
                 row.setWord(cleanText(word));
                 row.setPronounce(cleanText(pronounce));
+                row.setPronounceUk(cleanText(uk));
+                row.setPronounceUs(cleanText(us));
                 row.setFirstLanguage(
                         cleanText(firstLanguage)
                 );
@@ -816,6 +818,13 @@ public class QuestionExcelImportServiceImpl
                     || "question".equals(normalizedHeader)) {
 
                 indexes.put("word", i);
+            }
+
+            if (normalizedHeader.matches("ipauk|ukipa|pronounceuk|britishipa|ipaanhanh(uk)?|phienamanhanh|ipaukanhanh")) {
+                if (indexes.put("pronounceUk", i) != null) throw new IllegalArgumentException("Trùng cột IPA UK");
+            }
+            if (normalizedHeader.matches("ipaus|usipa|pronounceus|americanipa|ipaanhmy(us)?|phienamanhmy|ipausanhmy")) {
+                if (indexes.put("pronounceUs", i) != null) throw new IllegalArgumentException("Trùng cột IPA US");
             }
 
             if ("pronounce".equals(normalizedHeader)
@@ -984,6 +993,9 @@ public class QuestionExcelImportServiceImpl
             return "Word vượt quá 200 ký tự";
         }
 
+        String ipaError = VocabularyPolicy.validateIpa(row.getPronounceUk(), row.getPronounceUs());
+        if (ipaError != null) return ipaError;
+
         if (!isBlank(row.getPronounce())
                 && cleanText(row.getPronounce()).length()
                 > VocabularyPolicy.PRONOUNCE_LENGTH) {
@@ -1015,6 +1027,15 @@ public class QuestionExcelImportServiceImpl
             QuestionImportRowDto row) {
 
         boolean changed = false;
+
+        if (isBlank(question.getPronounceUk()) && !isBlank(row.getPronounceUk())) {
+            question.setPronounceUk(cleanText(row.getPronounceUk()));
+            changed = true;
+        }
+        if (isBlank(question.getPronounceUs()) && !isBlank(row.getPronounceUs())) {
+            question.setPronounceUs(cleanText(row.getPronounceUs()));
+            changed = true;
+        }
 
         if (isBlank(question.getPronounce())
                 && !isBlank(row.getPronounce())) {
